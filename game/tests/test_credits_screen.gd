@@ -62,21 +62,61 @@ func test_screen_opens_from_menu_with_one_entry_per_row() -> void:
 	var rows: int = (expected["entries"] as Array).size()
 	if rows == 0:
 		fail("CREDITS.md has no table rows")
-	if screen.get_entry_nodes().size() != rows:
-		fail("expected %d entries, screen shows %d" % [rows, screen.get_entry_nodes().size()])
+	if screen.get_entry_count() != rows:
+		fail("expected %d rows read, screen read %d" % [rows, screen.get_entry_count()])
 	var root_text: String = _root_credits_text()
 	if not root_text.is_empty():
 		var root_rows: int = (CreditsScreen.parse_credits(root_text)["entries"] as Array).size()
-		if screen.get_entry_nodes().size() != root_rows:
-			fail("screen shows %d entries but the root CREDITS.md has %d rows" % [screen.get_entry_nodes().size(), root_rows])
+		if screen.get_entry_count() != root_rows:
+			fail("screen read %d rows but the root CREDITS.md has %d" % [screen.get_entry_count(), root_rows])
 	if screen.get_tools_text().is_empty():
 		fail("tools line missing")
-	var first: Node = screen.get_entry_nodes()[0]
-	for label_name: String in ["AssetLabel", "AuthorLabel", "LicenceLabel"]:
-		if first.find_child(label_name, true, false) == null:
-			fail("entry lacks %s" % label_name)
+	_check_reads_like_credits(screen)
 
 	_despawn(menu)
+
+
+## The player sees what a thing is and who made it, never our working notes (#2220).
+func _check_reads_like_credits(screen: CreditsScreen) -> void:
+	var texts: Array[String] = []
+	for label: Node in screen.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	var shown: String = "\n".join(texts)
+	var lower: String = shown.to_lower()
+	for note: String in [
+		"sfx_", "*", "/", "`", "_", "#", ".ogg", ".res", "to be confirmed", "cleared", "paid plan",
+		"free plan", "free-plan", "licence", "license", "regenerate", "non-commercial",
+	]:
+		if lower.contains(note):
+			fail("screen shows working note '%s': %s" % [note, texts.filter(func(t: String) -> bool: return t.to_lower().contains(note))])
+	for wanted: String in [
+		"Sound effects", "ElevenLabs", "Suno", "Muzzle", "Springheel", "Shrike", "Drayman", "Tannoy",
+		"Aarya Chavan", "Omnibus-Type", "Oliver Lalan", "Godot Engine", "Blender",
+	]:
+		if not shown.contains(wanted):
+			fail("screen should credit '%s'" % wanted)
+	var lines: Array[Node] = screen.get_entry_nodes()
+	if lines.is_empty():
+		fail("no credit lines")
+		return
+	for line: Node in lines:
+		for label_name: String in ["WhatLabel", "WhoLabel"]:
+			var label: Label = line.find_child(label_name, true, false) as Label
+			if label == null or label.text.is_empty():
+				fail("%s lacks %s" % [line.name, label_name])
+	# Every row has its own plain wording: nothing falls through to the raw-row group.
+	if screen.find_child("Group_ALSO", true, false) != null:
+		fail("a CREDITS.md row has no player-facing line")
+
+
+func test_a_new_row_still_shows_without_its_notes() -> void:
+	var rows: Array[Dictionary] = [{
+		"asset": "Lantern prop (`lantern.glb`, game/art/x/)",
+		"author": "Jo Bloggs (free plan, to be confirmed)",
+	}]
+	var lines: Array[Dictionary] = CreditsScreen.build_lines(rows)
+	if lines.size() != 1 or lines[0]["what"] != "Lantern prop" or lines[0]["who"] != "Jo Bloggs":
+		fail("unknown row should show as plain what and who, got %s" % [lines])
 
 
 func test_scroll_and_back_with_keyboard_and_controller() -> void:
