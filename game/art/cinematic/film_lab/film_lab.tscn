@@ -1,0 +1,46 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://art/cinematic/film_lab/film_lab.gd" id="stage"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.004, 0.005, 0.007, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.34, 0.42, 1)
+ambient_light_energy = 0.04
+tonemap_mode = 3
+tonemap_exposure = 1.1
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 0.6
+ssao_intensity = 3.0
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.04
+glow_hdr_threshold = 1.1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.022
+volumetric_fog_albedo = Color(0.75, 0.78, 0.8, 1)
+volumetric_fog_length = 48.0
+volumetric_fog_ambient_inject = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.06
+
+[node name="FilmLab" type="Node3D"]
+script = ExtResource("stage")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="CamBed" type="Camera3D" parent="."]
+transform = Transform3D(0.78311, -0.36596, 0.50280, 0.00000, 0.80852, 0.58847, -0.62188, -0.46084, 0.63316, 1.05000, 2.30000, 1.45000)
+fov = 40.0
+
+[node name="CamRow" type="Camera3D" parent="."]
+transform = Transform3D(0.98675, 0.00483, 0.16218, 0.00000, 0.99956, -0.02979, -0.16225, 0.02939, 0.98631, 1.60000, 0.95000, 2.90000)
+fov = 48.0
+
+[node name="CamWindow" type="Camera3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 0.99541, -0.09571, -0.00000, 0.09571, 0.99541, 0.00000, 2.30000, -23.00000)
+fov = 36.0
