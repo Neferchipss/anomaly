@@ -98,6 +98,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	MouseOwner.blank(self, true) # #2357: nor over the credits that roll after it
 	_pad_hint = InputGlyphs.using_gamepad(get_tree())
 	get_viewport().size_changed.connect(_fit_words)
 	_fit_words()
