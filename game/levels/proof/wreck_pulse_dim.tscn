@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/proof/wreck_horizon_proof.gd" id="1"]
+
+[node name="WreckPulseDim" type="Node3D"]
+script = ExtResource("1")
+level_path = "res://levels/level2/level_2.tscn"
+freeze_pulse_at_s = 1.8

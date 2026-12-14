@@ -12,10 +12,14 @@ const COOL_S := 0.6
 		var next: float = clampf(v, 0.0, 1.0) if is_finite(v) else 0.0
 		if next == value:
 			return
+		var filled: bool = next >= 1.0 and value > 0.0
 		value = next
 		heat = 1.0
 		set_process(true)
 		queue_redraw()
+		# a seam that welds shut while you watch; a slider's rail has the slider's own ticks
+		if filled and is_visible_in_tree() and not get_parent() is Slider:
+			UiSfx.play(&"weld")
 @export var color: Color = Color(0.835, 0.345, 0.475):
 	set(v):
 		color = v

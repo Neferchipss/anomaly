@@ -12,6 +12,8 @@ const FADE_LAYER := 100
 
 var health: float
 var is_dead: bool = false
+## Every hit is ignored while true: the boss stage sets it once the Heart is dead (#2110).
+var damage_immune: bool = false
 
 var _death_left: float = 0.0
 var _checkpoint_transform: Transform3D
@@ -69,7 +71,7 @@ func max_health() -> float:
 
 
 func apply_damage(amount: float, source: Node) -> void:
-	if is_dead or amount <= 0.0:
+	if is_dead or damage_immune or amount <= 0.0:
 		return
 	health = maxf(health - amount, 0.0)
 	if health < DEAD_BELOW:

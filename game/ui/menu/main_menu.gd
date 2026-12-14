@@ -151,6 +151,8 @@ var _credits_screen: CreditsScreen
 ## #2038: REPLAY OPENING, next to BACK in the credits.
 var _replay_button: ComicButtonScript
 var _opening: OpeningRun
+## #2139: NEW GAME is waiting for the title theme to fade before the opening.
+var _opening_pending: bool = false
 @onready var _codex_button: ComicButtonScript = %CodexButton
 var _codex_screen: CodexScreen
 ## The title button that opened the save panel, which takes focus back when it closes.
@@ -261,6 +263,12 @@ func _hook_sounds() -> void:
 	UiSfx.hush()
 
 
+## Nothing else is pressed while New Game waits for the fade.
+func _input(_event: InputEvent) -> void:
+	if _opening_pending:
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Pad B is not on `ui_cancel`; the hint line promises it, so it backs out of a panel too.
 	var pad_b: bool = event is InputEventJoypadButton and event.is_pressed() \
@@ -318,6 +326,7 @@ func open_main() -> void:
 	_levels_panel.visible = false
 	if _credits_screen != null:
 		_credits_screen.visible = false
+	MenuMusic.title()
 	subpanel_changed.emit(_active_subpanel)
 
 
@@ -511,6 +520,7 @@ func load_save(slot: int) -> Error:
 	var level: String = String(data["level"])
 	_last_launch_path = level
 	scene_launch_requested.emit(level)
+	MenuMusic.fade_out()
 	if not allow_scene_change and not (save_slots.get(&"change_scene") as Callable).is_valid():
 		return OK
 	return save_slots.call(&"load_slot", slot)
@@ -522,6 +532,7 @@ func start_new_game() -> Error:
 		return launch_scene(LEVEL_1_SCENE)
 	_last_launch_path = LEVEL_1_SCENE
 	scene_launch_requested.emit(LEVEL_1_SCENE)
+	MenuMusic.fade_out()
 	if not allow_scene_change and not (save_slots.get(&"change_scene") as Callable).is_valid():
 		return OK
 	return save_slots.call(&"start_new_game")
@@ -539,11 +550,19 @@ func ask_new_game() -> void:
 ## #2038: the opening comic, then (from panel 10 on, loading behind it) `start_new_game` and the flyover.
 ## Without the opening: `start_new_game` straight away.
 func begin_new_game() -> void:
-	if get_opening() != null:
+	if get_opening() != null or _opening_pending:
 		return
 	if not play_opening or not allow_scene_change or not ResourceLoader.exists(OpeningRun.OPENING_PATH):
 		start_new_game()
 		return
+	# The opening has its own sound: the title theme is gone before it starts.
+	if MenuMusic.is_audible():
+		MenuMusic.fade_out()
+		_opening_pending = true
+		await get_tree().create_timer(MenuMusic.FADE_S, true, false, true).timeout
+		_opening_pending = false
+		if not is_inside_tree():
+			return
 	_opening = OpeningRun.new_game(get_tree(), start_new_game, LEVEL_1_SCENE)
 
 
@@ -611,6 +630,7 @@ func launch_scene(scene_path: String) -> Error:
 		return ERR_FILE_NOT_FOUND
 	_last_launch_path = scene_path
 	scene_launch_requested.emit(scene_path)
+	MenuMusic.fade_out()
 	if not allow_scene_change:
 		var packed: Resource = ResourceLoader.load(scene_path)
 		return OK if packed is PackedScene else ERR_CANT_OPEN

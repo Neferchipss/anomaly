@@ -18,6 +18,9 @@ const SLOT_COUNT := 5
 ## Save format written by this build.
 const FORMAT := 1
 const DIR := "user://saves"
+## Save key for the level exit's clock, so a resumed level keeps its real time (#2111).
+const LEVEL_TIME_KEY := "level_time_s"
+const LEVEL_EXIT_SCRIPT := "res://levels/level1/level_exit.gd"
 const HEADLESS_DIR := "user://saves_headless"
 ## The save files one slot carries, by key. Settings are not among them: options stay global.
 const FILE_KEYS: Array[String] = ["skills", "progress", "ledger", "feats", "bad_ideas", "codex"]
@@ -207,7 +210,7 @@ func capture() -> Dictionary:
 	return {
 		"format": FORMAT, "level": level_path, "arena": arena_id, "cleared": cleared.duplicate(),
 		"checkpoint": checkpoint.duplicate(true), "play_time_s": play_time_s,
-		"saved_unix": Time.get_unix_time_from_system(), "files": files,
+		"saved_unix": Time.get_unix_time_from_system(), "files": files, LEVEL_TIME_KEY: _level_time(),
 	}
 
 
@@ -240,6 +243,7 @@ func start_new_game() -> Error:
 	data["cleared"] = []
 	data["checkpoint"] = {}
 	data["play_time_s"] = 0.0
+	data[LEVEL_TIME_KEY] = 0.0
 	write_slot(AUTOSAVE, data)
 	return _go(first)
 
@@ -282,6 +286,7 @@ func apply_resume(root: Node, data: Dictionary) -> void:
 	cleared.assign(saved_cleared.map(func(e: Variant) -> String: return str(e)))
 	checkpoint = (data.get("checkpoint", {}) as Dictionary).duplicate(true) if data.get("checkpoint") is Dictionary else {}
 	last_capture = data.duplicate(true)
+	_restore_level_time(root, data)
 	var health: Node = _player_health(root)
 	if health == null or target_id == "":
 		return
@@ -470,6 +475,7 @@ func _autosave_level_start(next_level: String) -> void:
 	data["arena"] = ""
 	data["cleared"] = []
 	data["checkpoint"] = {}
+	data[LEVEL_TIME_KEY] = 0.0
 	write_slot(AUTOSAVE, data)
 
 
@@ -642,6 +648,46 @@ func _spawn_of(arena: Node) -> Variant:
 		return null
 	var marker: Node = arena.get_node_or_null(arena.get(&"checkpoint_spawn_path"))
 	return (marker as Node3D).global_transform if marker is Node3D else null
+
+
+## The level exit's clock in the current scene (seconds since the level started), or 0 without an exit.
+func _level_time() -> float:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var exit: Node = _level_exit(tree.current_scene if tree != null else null)
+	return float(exit.get(&"elapsed_s")) if exit != null else 0.0
+
+
+## Sets the level exit's clock back from the save. A save made before #2111 has no clock: the exit then sends
+## no time, so the resumed part of the run never counts as a best time.
+func _restore_level_time(root: Node, data: Dictionary) -> void:
+	var exit: Node = _level_exit(root)
+	if exit == null:
+		return
+	var saved: Variant = data.get(LEVEL_TIME_KEY)
+	var known: bool = saved is float or saved is int
+	exit.set(&"elapsed_s", maxf(float(saved), 0.0) if known else 0.0)
+	exit.set(&"time_known", known)
+
+
+## The first node under `root` (or `root` itself) whose script is the level exit's, or null.
+static func _level_exit(root: Node) -> Node:
+	if root == null:
+		return null
+	if _is_level_exit(root):
+		return root
+	for node: Node in root.find_children("*", "Area3D", true, false):
+		if _is_level_exit(node):
+			return node
+	return null
+
+
+static func _is_level_exit(node: Node) -> bool:
+	var script: Script = node.get_script() as Script
+	while script != null:
+		if script.resource_path == LEVEL_EXIT_SCRIPT:
+			return true
+		script = script.get_base_script()
+	return false
 
 
 func _player_health(root: Node) -> Node:

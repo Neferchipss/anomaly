@@ -1082,7 +1082,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 7.68, -120)
 
 [node name="Label" type="Label3D" parent="Geometry/Story/StoryBeat_FailedLastStandGallery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
-text = "[STORY BEAT: the military's failed last stand]"
+text = "The wall was to keep it in."
 pixel_size = 0.014
 font_size = 64
 modulate = Color(0.92, 0.89, 0.81, 1)
