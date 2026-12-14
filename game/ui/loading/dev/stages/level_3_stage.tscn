@@ -6,15 +6,15 @@
 script = ExtResource("1_stage")
 level_scene = "res://levels/level3/level_3.tscn"
 enemies = Array[Dictionary]([{
-"position": [0, 3, -9],
+"position": [0, 3, -16],
 "scene": "res://enemies/brute/brute.tscn",
 "yaw": 180
 }, {
-"position": [-3.5, 3, -7],
+"position": [-4, 3, -13],
 "scene": "res://enemies/jackal_claw/jackal_claw.tscn",
 "yaw": 200
 }, {
-"position": [3.5, 3, -8],
+"position": [4, 3, -14],
 "scene": "res://enemies/jackal_claw/jackal_claw.tscn",
 "yaw": 160
 }])

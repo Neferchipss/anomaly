@@ -1,0 +1,20 @@
+{
+  "scene": "res://ui/menu/main_menu.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 40,
+  "shots": [
+    {
+      "name": "task-2126-levels_max-1920",
+      "spawn_scene": "res://ui/menu/proof/state_levels_max.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "settle_frames": 50
+    }
+  ]
+}

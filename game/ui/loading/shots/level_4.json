@@ -6,6 +6,20 @@
   "initial_settle_frames": 40,
   "default_settle_frames": 30,
   "shots": [
-    { "name": "level_4", "position": [0, 2, -1], "look_at": [0, 3, -16], "fov": 72 }
-  ]
+    {
+      "name": "level_4",
+      "position": [
+        0,
+        4,
+        12
+      ],
+      "look_at": [
+        0,
+        8,
+        -4
+      ],
+      "fov": 64
+    }
+  ],
+  "picture_filter": "eq=gamma=1.5:brightness=0.03"
 }
