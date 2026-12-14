@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/shots/task-2156_walk.gd" id="1"]
+
+[node name="Task2156WalkBefore" type="Node3D"]
+script = ExtResource("1")
+reveal_pass = false

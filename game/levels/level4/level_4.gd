@@ -23,6 +23,9 @@ const STRIP: Dictionary = {
 		"WorldEnvironment", "DirectionalLight3D", "PlayerSpawn", "GrapplePoints", "Geometry/Yard",
 		"Geometry/Backdrop/WreckSilhouette", "Geometry/Floors/Ground", "Geometry/Floors/YardFloor",
 		"Geometry/Walls/WallBack", "Geometry/Walls/WallEnd", "Geometry/Walls/MassNorth", "Geometry/Walls/MassWest",
+		# stand-in text a player must not read (#2157)
+		"Geometry/Story/AmmoCrateStub_1/Label", "Geometry/Story/AmmoCrateStub_2/Label",
+		"Geometry/Story/AmmoCrateStub_3/Label", "Geometry/Story/StoryPlaceholder_CommandBunkerStatusBoard/Label",
 	],
 	&"A2KillingYard": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn", "WreckBackdrop",
@@ -30,6 +33,8 @@ const STRIP: Dictionary = {
 		"Geometry/Walls/SouthWallWest", "Geometry/Walls/SouthWallEast",
 	],
 }
+
+const L4Reveal := preload("res://levels/level4/l4_reveal.gd")
 
 ## Spacing of the visible bars on the yard overlook.
 const BAR_SPACING_M := 1.6
@@ -56,6 +61,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_build_overlook_bars()
+	L4Reveal.apply(self)
 
 
 ## The wreck is on the horizon: it keeps its distance and bearing, so it fills the same share of sky everywhere.

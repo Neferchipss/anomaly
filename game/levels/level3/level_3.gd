@@ -108,6 +108,8 @@ const FOUNDRY_SEAM_Z := -102.6
 var level_id: StringName = &"level_3"
 
 @export var ambience_path: NodePath = NodePath("TraversalAmbience")
+## #2156: off only for the "before" half of the reveal walk.
+@export var reveal_pass: bool = true
 @export var wreck_path: NodePath = NodePath("WreckBackdrop")
 ## Horizontal direction from the player to the wreck (straight ahead, -Z, as in every other level).
 @export var wreck_direction: Vector3 = Vector3(0.0, 0.0, -1.0)
@@ -139,6 +141,8 @@ func _ready() -> void:
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_foundry_key = get_node_or_null(^"A1Foundry/DirectionalLight3D") as DirectionalLight3D
 	_drop_flat_shadows(self)
+	if reveal_pass:
+		L3Reveal.apply(self)  # #2156: the reveal walk's paint fixes
 	# The Level 4 Ledger makes its cover crates in its own `_ready`, so they are relabelled here, not on entry.
 	_pay_into_this_level(get_node_or_null(^"L4Ledger"))
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
