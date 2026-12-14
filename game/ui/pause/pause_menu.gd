@@ -188,7 +188,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## A lost pad (battery, cable) pauses the fight instead of letting the player die
 ## unseen. Reconnecting never unpauses: the player resumes from the card.
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:
-	if connected or _is_open or _blocking_screen_up():
+	if connected or _is_open or _pause_after_intro() or _blocking_screen_up():
 		return
 	pause()
 
@@ -205,11 +205,31 @@ func _notification(what: int) -> void:
 
 
 func _on_window_focus_lost() -> void:
-	if _is_open or _blocking_screen_up():
+	if _is_open or _pause_after_intro() or _blocking_screen_up():
 		return
 	# Drop queued input so no key or click from before the alt-tab lands after Resume.
 	Input.flush_buffered_events()
 	pause()
+
+
+## An enemy intro ends by itself, so with nobody at the controls the card opens once it has closed
+## (#2336). True = one is up and the pause is waiting. An intro freed with its level never closes.
+func _pause_after_intro() -> bool:
+	if not is_inside_tree():
+		return false
+	for node: Node in get_tree().get_nodes_in_group(&"enemy_intro"):
+		var intro := node as EnemyIntro
+		if intro != null and intro.is_open():
+			if not intro.closed.is_connected(_on_intro_closed):
+				intro.closed.connect(_on_intro_closed, CONNECT_ONE_SHOT)
+			return true
+	return false
+
+
+## `closed` comes after the intro's own unpause.
+func _on_intro_closed(_id: StringName) -> void:
+	if not _blocking_screen_up():
+		pause()
 
 
 func _blocking_screen_up() -> bool:
