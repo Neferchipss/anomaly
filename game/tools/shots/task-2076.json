@@ -1,0 +1,58 @@
+{
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 10,
+  "shots": [
+    {
+      "name": "task-2076-clang",
+      "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
+      "spawn_position": [
+        4,
+        0,
+        0
+      ],
+      "settle_frames": 12
+    },
+    {
+      "name": "task-2076-perfect",
+      "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
+      "spawn_position": [
+        6,
+        0,
+        0
+      ],
+      "settle_frames": 12
+    },
+    {
+      "name": "task-2076-perfect-x3",
+      "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
+      "spawn_position": [
+        9,
+        0,
+        0
+      ],
+      "settle_frames": 12
+    },
+    {
+      "name": "task-2076-numbers",
+      "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "settle_frames": 12
+    },
+    {
+      "name": "task-2076-rage-boom",
+      "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
+      "spawn_position": [
+        1,
+        0,
+        0
+      ],
+      "settle_frames": 12
+    }
+  ]
+}

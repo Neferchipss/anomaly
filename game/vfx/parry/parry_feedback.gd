@@ -100,10 +100,9 @@ func _ready() -> void:
 	Events.parry_succeeded.connect(_on_parry_succeeded)
 
 
-func _make_label(text: String, font_size: int) -> Label:
-	var label := Label.new()
+func _make_label(text: String, font_size: int) -> ComicWord:
+	var label := ComicWord.new()
 	label.text = text
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", BONE)
 	label.add_theme_color_override(&"font_outline_color", INK)
@@ -215,6 +214,8 @@ func _spawn_perfect(streak: int) -> void:
 	var text: String = "PERFECT" if shown == 1 else "PERFECT x%d" % shown
 	_perfect_label = _make_label(text, 88 + 24 * mini(shown - 1, 2))
 	_perfect_label.name = "Perfect"
+	(_perfect_label as ComicWord).burst_fill = INK
+	(_perfect_label as ComicWord).burst_rim = CYAN
 	_perfect_label.add_theme_color_override(&"font_color", CYAN)
 	_perfect_label.add_theme_constant_override(&"outline_size", 22)
 	_perfect_label.add_theme_color_override(&"font_shadow_color", INK)
@@ -271,7 +272,9 @@ func _knock(attacker: Node, metres: float, perfect: bool) -> void:
 
 
 func _spawn_clang(attacker: Node) -> void:
-	var label: Label = _make_label("CLANG!", 72)
+	var label: ComicWord = _make_label("CLANG!", 72)
+	label.burst_fill = INK
+	label.burst_rim = CYAN
 	label.rotation = deg_to_rad(-8.0)
 	_words.add_child(label)
 	var pos: Vector2 = get_viewport().get_visible_rect().size * 0.5 + Vector2(-120.0, -150.0)

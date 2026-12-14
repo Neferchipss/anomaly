@@ -83,7 +83,7 @@ func _init() -> void:
 	size = Vector2.ZERO
 
 	_label_settings = LabelSettings.new()
-	label = Label.new()
+	label = ComicWord.new()
 	label.name = "Label"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -92,7 +92,7 @@ func _init() -> void:
 	add_child(label)
 
 	_tag_settings = LabelSettings.new()
-	tag_label = Label.new()
+	tag_label = ComicWord.new()
 	tag_label.name = "Tag"
 	tag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -132,6 +132,7 @@ func start_hit(
 	_viewport_scale = maxf(p_viewport_scale, 0.25)
 	_user_scale = maxf(p_user_scale, 0.25)
 
+	(label as ComicWord).restart()
 	_drift_dir = -1.0 if p_scatter_sign < 0.0 else 1.0
 	_scatter_x = _drift_dir * randf_range(SCATTER_MIN_PX, SCATTER_MAX_PX)
 	_refresh_style()
