@@ -1,0 +1,11 @@
+{
+  "scene": "res://ui/film/proof/film_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 420,
+  "default_settle_frames": 4,
+  "shots": [
+    { "name": "task-2193-film-720", "position": [0, 2, 8], "look_at": [0, 1, 0] }
+  ]
+}
