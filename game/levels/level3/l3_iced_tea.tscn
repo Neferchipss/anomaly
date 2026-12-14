@@ -1,0 +1,103 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://levels/level3/l3_iced_tea.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="m_wood"]
+albedo_color = Color(0.36, 0.27, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_board"]
+albedo_color = Color(0.15, 0.19, 0.17, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="top_mesh"]
+material = SubResource("m_wood")
+size = Vector3(0.55, 0.05, 1.4)
+
+[sub_resource type="BoxMesh" id="leg_mesh"]
+material = SubResource("m_wood")
+size = Vector3(0.05, 0.72, 0.05)
+
+[sub_resource type="BoxMesh" id="board_mesh"]
+material = SubResource("m_board")
+size = Vector3(0.05, 0.8, 1.5)
+
+[sub_resource type="BoxMesh" id="arm_mesh"]
+material = SubResource("m_wood")
+size = Vector3(0.3, 0.05, 0.05)
+
+[node name="L3IcedTea" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Table" type="Node3D" parent="."]
+
+[node name="Top" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.715, 0)
+mesh = SubResource("top_mesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.36, 0.62)
+mesh = SubResource("leg_mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.36, -0.62)
+mesh = SubResource("leg_mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.36, 0.62)
+mesh = SubResource("leg_mesh")
+
+[node name="Leg4" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.36, -0.62)
+mesh = SubResource("leg_mesh")
+
+[node name="BoardArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 2.5, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="Board" type="Node3D" parent="."]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 2.5, 0)
+
+[node name="Panel" type="MeshInstance3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
+mesh = SubResource("board_mesh")
+
+[node name="FrontTitle" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, -0.18, 0)
+rotation_degrees = Vector3(0, 90, 0)
+pixel_size = 0.0025
+double_sided = false
+modulate = Color(0.94, 0.91, 0.84, 1)
+text = "TABLE 4"
+font_size = 100
+outline_size = 0
+
+[node name="FrontOrder" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, -0.42, 0)
+rotation_degrees = Vector3(0, 90, 0)
+pixel_size = 0.0025
+double_sided = false
+modulate = Color(0.94, 0.91, 0.84, 1)
+text = "4 ICED TEAS"
+font_size = 100
+outline_size = 0
+
+[node name="FrontNote" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, -0.62, 0)
+rotation_degrees = Vector3(0, 90, 0)
+pixel_size = 0.0025
+double_sided = false
+modulate = Color(0.94, 0.91, 0.84, 1)
+text = "(paid. nobody drank.)"
+font_size = 60
+outline_size = 0
+
+[node name="BackText" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, -0.42, 0)
+rotation_degrees = Vector3(0, -90, 0)
+pixel_size = 0.0025
+double_sided = false
+modulate = Color(0.94, 0.91, 0.84, 1)
+text = "GOOD CALL."
+font_size = 110
+outline_size = 0

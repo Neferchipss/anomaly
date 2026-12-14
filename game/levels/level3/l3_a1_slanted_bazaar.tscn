@@ -1,6 +1,7 @@
 [gd_scene load_steps=80 format=3]
 
 [ext_resource type="Script" path="res://art/env/level3/l3_decals.gd" id="l3decals_script"]
+[ext_resource type="PackedScene" path="res://levels/level3/l3_iced_tea.tscn" id="icedtea_2211"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://levels/arena/arena_door.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter"]
@@ -1417,6 +1418,9 @@ script = ExtResource("30_inkmerge")
 [node name="NavRegion" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav_800")
 script = ExtResource("navs_800")
+
+[node name="IcedTea" parent="." instance=ExtResource("icedtea_2211")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.9, 0.98, 21.65)
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]
 
