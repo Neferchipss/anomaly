@@ -24,6 +24,7 @@ func _ready() -> void:
 	_show_cache(false)
 	Events.arena_started.connect(_on_arena_started)
 	Events.grapple_started.connect(_on_grapple_started)
+	Events.arena_cleared.connect(_on_arena_cleared)
 
 
 func _exit_tree() -> void:
@@ -31,11 +32,19 @@ func _exit_tree() -> void:
 		Events.arena_started.disconnect(_on_arena_started)
 	if Events.grapple_started.is_connected(_on_grapple_started):
 		Events.grapple_started.disconnect(_on_grapple_started)
+	if Events.arena_cleared.is_connected(_on_arena_cleared):
+		Events.arena_cleared.disconnect(_on_arena_cleared)
 
 
 func _on_arena_started(arena_id: StringName) -> void:
 	if arena_id == ARENA_ID and not is_open:
 		_gate.lock()
+
+
+## CONTINUE / LOAD GAME restore the basin as cleared without ever emitting `arena_started` (#2379).
+func _on_arena_cleared(arena_id: StringName) -> void:
+	if arena_id == ARENA_ID and not is_open:
+		_gate.lock(true)
 
 
 func _on_grapple_started(point: Node3D) -> void:
