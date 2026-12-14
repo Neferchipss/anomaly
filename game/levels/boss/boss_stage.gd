@@ -4,6 +4,7 @@ extends Node3D
 ## (`l5_boss_heart.tscn`, untouched: it has the Player, HUD, boss music and checkpoints) stays at the world origin,
 ## since its slag ring is measured from there. This node adds the screens and ambience and hands out the full kit.
 ## Killing the Heart emits `Events.level_completed(&"boss", t)` once, after the silence.
+## A loaded save sets the clock back (`SaveSlots.apply_resume`); without one in the save, `t` is -1 (#2127).
 
 const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
 
@@ -19,6 +20,8 @@ const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
 
 ## Seconds of play since the stage entered the tree (stops counting once completed).
 var elapsed_s: float = 0.0
+## False when the stage was resumed from a save that did not keep its clock.
+var time_known: bool = true
 var _completed: bool = false
 var _boss_dead: bool = false
 var _player_died: bool = false
@@ -71,7 +74,7 @@ func _on_boss_defeated() -> void:
 	var ending := get_node_or_null(^"EndingScreen") as EndingScreen
 	if ending != null:
 		ending.after_cinematic = true
-	Events.level_completed.emit(level_id, maxf(elapsed_s, 0.001))
+	Events.level_completed.emit(level_id, maxf(elapsed_s, 0.001) if time_known else LevelExit.NO_TIME)
 
 
 func _on_player_died() -> void:
