@@ -82,3 +82,6 @@ The comic outline compositor runs after the opaque pass, so a tube or wire only 
 
 ## Keeping only the player out
 Bullets, the grapple and several enemy sight lines ray-cast with every layer, so no collision layer is "player only": a blocker body stops shots too. Move the player back from a script instead (`levels/props/chute_keep_out.gd`, #2221).
+
+## Freezing the player
+`PROCESS_MODE_DISABLED` on the player also stops `Camera/CameraFeel` (no shake at all), while `Player/Look` sets itself to ALWAYS and keeps turning the view. For a watch-only moment also set `input_enabled = false` and give `CameraFeel` `PROCESS_MODE_PAUSABLE` (`levels/boss/boss_death_sequence.gd`, #2329).
