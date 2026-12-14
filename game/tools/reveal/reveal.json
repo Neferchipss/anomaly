@@ -1,0 +1,114 @@
+{"shots": [
+  {"name": "grapple_in", "scene": "res://levels/level2/l2_a2_hanging_derrick.tscn", "arena": "l2_a2_hanging_derrick",
+   "seed": 21, "start_s": 0.0, "length_s": 5.6, "gaze": [0, 3, -16],
+   "start": {"pos": [0, 3.5, 21], "look": [0, 9, 11], "mode": "pistol"},
+   "enemies": [
+     {"id": "a", "type": "jackal_claw", "pos": [-4, 0, -6]},
+     {"id": "b", "type": "jackal_claw", "pos": [5, 0, -9]},
+     {"id": "c", "type": "jackal_claw", "pos": [1, 0, -12]}
+   ],
+   "player": [
+     {"t": 0.0, "do": "move", "for": 0.6, "dir": [0, 1]},
+     {"t": 0.6, "do": "grapple", "hook": "Grapple_Jib3"},
+     {"t": 0.6, "do": "strafe", "for": 1.6, "amp": 0.4, "period": 1.6},
+     {"t": 1.8, "do": "grapple", "hook": "Grapple_Jib1"},
+     {"t": 2.6, "do": "move", "for": 3.0, "to": [0, 0, -6]},
+     {"t": 2.9, "do": "engage", "for": 3.6, "who": ["a", "b", "c"], "part": "weak", "tap_s": 0.45}
+   ]},
+  {"name": "three_kills", "scene": "res://levels/level1/l1_a2_windmill_basin.tscn", "arena": "l1_a2_windmill_basin",
+   "seed": 12, "start_s": 0.0, "length_s": 4.0, "gaze": [0, 3, -16],
+   "start": {"pos": [0, 0.1, 10], "look": [-5, 1.5, -4], "mode": "pistol"},
+   "enemies": [
+     {"id": "a", "type": "jackal_claw", "pos": [-5, 0, -4]},
+     {"id": "b", "type": "jackal_claw", "pos": [7, 0, -3], "at": 0.4},
+     {"id": "c", "type": "jackal_claw", "pos": [10, 0, -2], "at": 2.6}
+   ],
+   "player": [
+     {"t": 0.5, "do": "engage", "for": 4.0, "who": ["a", "b", "c"], "part": "weak", "tap_s": 0.7},
+     {"t": 0.0, "do": "move", "for": 0.6, "dir": [-0.6, 0.5]},
+     {"t": 0.6, "do": "move", "for": 0.9, "dir": [0.9, 0.15]},
+     {"t": 1.5, "do": "move", "for": 2.5, "dir": [0.4, -0.1]}
+   ]},
+  {"name": "parry", "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn", "arena": "l3_a1_slanted_bazaar",
+   "seed": 33, "start_s": 0.0, "length_s": 4.0, "gaze": [0, 2, 0],
+   "start": {"pos": [0, 0.8, 18], "look": [0, 1.8, 12], "mode": "pistol"},
+   "enemies": [
+     {"id": "a", "type": "jackal_claw", "pos": [0.3, 0, 13.5]}
+   ],
+   "player": [
+     {"t": 0.0, "do": "aim", "for": 0.6, "who": ["a"]},
+     {"t": 0.6, "do": "parry", "for": 3.0, "who": ["a"]},
+     {"t": 1.3, "do": "engage", "for": 2.7, "who": ["a"], "part": "weak"},
+     {"t": 1.9, "do": "move", "for": 2.3, "dir": [0.25, 1]}
+   ]},
+  {"name": "brute_weakpoint", "scene": "res://levels/level4/l4_a2_killing_yard.tscn", "arena": "l4_a2_killing_yard",
+   "seed": 44, "start_s": 0.1, "length_s": 4.6, "gaze": [0, 3, -15],
+   "start": {"pos": [2, 0.1, 8.5], "look": [0, 2, 0], "mode": "rifle"},
+   "enemies": [
+     {"id": "brute", "type": "brute", "pos": [0, 0, -1], "health": 720}
+   ],
+   "player": [
+     {"t": 0.0, "do": "move", "for": 1.4, "dir": [-1, -0.1]},
+     {"t": 0.2, "do": "engage", "for": 6.0, "who": ["brute"], "part": "weak", "node": "DrumHitbox"},
+     {"t": 1.4, "do": "move", "for": 4.0, "dir": [0.9, -0.15]}
+   ]},
+  {"name": "rage", "scene": "res://levels/level5/l5_a1_furnace_foundry.tscn", "arena": "l5_a1_furnace_foundry",
+   "seed": 55, "start_s": 0.0, "length_s": 7.0, "gaze": [9, 2, -14],
+   "tune": {"rage_duration_s": 6.0},
+   "start": {"pos": [9, 0.1, 12], "look": [9, 1.5, 0], "mode": "pistol", "rage": 100},
+   "enemies": [
+     {"id": "a", "type": "jackal_claw", "pos": [6, 0, 3]},
+     {"id": "b", "type": "jackal_claw", "pos": [13, 0, 2]},
+     {"id": "c", "type": "jackal_claw", "pos": [9, 0, -2]},
+     {"id": "d", "type": "jackal_claw", "pos": [5, 0, -6]},
+     {"id": "e", "type": "jackal_claw", "pos": [14, 0, -5]},
+     {"id": "f", "type": "jackal_claw", "pos": [11, 0, -9], "at": 2.0},
+     {"id": "g", "type": "jackal_claw", "pos": [7, 0, -10], "at": 2.4}
+   ],
+   "player": [
+     {"t": 0.5, "do": "rage"},
+     {"t": 0.8, "do": "engage", "for": 6.7, "who": ["a", "c", "b", "d", "e", "g", "f"], "part": "weak", "tap_s": 0.55},
+     {"t": 1.0, "do": "move", "for": 2.0, "dir": [-0.5, 0.8]},
+     {"t": 3.0, "do": "move", "for": 2.3, "dir": [0.7, 0.3]}
+   ]},
+  {"name": "kite_down", "scene": "res://levels/level1/l1_a2_windmill_basin.tscn", "arena": "l1_a2_windmill_basin",
+   "seed": 66, "start_s": 0.0, "length_s": 4.3, "gaze": [0, 9, -10],
+   "start": {"pos": [7, 0.1, 12], "look": [9, 7, 2], "mode": "rifle"},
+   "enemies": [
+     {"id": "kite", "type": "scrap_kite", "pos": [9, 7, 3], "flying": true, "health": 150}
+   ],
+   "player": [
+     {"t": 0.0, "do": "aim", "for": 1.3, "who": ["kite"]},
+     {"t": 0.2, "do": "strafe", "for": 5.8, "amp": 0.5, "period": 3.0},
+     {"t": 1.3, "do": "engage", "for": 3.5, "who": ["kite"], "part": "weak", "spread_m": 0.5},
+     {"t": 1.3, "do": "jump"}
+   ]},
+  {"name": "midair_switch", "scene": "res://levels/level2/l2_a1_crusher_pit.tscn", "arena": "l2_a1_crusher_pit",
+   "seed": 77, "start_s": 0.0, "length_s": 5.3, "gaze": [-4, 2, -8],
+   "start": {"pos": [3, 0.1, 11.5], "look": [12, 5, 9], "mode": "pistol"},
+   "enemies": [
+     {"id": "a", "type": "jackal_claw", "pos": [-3, 0, 8]},
+     {"id": "b", "type": "jackal_claw", "pos": [5, 0, 0]},
+     {"id": "c", "type": "jackal_claw", "pos": [-1, 0, -2]}
+   ],
+   "player": [
+     {"t": 0.4, "do": "move", "for": 0.6, "dir": [0, 1]},
+     {"t": 0.9, "do": "engage", "for": 1.0, "who": ["a"], "part": "weak"},
+     {"t": 1.8, "do": "jump"},
+     {"t": 2.05, "do": "mode", "mode": "volley"},
+     {"t": 3.15, "do": "jump"},
+     {"t": 2.2, "do": "engage", "for": 3.8, "who": ["b", "c", "a"], "part": "body", "spread_m": 0.6, "tap_s": 0.5},
+     {"t": 2.0, "do": "move", "for": 3.5, "dir": [-0.3, 1]}
+   ]},
+  {"name": "slam_dodge", "scene": "res://levels/level5/l5_boss_heart.tscn", "arena": "l5_boss_heart",
+   "seed": 88, "start_s": 1.4, "length_s": 6.0, "gaze": [0, 6, 0],
+   "start": {"pos": [0, 0.1, 16], "look": [0, 5, 0], "mode": "rifle"},
+   "enemies": [],
+   "player": [
+     {"t": 0.0, "do": "boss_begin", "joint_health": 260},
+     {"t": 0.3, "do": "aim", "for": 1.4, "at": [0, 5, 0]},
+     {"t": 1.6, "do": "boss_slam"},
+     {"t": 1.7, "do": "strafe", "for": 6.0, "amp": 0.9, "period": 2.6},
+     {"t": 1.8, "do": "engage", "for": 6.0, "who": ["arm0", "arm1", "arm2", "arm3"], "node": "JointHurtbox", "spread_m": 0.6}
+   ]}
+]}
