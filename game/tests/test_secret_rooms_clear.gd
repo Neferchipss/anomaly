@@ -62,6 +62,10 @@ func _check_meshes(level: Node, pocket: SecretPocket, label: String) -> void:
 	for node: Node in level.find_children("*", "Node3D", true, false):
 		if not (node as Node3D).is_visible_in_tree() or not _is_dressing(level, node):
 			continue
+		# a decal paints whatever is in its box, the room's lining included
+		var decal := node as Decal
+		if decal != null and (into * decal.global_transform * AABB(-decal.size * 0.5, decal.size)).intersects(room):
+			fail("%s: decal %s reaches into the room" % [label, level.get_path_to(node)])
 		var found: int = 0
 		var where := AABB()
 		for placed: Array in _meshes_of(node):

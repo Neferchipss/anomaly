@@ -107,6 +107,10 @@ func _ready() -> void:
 		if String(row[0]).begins_with("grime"):
 			decal.albedo_mix = GRIME_MIX
 		add_child(decal)
+		# a decal paints whatever is in its box, a room's lining included; flat, so no door to block
+		if reaches(rooms, decal.global_transform * AABB(-decal.size * 0.5, decal.size), false):
+			remove_child(decal)
+			decal.free()
 	painter.free()
 
 
@@ -122,11 +126,12 @@ static func keep_outs(node: Node) -> Array[Transform3D]:
 	return out
 
 
-## Whether `box` (world space) reaches into a pocket's room, its door frame or the floor its door swings over.
-static func reaches(rooms: Array[Transform3D], box: AABB) -> bool:
+## Whether `box` (world space) reaches into a pocket's room or its door frame, or (`with_swing`) the floor its
+## door swings over.
+static func reaches(rooms: Array[Transform3D], box: AABB, with_swing: bool = true) -> bool:
 	var size: Vector3 = Tune.data.secret_kit_pocket_size
 	var half: float = size.x / 2.0 + SecretPocket.FRAME_W
-	var keep := AABB(Vector3(-half, 0.0, -size.z), Vector3(half * 2.0, size.y, size.z + size.x))
+	var keep := AABB(Vector3(-half, 0.0, -size.z), Vector3(half * 2.0, size.y, size.z + (size.x if with_swing else 0.0)))
 	for into: Transform3D in rooms:
 		if (into * box).intersects(keep):
 			return true
