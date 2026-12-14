@@ -65,6 +65,8 @@ func _build_syringe() -> void:
 func _arm(piece: String) -> Node3D:
 	var arm := Kit.prop(self, piece, Vector3.ZERO)
 	Kit.repaint(arm, {"lab_vein": _veins})
+	# The sleeve runs on out of frame: no cut end.
+	Kit.rod(arm, Vector3(-0.32, 0.047, 0.0), Vector3(-1.1, 0.047, 0.0), 0.055, Kit.comic(Color("2a2b2c"), 0.0))
 	Kit.strap(arm, Vector3(-0.23, 0.04, 0.0), 0.050, 0.047, 0.040)
 	return arm
 
