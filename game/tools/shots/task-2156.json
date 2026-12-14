@@ -1,5 +1,5 @@
 {
- "scene": "res://tools/shots/task-2156_walk_before.tscn",
+ "scene": "res://tools/shots/task-2156_walk.tscn",
  "output_dir": "res://proof_out",
  "width": 1920,
  "height": 1080,
@@ -7,7 +7,7 @@
  "default_settle_frames": 25,
  "shots": [
   {
-   "name": "task-2156-before-01-start",
+   "name": "task-2156-after-01-start",
    "position": [
     0.0,
     13.7,
@@ -20,7 +20,7 @@
    ]
   },
   {
-   "name": "task-2156-before-02-start-up",
+   "name": "task-2156-after-02-start-up",
    "position": [
     0.0,
     13.7,
@@ -33,7 +33,7 @@
    ]
   },
   {
-   "name": "task-2156-before-03-rampart-in",
+   "name": "task-2156-after-03-rampart-in",
    "position": [
     0.0,
     10.2,
@@ -46,7 +46,7 @@
    ]
   },
   {
-   "name": "task-2156-before-04-rampart-mid",
+   "name": "task-2156-after-04-rampart-mid",
    "position": [
     0.0,
     10.2,
@@ -59,7 +59,7 @@
    ]
   },
   {
-   "name": "task-2156-before-05-rampart-hooks-w",
+   "name": "task-2156-after-05-rampart-hooks-w",
    "position": [
     1.0,
     10.2,
@@ -72,7 +72,7 @@
    ]
   },
   {
-   "name": "task-2156-before-06-rampart-hooks-e",
+   "name": "task-2156-after-06-rampart-hooks-e",
    "position": [
     -1.0,
     10.2,
@@ -85,7 +85,7 @@
    ]
   },
   {
-   "name": "task-2156-before-07-rampart-west",
+   "name": "task-2156-after-07-rampart-west",
    "position": [
     -10.0,
     10.2,
@@ -98,7 +98,7 @@
    ]
   },
   {
-   "name": "task-2156-before-08-rampart-east",
+   "name": "task-2156-after-08-rampart-east",
    "position": [
     10.0,
     10.2,
@@ -111,7 +111,7 @@
    ]
   },
   {
-   "name": "task-2156-before-09-rampart-exit",
+   "name": "task-2156-after-09-rampart-exit",
    "position": [
     0.0,
     10.2,
@@ -124,7 +124,7 @@
    ]
   },
   {
-   "name": "task-2156-before-10-yard-entry",
+   "name": "task-2156-after-10-yard-entry",
    "position": [
     0.0,
     10.2,
@@ -137,7 +137,7 @@
    ]
   },
   {
-   "name": "task-2156-before-11-yard-drop",
+   "name": "task-2156-after-11-yard-drop",
    "position": [
     0.0,
     6.7,
@@ -150,7 +150,7 @@
    ]
   },
   {
-   "name": "task-2156-before-12-yard-mid",
+   "name": "task-2156-after-12-yard-mid",
    "position": [
     0.0,
     6.7,
@@ -163,7 +163,7 @@
    ]
   },
   {
-   "name": "task-2156-before-13-yard-hooks",
+   "name": "task-2156-after-13-yard-hooks",
    "position": [
     0.0,
     6.7,
@@ -176,7 +176,7 @@
    ]
   },
   {
-   "name": "task-2156-before-14-yard-west",
+   "name": "task-2156-after-14-yard-west",
    "position": [
     -12.0,
     6.7,
@@ -189,7 +189,7 @@
    ]
   },
   {
-   "name": "task-2156-before-15-yard-east",
+   "name": "task-2156-after-15-yard-east",
    "position": [
     12.0,
     6.7,
@@ -202,7 +202,7 @@
    ]
   },
   {
-   "name": "task-2156-before-16-yard-north",
+   "name": "task-2156-after-16-yard-north",
    "position": [
     0.0,
     6.7,
@@ -215,7 +215,7 @@
    ]
   },
   {
-   "name": "task-2156-before-17-yard-back",
+   "name": "task-2156-after-17-yard-back",
    "position": [
     0.0,
     6.7,
@@ -228,7 +228,7 @@
    ]
   },
   {
-   "name": "task-2156-before-18-yard-exit",
+   "name": "task-2156-after-18-yard-exit",
    "position": [
     0.0,
     6.7,
@@ -241,7 +241,7 @@
    ]
   },
   {
-   "name": "task-2156-before-19-foundry-entry",
+   "name": "task-2156-after-19-foundry-entry",
    "position": [
     -6.0,
     7.7,
@@ -254,7 +254,7 @@
    ]
   },
   {
-   "name": "task-2156-before-20-foundry-up",
+   "name": "task-2156-after-20-foundry-up",
    "position": [
     -6.0,
     7.7,
@@ -267,7 +267,7 @@
    ]
   },
   {
-   "name": "task-2156-before-21-foundry-ring-w",
+   "name": "task-2156-after-21-foundry-ring-w",
    "position": [
     -22.0,
     7.7,
@@ -280,7 +280,7 @@
    ]
   },
   {
-   "name": "task-2156-before-22-foundry-ring-e",
+   "name": "task-2156-after-22-foundry-ring-e",
    "position": [
     10.0,
     7.7,
@@ -293,7 +293,7 @@
    ]
   },
   {
-   "name": "task-2156-before-23-foundry-floor",
+   "name": "task-2156-after-23-foundry-floor",
    "position": [
     -6.0,
     1.7,
@@ -306,7 +306,7 @@
    ]
   },
   {
-   "name": "task-2156-before-24-foundry-floor-w",
+   "name": "task-2156-after-24-foundry-floor-w",
    "position": [
     -6.0,
     1.7,
@@ -319,7 +319,7 @@
    ]
   },
   {
-   "name": "task-2156-before-25-foundry-floor-e",
+   "name": "task-2156-after-25-foundry-floor-e",
    "position": [
     -6.0,
     1.7,
@@ -332,7 +332,7 @@
    ]
   },
   {
-   "name": "task-2156-before-26-foundry-north",
+   "name": "task-2156-after-26-foundry-north",
    "position": [
     -6.0,
     1.7,
@@ -345,7 +345,7 @@
    ]
   },
   {
-   "name": "task-2156-before-27-foundry-back",
+   "name": "task-2156-after-27-foundry-back",
    "position": [
     -21.0,
     1.7,
@@ -358,7 +358,7 @@
    ]
   },
   {
-   "name": "task-2156-before-28-exit-run",
+   "name": "task-2156-after-28-exit-run",
    "position": [
     -21.0,
     1.7,
