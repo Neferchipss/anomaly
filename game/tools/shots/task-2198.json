@@ -1,7 +1,7 @@
 {
  "clips": [
   {
-   "scene": "res://levels/cinematics/film/pack_set_proof.tscn",
+   "scene": "res://levels/cinematics/film/proof/pack_set_proof.tscn",
    "args": [
     "s01"
    ],
@@ -18,7 +18,7 @@
    "max_mb": 30
   },
   {
-   "scene": "res://levels/cinematics/film/pack_set_proof.tscn",
+   "scene": "res://levels/cinematics/film/proof/pack_set_proof.tscn",
    "args": [
     "s13"
    ],
@@ -35,7 +35,7 @@
    "max_mb": 30
   },
   {
-   "scene": "res://levels/cinematics/film/pack_set_proof.tscn",
+   "scene": "res://levels/cinematics/film/proof/pack_set_proof.tscn",
    "args": [
     "s14"
    ],
