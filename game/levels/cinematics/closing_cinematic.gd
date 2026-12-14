@@ -16,6 +16,7 @@ const START_S := 4.4
 ## Seconds a skip button is held.
 const HOLD_S := 1.0
 const HINT_TEXT := "Hold ENTER to skip"
+const HINT_TEXT_PAD := "Hold A to skip"
 const PlateScript := preload("res://ui/ending/closing_title_plate.gd")
 ## The cut from inside the heart to the sky.
 const CUT_S := 6.0
@@ -60,6 +61,8 @@ var elapsed_s: float = START_S
 var hold_s: float = 0.0
 var _armed: bool = false
 var _hint: Label
+## Which device the hint names; follows the last device used (the film eats the events before the HUD's InputDevice sees them).
+var _pad_hint: bool = false
 var _bar: ColorRect
 var _plate: Control
 var _words_base_y: float = 0.0
@@ -95,6 +98,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_pad_hint = InputGlyphs.using_gamepad(get_tree())
 	get_viewport().size_changed.connect(_fit_words)
 	_fit_words()
 
@@ -163,10 +167,30 @@ func hold_step(dt: float, held: bool) -> void:
 		_bar.size.x = 220.0 * clampf(hold_s / HOLD_S, 0.0, 1.0)
 
 
+static func hint_text(gamepad: bool) -> String:
+	return HINT_TEXT_PAD if gamepad else HINT_TEXT
+
+
 func _input(event: InputEvent) -> void:
-	# Clicks, shots and keys are only eaten: nothing here ends the film.
-	if not _done and (event is InputEventMouseButton or event is InputEventKey):
+	if _done:
+		return
+	# Clicks, shots, keys and pad buttons are only eaten (the ending screen under the film is open): nothing here ends the film.
+	if event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton \
+			or event is InputEventJoypadMotion:
 		get_viewport().set_input_as_handled()
+	if event is InputEventJoypadButton and event.is_pressed():
+		_set_pad_hint(true)
+	elif event is InputEventJoypadMotion:
+		if absf((event as InputEventJoypadMotion).axis_value) >= Tune.data.look_device_axis_threshold:
+			_set_pad_hint(true)
+	elif event is InputEventKey or event is InputEventMouseButton:
+		_set_pad_hint(false)
+
+
+func _set_pad_hint(gamepad: bool) -> void:
+	_pad_hint = gamepad
+	if _hint != null:
+		_hint.text = hint_text(gamepad)
 
 
 func _process(delta: float) -> void:
@@ -500,7 +524,7 @@ func _build_words(results: String) -> void:
 	_plate.set(&"target", _title)
 	_hint = Label.new()
 	_hint.name = "SkipHint"
-	_hint.text = HINT_TEXT
+	_hint.text = hint_text(_pad_hint)
 	_hint.add_theme_font_size_override(&"font_size", 18)
 	_hint.add_theme_color_override(&"font_color", COL_CREAM)
 	_hint.add_theme_color_override(&"font_outline_color", COL_INK)
