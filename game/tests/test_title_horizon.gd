@@ -14,6 +14,22 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
+## #2241: the dune's dips are closed to 1.3 degrees over the horizon, above the painted sky's pale band.
+func test_dune_dips_hide_the_skys_pale_band() -> void:
+	var backdrop: Node3D = BackdropScene.instantiate() as Node3D
+	(Engine.get_main_loop() as SceneTree).root.add_child(backdrop)
+	var camera := backdrop.get_node(^"BackdropCamera") as Camera3D
+	var fill := backdrop.find_child("DuneFill", true, false) as MeshInstance3D
+	if fill == null:
+		fail("nothing closes the dune's dips")
+	else:
+		var box: AABB = fill.global_transform * fill.get_aabb()
+		var over: float = rad_to_deg(atan((box.end.y - camera.global_position.y) / (camera.global_position.z - box.end.z)))
+		if over < 1.3:
+			fail("the dips are closed only to %.2f degrees over the horizon" % over)
+	backdrop.free()
+
+
 func test_floor_reaches_the_horizon() -> void:
 	var backdrop: Node3D = BackdropScene.instantiate() as Node3D
 	(Engine.get_main_loop() as SceneTree).root.add_child(backdrop)

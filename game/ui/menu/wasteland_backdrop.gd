@@ -32,6 +32,7 @@ const FLICKER_LETTER := 5
 const DUNE_DEPTH := 60.0
 const DUNE_WIDTH := 400.0
 const DUNE_POINTS := 80
+const DUNE_FILL_TOP := 4.0
 const DamageableScript := preload("res://combat/damageable.gd")
 
 var _elapsed := 0.0
@@ -255,6 +256,17 @@ func _build_dune() -> void:
 	dune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dune.position.z = CAM_POS.z - DUNE_DEPTH
 	_props_root.add_child(dune)
+	# The painted sky has a pale band just over the horizon that showed through the dune's dips (#2241): a low
+	# level ridge right behind the dune closes them.
+	var fill := QuadMesh.new()
+	fill.size = Vector2(DUNE_WIDTH, DUNE_FILL_TOP + 1.0)
+	var back := MeshInstance3D.new()
+	back.name = "DuneFill"
+	back.mesh = fill
+	back.material_override = rock
+	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	back.position = Vector3(0.0, (DUNE_FILL_TOP - 1.0) * 0.5, dune.position.z - 0.5)
+	_props_root.add_child(back)
 
 
 ## The width of the eight letters and the height of their lower edge, in the sign's own space.
