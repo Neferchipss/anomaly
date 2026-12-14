@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/fixtures/task_2256_proof.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://levels/level3/l3_a1_slanted_bazaar.tscn" id="2_a"]
+
+[node name="Task2256Proof" type="Node3D"]
+script = ExtResource("1_s")
+
+[node name="Bazaar" parent="." instance=ExtResource("2_a")]
