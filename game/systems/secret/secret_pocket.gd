@@ -166,7 +166,8 @@ func _build() -> void:
 	var shell := StaticBody3D.new()
 	shell.name = "Shell"
 	add_child(shell)
-	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, -WALL_T / 2.0, -s.z / 2.0))
+	# a hair above the level's own floor, which runs under it: at the same height the two flicker (#2259)
+	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, 0.006 - WALL_T / 2.0, -s.z / 2.0))
 	_box(shell, Vector3(s.x, WALL_T, s.z), Vector3(0, s.y + WALL_T / 2.0, -s.z / 2.0))
 	for side: float in [-1.0, 1.0]:
 		_box(shell, Vector3(WALL_T, s.y, s.z), Vector3(side * (s.x + WALL_T) / 2.0, s.y / 2.0, -s.z / 2.0))

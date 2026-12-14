@@ -215,7 +215,7 @@ material = SubResource("m_rib")
 
 [node name="Rib00Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -46)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib01W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -232,7 +232,7 @@ material = SubResource("m_rib")
 
 [node name="Rib01Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -60)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib02W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -249,7 +249,7 @@ material = SubResource("m_rib")
 
 [node name="Rib02Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -74)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib03W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -266,7 +266,7 @@ material = SubResource("m_rib")
 
 [node name="Rib03Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -88)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib04W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -283,7 +283,7 @@ material = SubResource("m_rib")
 
 [node name="Rib04Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -102)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib05W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -300,7 +300,7 @@ material = SubResource("m_rib")
 
 [node name="Rib05Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -116)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib06W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -317,7 +317,7 @@ material = SubResource("m_rib")
 
 [node name="Rib06Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -130)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib07W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -334,7 +334,7 @@ material = SubResource("m_rib")
 
 [node name="Rib07Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -144)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib08W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -351,7 +351,7 @@ material = SubResource("m_rib")
 
 [node name="Rib08Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -158)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib09W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -368,7 +368,7 @@ material = SubResource("m_rib")
 
 [node name="Rib09Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -172)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib10W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -385,7 +385,7 @@ material = SubResource("m_rib")
 
 [node name="Rib10Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -186)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib11W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -402,7 +402,7 @@ material = SubResource("m_rib")
 
 [node name="Rib11Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -200)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="Rib12W" type="CSGBox3D" parent="Geometry/Ribs"]
@@ -419,7 +419,7 @@ material = SubResource("m_rib")
 
 [node name="Rib12Beam" type="CSGBox3D" parent="Geometry/Ribs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -214)
-size = Vector3(30, 2, 1.4)
+size = Vector3(30, 2, 1.38)
 material = SubResource("m_rib")
 
 [node name="FuseBank01" type="CSGBox3D" parent="Geometry/Story" groups=["fuse_bank"]]

@@ -869,22 +869,22 @@ script = ExtResource("21_prop")
 glb_path = "res://art/props/sam3d/market_cart.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/StallScreen_R2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -1.1, 0)
+transform = Transform3D(1.003, 0, 0, 0, 1.005, 0, -0, 0, 1.03, 0, -1.1, 0)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_stall_screen.glb"
 
 [node name="Shell" type="Node3D" parent="Geometry/Cover/StallScreen_R3"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, -1.1, 0)
+transform = Transform3D(-1.003, 0, 0, 0, 1.005, 0, -0, 0, -1.03, 0, -1.1, 0)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_stall_screen.glb"
 
 [node name="Deck" type="Node3D" parent="Geometry/Bridges/BridgeNorth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+transform = Transform3D(1.002, 0, 0, 0, 1.03, 0, -0, 0, 1.01, 0, 0, 0)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_plank_bridge_gap.glb"
 
 [node name="Deck" type="Node3D" parent="Geometry/Bridges/BridgeSouth"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+transform = Transform3D(1.002, 0, 0, 0, 1.03, 0, -0, 0, 1.01, 0, 0, 0)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level3/l3_plank_bridge.glb"
 

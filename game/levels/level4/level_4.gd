@@ -35,6 +35,7 @@ const STRIP: Dictionary = {
 }
 
 const L4Reveal := preload("res://levels/level4/l4_reveal.gd")
+const FlushTrim := preload("res://levels/flush_trim.gd")
 
 ## Spacing of the visible bars on the yard overlook.
 const BAR_SPACING_M := 1.6
@@ -59,6 +60,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	# the gallery's steel sits flush in its concrete and flickered (#2259)
+	FlushTrim.lift(self, {"C4BArmoryGallery/BakedMeshes/BakedMesh_2_m_gunmetal": 0.004})
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_build_overlook_bars()
 	L4Reveal.apply(self)

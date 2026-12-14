@@ -318,9 +318,9 @@ size = Vector3(6.4, 1, 7.6)
 material = SubResource("m_floor")
 
 [node name="AlcoveFloor" type="CSGBox3D" parent="Geometry/Floors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 20.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 20.505)
 use_collision = true
-size = Vector3(9.6, 3.5, 7)
+size = Vector3(9.6, 3.5, 6.99)
 material = SubResource("m_alcove")
 
 [node name="FloorStripe_0" type="CSGBox3D" parent="Geometry/Floors"]

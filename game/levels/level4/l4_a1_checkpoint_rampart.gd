@@ -8,11 +8,24 @@ const ArenaScript := preload("res://levels/arena/arena.gd")
 const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const ArenaWaveSpawnScript := preload("res://levels/arena/arena_wave_spawn.gd")
 const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
+const FlushTrim := preload("res://levels/flush_trim.gd")
+
+## Trim flush with the wall behind it, and how far it is lifted off (#2259).
+const FLUSH_TRIMS: Dictionary = {
+	"Geometry/Walls/BakedMeshes/BakedMesh_1_m_wallHi": 0.002,
+	"Geometry/Walls/BakedMeshes/BakedMesh_2_m_lip": 0.004,
+	"Geometry/Walls/BakedMeshes/BakedMesh_3_m_alcove": 0.008,
+	"Geometry/Walls/BakedMeshes/BakedMesh_4_m_bunkerT": 0.005,
+	"Geometry/Bunkers/BakedMeshes/BakedMesh_2_m_bunkerT": 0.004,
+	"Geometry/WatchBridge/BakedMeshes/BakedMesh_0_m_bridge": 0.006,
+	"Geometry/Floors/BakedMeshes/BakedMesh_1_m_alcove": 0.003,
+}
 
 @onready var _arena: ArenaScript = get_node_or_null(^"Arena") as ArenaScript
 
 
 func _ready() -> void:
+	FlushTrim.lift(self, FLUSH_TRIMS)
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
 
