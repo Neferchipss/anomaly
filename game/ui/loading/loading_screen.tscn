@@ -1,0 +1,134 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://ui/loading/loading_screen.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/hud/input_device.gd" id="2_device"]
+[ext_resource type="Theme" path="res://ui/kit/deadpump_theme.tres" id="3_theme"]
+[ext_resource type="Script" path="res://ui/kit/plate_label.gd" id="4_plate"]
+[ext_resource type="Script" path="res://ui/kit/weld_bar.gd" id="5_weld"]
+
+[sub_resource type="Gradient" id="shade_gradient"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.078, 0.063, 0.071, 0, 0.078, 0.063, 0.071, 0.2, 0.078, 0.063, 0.071, 0.94)
+
+[sub_resource type="GradientTexture2D" id="shade_texture"]
+gradient = SubResource("shade_gradient")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[node name="LoadingScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_script")
+
+[node name="Panel" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_theme")
+
+[node name="Ink" type="ColorRect" parent="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.078, 0.063, 0.071, 1)
+
+[node name="Picture" type="TextureRect" parent="Panel"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="TextureRect" parent="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("shade_texture")
+expand_mode = 1
+
+[node name="Content" type="VBoxContainer" parent="Panel"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 64.0
+offset_top = -330.0
+offset_right = -64.0
+offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="LevelNumber" type="Label" parent="Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 40
+text = "LEVEL 1"
+script = ExtResource("4_plate")
+kind = "enamel"
+seed = 3
+
+[node name="LevelName" type="Label" parent="Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 34
+text = "OUTSKIRTS TO THE JUNKYARD"
+script = ExtResource("4_plate")
+kind = "rust"
+seed = 11
+
+[node name="Tagline" type="Label" parent="Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"Body"
+theme_override_font_sizes/font_size = 22
+text = "The factory never sleeps. Neither do you."
+autowrap_mode = 3
+
+[node name="Weld" type="Control" parent="Panel"]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -40.0
+offset_right = -24.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("5_weld")
+
+[node name="Progress" type="ProgressBar" parent="Panel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 4.0
+offset_bottom = 27.0
+mouse_filter = 2
+show_percentage = false
+
+[node name="TipTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 5.0
+
+[node name="InputDevice" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_device")

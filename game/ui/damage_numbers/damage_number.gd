@@ -83,6 +83,7 @@ func _init() -> void:
 	size = Vector2.ZERO
 
 	_label_settings = LabelSettings.new()
+	_label_settings.font = ComicWord.comic_font()
 	label = ComicWord.new()
 	label.name = "Label"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,6 +93,7 @@ func _init() -> void:
 	add_child(label)
 
 	_tag_settings = LabelSettings.new()
+	_tag_settings.font = ComicWord.comic_font()
 	tag_label = ComicWord.new()
 	tag_label.name = "Tag"
 	tag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE

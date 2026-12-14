@@ -1,7 +1,7 @@
 extends RefCounted
 ## Headless tests for the Brute charge (Task #748): it always covers the trigger distance, a dodged
 ## charge skids for 1.5 s (rear tank exposed, no 2 s stun), a wall still stuns for 2 s, and the
-## 0.8 s wind-up shows a dust streak on the floor that is gone afterwards.
+## 0.9 s wind-up shows a dust streak on the floor that is gone afterwards.
 
 const BruteScene := preload("res://enemies/brute/brute.tscn")
 const AttackTokenPoolScript := preload("res://enemies/base/attack_token_pool.gd")
@@ -28,8 +28,8 @@ func test_tuning_numbers() -> void:
 	var t := Tune.data
 	if not is_equal_approx(t.brute_charge_max_m, t.brute_charge_trigger_m + 4.0):
 		fail("charge max should be trigger + 4 m, got %s" % t.brute_charge_max_m)
-	if not is_equal_approx(t.brute_charge_windup_s, 0.8):
-		fail("wind-up should be 0.8 s")
+	if not is_equal_approx(t.brute_charge_windup_s, 0.9):
+		fail("wind-up should be 0.9 s")
 
 
 func test_charge_reaches_a_player_20m_away() -> void:
@@ -132,8 +132,8 @@ func test_windup_is_0_8s_with_a_dust_streak_that_goes_away() -> void:
 	brute.connect(&"charge_windup_started", func(d: float) -> void: windup[0] = d)
 	brute.call(&"start_charge_now")
 	brute.set("ai_enabled", true)
-	if absf(windup[0] - 0.8) > 0.001:
-		fail("wind-up should be 0.8 s, got %s" % windup[0])
+	if absf(windup[0] - 0.9) > 0.001:
+		fail("wind-up should be 0.9 s, got %s" % windup[0])
 	var visual: Node = brute.get("_visual")
 	# Early in the wind-up there is no streak yet; during the last 0.6 s it is on the floor.
 	await _physics_frames(6)

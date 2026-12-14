@@ -1,0 +1,106 @@
+{
+ "scene": "res://ui/hud/proof/deadpump_proof.tscn",
+ "output_dir": "res://proof_out",
+ "width": 1280,
+ "height": 720,
+ "initial_settle_frames": 30,
+ "default_settle_frames": 45,
+ "shots": [
+  {
+   "name": "task-2030-normal",
+   "fov": 75,
+   "settle_frames": 45,
+   "spawn_scene": "res://ui/hud/proof/deadpump_normal.tscn",
+   "focus_offset": [
+    0,
+    0.9,
+    9
+   ],
+   "focus_look_at_offset": [
+    0,
+    0.2,
+    -5
+   ]
+  },
+  {
+   "name": "task-2030-rage",
+   "fov": 75,
+   "settle_frames": 45,
+   "spawn_scene": "res://ui/hud/proof/deadpump_rage.tscn",
+   "focus_offset": [
+    0,
+    0.9,
+    9
+   ],
+   "focus_look_at_offset": [
+    0,
+    0.2,
+    -5
+   ]
+  },
+  {
+   "name": "task-2030-low",
+   "fov": 75,
+   "settle_frames": 45,
+   "spawn_scene": "res://ui/hud/proof/deadpump_low.tscn",
+   "focus_offset": [
+    0,
+    0.9,
+    9
+   ],
+   "focus_look_at_offset": [
+    0,
+    0.2,
+    -5
+   ]
+  },
+  {
+   "name": "task-2030-both",
+   "fov": 75,
+   "settle_frames": 45,
+   "spawn_scene": "res://ui/hud/proof/deadpump_both.tscn",
+   "focus_offset": [
+    0,
+    0.9,
+    9
+   ],
+   "focus_look_at_offset": [
+    0,
+    0.2,
+    -5
+   ]
+  },
+  {
+   "name": "task-2030-fight",
+   "fov": 75,
+   "settle_frames": 45,
+   "spawn_scene": "res://ui/hud/proof/deadpump_fight.tscn",
+   "focus_offset": [
+    0,
+    0.9,
+    9
+   ],
+   "focus_look_at_offset": [
+    0,
+    0.2,
+    -5
+   ]
+  },
+  {
+   "name": "task-2030-boss",
+   "fov": 75,
+   "settle_frames": 45,
+   "spawn_scene": "res://ui/hud/proof/deadpump_boss.tscn",
+   "focus_offset": [
+    0,
+    0.9,
+    9
+   ],
+   "focus_look_at_offset": [
+    0,
+    0.2,
+    -5
+   ]
+  }
+ ]
+}

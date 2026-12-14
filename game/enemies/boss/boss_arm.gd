@@ -421,7 +421,7 @@ func attack(kind: StringName) -> bool:
 		&"jab":
 			_strike_s = Tune.data.boss_arm_jab_strike_s
 			jab_attack.arm()
-			parry_tell.start_tell(_tell_s)
+			parry_tell.start_tell(_tell_s + _strike_s * 0.5) # lit until the fist lands
 	attack_started.emit(kind)
 	tell_started.emit(kind, _tell_s)
 	return true
