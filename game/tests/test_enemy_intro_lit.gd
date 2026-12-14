@@ -47,6 +47,72 @@ func _lit_meshes(shot: Node3D) -> int:
 	return count
 
 
+## Where a world point lands across the card's 16:9 frame: 0 left edge, 1 right edge.
+func _screen_x(camera: Camera3D, point: Vector3) -> float:
+	var local: Vector3 = camera.global_transform.affine_inverse() * point
+	return 0.5 + 0.5 * local.x / (-local.z * tan(deg_to_rad(camera.fov) * 0.5) * 16.0 / 9.0)
+
+
+## The plates reach 0.455 of the width: no joint of the enemy may be under them on the card (the Kite's
+## wings may). Joints sit inside the mesh, so this is the loosest line the pictures can pass.
+func test_no_joint_of_the_enemy_is_under_the_plates_on_the_card() -> void:
+	DirAccess.remove_absolute(SAVE)
+	var codex: Node = CodexScript.new()
+	_add(codex)
+	codex.set(&"save_path", SAVE)
+	codex.call(&"load_from_disk")
+	codex.set(&"intros_in_headless", true)
+	var intro: EnemyIntro = IntroScene.instantiate() as EnemyIntro
+	intro.codex = codex
+	_add(intro)
+	intro.set_process(false)
+	var eyes := Camera3D.new()
+	_add(eyes)
+	eyes.make_current()
+	for id: StringName in TYPES:
+		var enemy: Node3D = _enemy(id)
+		intro.play(id, enemy)
+		var shot: Node3D = intro.hero_shot()
+		if shot == null:
+			fail("%s: no hero shot" % id)
+			continue
+		var t := 0.0
+		while t < 30.0 and not intro.is_card_shown():
+			intro._process(0.05)
+			t += 0.05
+		intro._shift_camera()
+		var camera := shot.get_node("Shot") as Camera3D
+		var left := 1.0
+		var worst := ""
+		for root: Node3D in EntranceLight.enemy_nodes(shot):
+			for node: Node in root.find_children("*", "Skeleton3D", true, false):
+				var skeleton := node as Skeleton3D
+				for bone: int in skeleton.get_bone_count():
+					var bone_name: String = skeleton.get_bone_name(bone)
+					if id == &"scrap_kite" and bone_name.to_lower().contains("wing"):
+						continue
+					var at: float = _screen_x(camera, skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin)
+					if at < left:
+						left = at
+						worst = bone_name
+		print("%s leftmost joint %s at %.3f" % [id, worst, left])
+		if left < 0.455:
+			fail("%s: joint %s is at %.3f of the width, under the plates" % [id, worst, left])
+		var framed: Vector3 = camera.position
+		intro._shift_camera() # framing again must not move it further
+		if not camera.position.is_equal_approx(framed):
+			fail("%s: the card framing compounds" % id)
+		intro.close()
+		enemy.remove_from_group(&"enemy")
+	for node: Node in _spawned:
+		if is_instance_valid(node):
+			node.get_parent().remove_child(node)
+			node.free()
+	_spawned.clear()
+	_tree().paused = false
+	DirAccess.remove_absolute(SAVE)
+
+
 func test_every_real_shot_lights_its_enemy_over_a_dark_world() -> void:
 	DirAccess.remove_absolute(SAVE)
 	var codex: Node = CodexScript.new()

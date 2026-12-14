@@ -33,7 +33,10 @@ const FALLBACK_S: Dictionary[StringName, float] = {
 }
 const FALLBACK_SLAM := 0.35
 ## The camera turns this far left of the shot's own aim, so the enemy sits in the free right side and the
-## plates on the left never cover it. A shot may set meta `shift_deg` for its own framing.
+## plates on the left never cover it. A shot may set meta `shift_deg` for its own framing. A big enemy that a
+## turn alone cannot clear also sets `card_back_m` (the camera pulls back, so it gets smaller) and
+## `card_tilt_deg` (positive looks up, so it sits lower); both ease in from the name slam and are whole on
+## the card. The lit pass draws the enemy alone, so a camera pulled behind a wall still sees it.
 const CARD_SHIFT_DEG := 9.0
 
 ## The `EnemyCodex` read and written; empty = the autoload. Tests and proofs may set their own.
@@ -68,6 +71,9 @@ var _held: Array[Dictionary] = []
 var _view: EnemyModelView
 var _lit: EntranceLight
 var _shifted_basis := Basis()
+var _base_basis := Basis()
+var _shifted_position := Vector3()
+var _base_position := Vector3()
 
 @onready var _root: Control = %Root
 @onready var _hero_view: TextureRect = %HeroView
@@ -356,6 +362,8 @@ func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 	if blocked:
 		_move_to_own_world()
 	_shot_camera.make_current()
+	_shifted_basis = Basis()
+	_shifted_position = Vector3(INF, INF, INF)
 	_anim.advance(0.0)
 	_light_enemy()
 	_shift_camera()
@@ -364,17 +372,33 @@ func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 	return true
 
 
-## Turns the shot camera left of what the animation aimed (it rewrites the pose when it plays or seeks, so
-## this notices a fresh pose and shifts that once), then points the lit pass at the same view.
+## Turns the shot camera left of what the animation aimed, so the enemy sits right of the plates, and
+## points the lit pass at the same view. The animation rewrites the pose when it plays or seeks, so a value
+## that is not the one set here last is a fresh one to frame from (never framed twice).
 func _shift_camera() -> void:
 	if _shot_camera == null or not is_instance_valid(_shot_camera):
 		return
+	var weight: float = _card_weight()
 	if _shot_camera.basis != _shifted_basis:
-		var degrees := float(_shot.get_meta(&"shift_deg")) if _shot.has_meta(&"shift_deg") else CARD_SHIFT_DEG
-		_shot_camera.basis = _shot_camera.basis * Basis(Vector3.UP, deg_to_rad(degrees))
-		_shifted_basis = _shot_camera.basis
+		_base_basis = _shot_camera.basis
+	if _shot_camera.position != _shifted_position:
+		_base_position = _shot_camera.position
+	var yaw: float = deg_to_rad(float(_shot.get_meta(&"shift_deg", CARD_SHIFT_DEG)))
+	var tilt: float = deg_to_rad(float(_shot.get_meta(&"card_tilt_deg", 0.0))) * weight
+	_shot_camera.basis = _base_basis * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, tilt)
+	_shifted_basis = _shot_camera.basis
+	var back: float = float(_shot.get_meta(&"card_back_m", 0.0)) * weight
+	_shot_camera.position = _base_position + _base_basis.z.normalized() * back
+	_shifted_position = _shot_camera.position
 	if _lit != null:
 		_lit.sync()
+
+
+## 0 until the name slams in, 1 on the card.
+func _card_weight() -> float:
+	if _phase == Phase.CARD:
+		return 1.0
+	return smoothstep(_plate_at, maxf(_length_s, _plate_at + 0.01), _entrance_s)
 
 
 ## The world goes dark and dotted; the enemy is drawn again over it, lit (`EntranceLight`).

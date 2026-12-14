@@ -14,6 +14,8 @@
 
 [node name="HeroShot" type="Node3D"]
 script = ExtResource("1_shot")
+metadata/shift_deg = 20.0
+metadata/card_back_m = 0.4
 metadata/plate_at = 1.45
 
 [node name="Claw" type="Node3D" parent="."]
