@@ -71,7 +71,7 @@ func test_s14_ends_on_level_1s_first_camera_and_gun_pose() -> void:
 	var camera := shot.get_node(^"Camera3D") as Camera3D
 	if not camera.global_transform.is_equal_approx(Transform3D(Basis.IDENTITY, EYE)):
 		fail("end camera is %s" % camera.global_transform)
-	if not is_equal_approx(camera.fov, Camera3D.new().fov):
+	if not is_equal_approx(camera.fov, Tune.data.player_fov_deg):
 		fail("end fov is %.1f" % camera.fov)
 	var gun := camera.get_node_or_null(^"MultiF") as Node3D
 	if gun == null or not gun.visible or not gun.transform.is_equal_approx(Transform3D.IDENTITY):

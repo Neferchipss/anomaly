@@ -25,11 +25,9 @@ var _fill: DirectionalLight3D
 var _veins: StandardMaterial3D
 var _blood: OmniLight3D
 var _lids: Array[ColorRect] = []
-var _level_fov: float
 
 
 func _stage() -> void:
-	_level_fov = camera.fov
 	for spot: Array in PACK:
 		var jackal: Node3D = add_jackal(Vector3(spot[0], 0.0, spot[1]), PI)
 		pose_jackal(jackal, spot[3], 1.0)
@@ -73,6 +71,12 @@ func _stage() -> void:
 		_lids.append(lid)
 
 
+## The player's own view, cut to the part the letterbox shows: the bars then go without the picture moving.
+func _level_fov() -> float:
+	var share: float = get_viewport().get_visible_rect().size.y / get_tree().root.get_visible_rect().size.y
+	return rad_to_deg(atan(tan(deg_to_rad(Tune.data.player_fov_deg) * 0.5) * share)) * 2.0
+
+
 ## The model's veins are too thin to read from behind: these swell and burn.
 func _thicken_veins() -> void:
 	_veins = flat(VEIN_DARK)
@@ -111,7 +115,7 @@ func _pose(delta: float) -> void:
 	if eyes_view:
 		camera.position = EYE
 		camera.rotation = Vector3.ZERO
-		camera.fov = _level_fov
+		camera.fov = _level_fov()
 	else:
 		var move: AnimationPlayer = _nine.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		var share: float = clampf((t - 0.25) / PUSH_S, 0.0, 1.0)
