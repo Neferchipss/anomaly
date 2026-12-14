@@ -1,9 +1,11 @@
 extends Node3D
-## One run of one demo: a floor, practice targets, the real player and its script of timed steps.
+## One run of one demo: the level set,  practice targets, the real player and its script of timed steps.
 ## `DemoPlayer` frees it and builds a fresh one for each loop.
 
 const PlayerScene := preload("res://player/player.tscn")
 const TargetScript := preload("res://ui/tutorials/practice_target.gd")
+const BodyScript := preload("res://ui/tutorials/demo_body.gd")
+const SetScript := preload("res://ui/tutorials/demo_set.gd")
 const GrapplePointScene := preload("res://levels/props/grapple_point.tscn")
 ## The looks of `CombatFx`, without its audio.
 const EFFECT_SCENES: Array[String] = [
@@ -42,8 +44,9 @@ func setup(demo: Dictionary) -> void:
 
 
 func _ready() -> void:
-	_build_world()
+	add_child(SetScript.new())
 	player = PlayerScene.instantiate() as Player
+	player.set_script(BodyScript)
 	for child_name: String in STRIPPED:
 		var child: Node = player.get_node(child_name)
 		player.remove_child(child)
@@ -98,47 +101,6 @@ func _add_rage_meter() -> void:
 ## The crosshair was added after the gun announced itself.
 func _emit_weapon_state() -> void:
 	Events.weapon_mode_changed.emit(player.get_node(^"Camera/MultiF").call(&"current_mode"))
-
-
-func _build_world() -> void:
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("caa477")
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("f4ecdf")
-	environment.ambient_light_energy = 0.5
-	var world_environment := WorldEnvironment.new()
-	world_environment.environment = environment
-	add_child(world_environment)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50.0, -30.0, 0.0)
-	sun.shadow_enabled = true
-	add_child(sun)
-	_block(Vector3(40.0, 1.0, 60.0), Vector3(0.0, -0.5, -15.0), Color("7a5a43"))
-	# posts and a back wall, so movement reads against something
-	for z: int in range(0, -30, -5):
-		_block(Vector3(0.4, 2.0, 0.4), Vector3(-5.0, 1.0, z), Color("3d3438"))
-		_block(Vector3(0.4, 2.0, 0.4), Vector3(5.0, 1.0, z), Color("3d3438"))
-	_block(Vector3(24.0, 5.0, 1.0), Vector3(0.0, 2.5, -32.0), Color("5b4149"))
-
-
-func _block(size: Vector3, at: Vector3, color: Color) -> void:
-	var body := StaticBody3D.new()
-	body.position = at
-	var shape := BoxShape3D.new()
-	shape.size = size
-	var collision := CollisionShape3D.new()
-	collision.shape = shape
-	body.add_child(collision)
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	var visual := MeshInstance3D.new()
-	visual.mesh = mesh
-	visual.material_override = material
-	body.add_child(visual)
-	add_child(body)
 
 
 func _physics_process(delta: float) -> void:

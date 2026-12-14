@@ -21,6 +21,11 @@ const DOT_ROW_TOP := 55.0
 const PIP_TOP := 30.0
 const TITLE := "THE DEADPUMP"
 const FADE_SECONDS := 0.6
+## The one line said at the start of each stage (#2296), by phase; index 3 is the iris stage.
+const GOALS: Array[String] = ["Break the arm joints", "Get off the floor. Crack the valves",
+		"Cut the cables", "Shoot the eye"]
+const GOAL_BASELINE_Y := 92.0
+const GOAL_FONT_SIZE := 24
 
 var _per_phase: Array[int] = []
 ## Weakpoints still alive in each phase. A hit during a damage window can break the NEXT phase's
@@ -29,11 +34,14 @@ var _remaining: Array[int] = []
 var _current: int = 0 ## 1..3 while fighting, 4 once defeated, 0 before the fight
 var _alive: int = 0
 var _tween: Tween
+var _goal: String = ""
+var _goal_left: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	set_process(false)
 	HudPlate.behind(self, &"rust", Vector4.ZERO, false, 8)
 	_connect_if_present(&"boss_started", on_boss_started)
 	_connect_if_present(&"boss_phase_changed", on_boss_phase_changed)
@@ -44,6 +52,25 @@ func _ready() -> void:
 func _connect_if_present(signal_name: StringName, handler: Callable) -> void:
 	if Events.has_signal(signal_name):
 		Events.connect(signal_name, handler)
+
+
+func _process(delta: float) -> void:
+	_goal_left -= delta
+	if _goal_left <= 0.0:
+		set_process(false)
+	queue_redraw()
+
+
+## The goal line now showing, "" once it has had its time.
+func goal_text() -> String:
+	return _goal if _goal_left > 0.0 else ""
+
+
+func _say(goal: String) -> void:
+	_goal = goal
+	_goal_left = Tune.data.boss_goal_line_s
+	set_process(true)
+	queue_redraw()
 
 
 func on_boss_started(weakpoints_per_phase: Array) -> void:
@@ -57,7 +84,7 @@ func on_boss_started(weakpoints_per_phase: Array) -> void:
 	_current = 1
 	_alive = _remaining_for(1)
 	visible = true
-	queue_redraw()
+	_say(GOALS[0])
 
 
 func on_boss_phase_changed(phase: int) -> void:
@@ -70,6 +97,10 @@ func on_boss_phase_changed(phase: int) -> void:
 			_remaining[i] = _per_phase[i]
 	_current = entered
 	_alive = _remaining_for(_current)
+	if entered <= PHASES:
+		_say(GOALS[entered - 1])
+	else:
+		_goal_left = 0.0
 	queue_redraw()
 
 
@@ -80,6 +111,9 @@ func on_boss_weakpoint_destroyed(part_id: StringName, remaining_in_phase: int) -
 	if phase < 1 or phase > _remaining.size():
 		return
 	_remaining[phase - 1] = clampi(remaining_in_phase, 0, _count_for(phase))
+	if phase == PHASES and _current == PHASES and _remaining[phase - 1] == 0 \
+			and String(part_id).begins_with("anchor_"):
+		_say(GOALS[PHASES])
 	if phase == _current:
 		_alive = _remaining[phase - 1]
 		queue_redraw()
@@ -103,6 +137,7 @@ func on_boss_defeated() -> void:
 		return
 	_current = PHASES + 1
 	_alive = 0
+	_goal_left = 0.0
 	queue_redraw()
 	if _tween:
 		_tween.kill()
@@ -167,6 +202,7 @@ func _draw() -> void:
 		draw_colored_polygon(pts, COL_FILL if done else (COL_HIGHLIGHT if is_current else COL_EMPTY))
 		pts.append(pts[0])
 		draw_polyline(pts, COL_BORDER, 4.0 if is_current else 2.0)
+	_draw_goal()
 	if current_pip() == 0:
 		return
 	var n: int = _count_for(_current)
@@ -180,3 +216,14 @@ func _draw() -> void:
 		else:
 			draw_circle(c, DOT_RADIUS - 1.5, COL_EMPTY)
 			draw_arc(c, DOT_RADIUS - 1.5, 0.0, TAU, 20, COL_INK, 2.0)
+
+
+func _draw_goal() -> void:
+	var text: String = goal_text()
+	if text.is_empty():
+		return
+	var width: float = PlateArt.STENCIL.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, GOAL_FONT_SIZE).x
+	var at := Vector2((size.x - width) * 0.5, GOAL_BASELINE_Y)
+	var fade := Color(1.0, 1.0, 1.0, clampf(_goal_left / FADE_SECONDS, 0.0, 1.0))
+	draw_string_outline(PlateArt.STENCIL, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, GOAL_FONT_SIZE, 8, COL_INK * fade)
+	draw_string(PlateArt.STENCIL, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, GOAL_FONT_SIZE, COL_FILL * fade)

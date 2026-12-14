@@ -1,0 +1,16 @@
+{
+  "scene": "res://ui/level_clear/proof/upgrades_over_card_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 150,
+  "default_settle_frames": 150,
+  "shots": [
+    {
+      "name": "task-2298-after-upgrades",
+      "position": [0, 1.8, 15],
+      "look_at": [0, 2, -6],
+      "fov": 68
+    }
+  ]
+}

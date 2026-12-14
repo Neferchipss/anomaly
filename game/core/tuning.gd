@@ -1384,6 +1384,8 @@ var aim_assist_slowdown: float:
 @export_group("Boss title card", "boss_title_card_")
 ## Seconds the final boss's comic title card stays up after `boss_started`.
 @export_range(0.5, 5.0, 0.1) var boss_title_card_s: float = 2.0
+## Seconds the one-line goal stays under the pips at the start of each boss stage.
+@export_range(1.0, 15.0, 0.5) var boss_goal_line_s: float = 6.0
 
 @export_group("Codex", "codex_")
 ## #1953: an unmet enemy in view within this range is introduced.
