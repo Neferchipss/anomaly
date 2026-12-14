@@ -3,7 +3,9 @@ extends RefCounted
 
 const COMIC: Shader = preload("res://shaders/comic/spatial_comic_surface.gdshader")
 const COMPOSITOR: Compositor = preload("res://shaders/comic/comic_compositor.tres")
+## The shared wreck scene: its model updates here by itself (#2065).
 const WRECK: PackedScene = preload("res://levels/props/wreck_backdrop.tscn")
+const SKY_PATH := "res://levels/sky/sky_l2.webp"
 
 const AMBER := Color("ffb21f")
 const INK := Color("141012")
@@ -137,15 +139,10 @@ static func tube(parent: Node, points: Array, radii: Array, material: Material, 
 	return add(parent, tube_mesh(PackedVector3Array(points), PackedFloat32Array(radii), sides), material)
 
 
-## Late afternoon, as in Level 1.
+## Late afternoon: the painted sunset sky (#2062) behind the horizon, the plain gradient only if it is missing.
 static func environment(parent: Node, fog_begin: float = 40.0, fog_end: float = 400.0) -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.2235, 0.4902, 0.5412)
-	sky_mat.sky_horizon_color = Color(0.851, 0.4039, 0.2627)
-	sky_mat.ground_bottom_color = Color(0.6863, 0.5765, 0.4627)
-	sky_mat.ground_horizon_color = Color(0.851, 0.4039, 0.2627)
 	var sky := Sky.new()
-	sky.sky_material = sky_mat
+	sky.sky_material = sky_material()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -162,6 +159,19 @@ static func environment(parent: Node, fog_begin: float = 40.0, fog_end: float = 
 	world.environment = env
 	world.compositor = COMPOSITOR
 	parent.add_child(world)
+
+
+static func sky_material() -> Material:
+	if ResourceLoader.exists(SKY_PATH):
+		var panorama := PanoramaSkyMaterial.new()
+		panorama.panorama = load(SKY_PATH) as Texture2D
+		return panorama
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.2235, 0.4902, 0.5412)
+	sky_mat.sky_horizon_color = Color(0.851, 0.4039, 0.2627)
+	sky_mat.ground_bottom_color = Color(0.6863, 0.5765, 0.4627)
+	sky_mat.ground_horizon_color = Color(0.851, 0.4039, 0.2627)
+	return sky_mat
 
 
 ## `toward` is the direction the light travels.

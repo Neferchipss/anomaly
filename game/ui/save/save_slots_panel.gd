@@ -117,6 +117,9 @@ func refresh() -> void:
 		delete.pressed.connect(_on_delete_pressed.bind(slot))
 		delete.visible = _mode == Mode.LOAD and not bool(info["empty"])
 		button.disabled = _mode == Mode.LOAD and (bool(info["empty"]) or bool(info["damaged"]))
+		# A slot that cannot be picked is the shut, corrugated plate.
+		(button as MetalPlate).kind = "shut" if button.disabled else "steel"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_rows.append({"slot": slot, "node": row, "button": button, "delete": delete})
 	_wire_focus()
 	UiSfx.hook(self)
