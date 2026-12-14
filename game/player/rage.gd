@@ -239,7 +239,10 @@ func _on_arena_cleared(arena_id: StringName) -> void:
 	# a loaded save clears the Basin without ever starting it (#2109); no start grant here
 	if not _unlocked:
 		set_unlocked(true)
+		# already had, so no new-tool sound (#2349)
+		ToolUnlocks.restoring = true
 		Events.tool_unlocked.emit(&"rage")
+		ToolUnlocks.restoring = false
 
 
 func _on_player_respawned() -> void:
