@@ -18,7 +18,7 @@ extends Node3D
 const STRIP: Dictionary = {
 	&"A2HangingDerrick": [
 		"Player", "HUD", "PlayerSpawn",
-		"Geometry/Walls/ExitWallBack",
+		"Geometry/Walls/ExitWallBack", "WreckBackdrop",
 	],
 	&"A1SlantedBazaar": [
 		"WorldEnvironment", "DirectionalLight3D", "Player", "HUD", "PlayerSpawn", "CombatMusic",
