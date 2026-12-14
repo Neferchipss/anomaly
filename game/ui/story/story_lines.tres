@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_lines")
 lines = {
-"StoryBeat_TheWreckWakesUp": "[STORY BEAT: The Wreck Wakes Up]",
-"StoryBeat_WhatTheWreckWasHarvesting": "[STORY BEAT: what the wreck was harvesting]",
-"ending": "[STORY BEAT: ending]"
+"StoryBeat_TheWreckWakesUp": "It felt you come in.",
+"StoryBeat_WhatTheWreckWasHarvesting": "Not oil. It was never drilling for oil.",
+"ending": "The pump stopped. They can lie down now."
 }

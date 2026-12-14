@@ -51,8 +51,8 @@ func test_each_level_shows_its_story_beats_on_the_route() -> void:
 			await tree.process_frame
 			await tree.process_frame
 			var label: Label = captions.get_node("%CaptionLabel") as Label
-			if not str(marker.get_meta(&"story_beat")).begins_with("[STORY BEAT") or label.text.is_empty():
-				fail("%s: %s shows no caption" % [path, beat])
+			if str(marker.get_meta(&"story_beat")).begins_with("[") or label.text.begins_with("[") or label.text.is_empty():
+				fail("%s: %s shows no caption, or placeholder text" % [path, beat])
 			captions.free()
 			camera.free()
 		tree.root.remove_child(level)
