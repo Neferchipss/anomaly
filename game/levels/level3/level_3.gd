@@ -139,6 +139,7 @@ func _ready() -> void:
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_foundry_key = get_node_or_null(^"A1Foundry/DirectionalLight3D") as DirectionalLight3D
 	_drop_flat_shadows(self)
+	L3Reveal.apply(self)  # #2156: the reveal walk's paint fixes
 	# The Level 4 Ledger makes its cover crates in its own `_ready`, so they are relabelled here, not on entry.
 	_pay_into_this_level(get_node_or_null(^"L4Ledger"))
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
