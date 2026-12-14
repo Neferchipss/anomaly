@@ -1,5 +1,5 @@
 {
-  "scene": "res://tools/shots/proof-2044/inner_hooks_proof.tscn",
+  "scene": "res://levels/boss/inner_hooks_proof.tscn",
   "output_dir": "res://proof_out",
   "width": 1280,
   "height": 720,
