@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://ui/skills/upgrades_screen.tscn" id="5_upgrades"]
 [ext_resource type="PackedScene" path="res://ui/options/options_menu.tscn" id="5_options"]
 [ext_resource type="PackedScene" path="res://ui/save/save_slots_panel.tscn" id="6_saves"]
+[ext_resource type="PackedScene" path="res://ui/levels/level_select.tscn" id="7_levels"]
 
 [sub_resource type="StyleBoxFlat" id="masthead_card"]
 content_margin_left = 24.0
@@ -397,7 +398,7 @@ script = ExtResource("4")
 secondary_style = true
 font_size_px = 21
 
-[node name="LevelsPanel" type="PanelContainer" parent="MenuRoot"]
+[node name="LevelsPanel" parent="MenuRoot" instance=ExtResource("7_levels")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -412,46 +413,6 @@ offset_right = -44.0
 offset_bottom = 286.0
 grow_horizontal = 0
 grow_vertical = 2
-theme_override_styles/panel = SubResource("subpanel_box")
-
-[node name="LevelsBody" type="VBoxContainer" parent="MenuRoot/LevelsPanel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="LevelsHeader" type="PanelContainer" parent="MenuRoot/LevelsPanel/LevelsBody"]
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("subpanel_header")
-
-[node name="LevelsTitleLabel" type="Label" parent="MenuRoot/LevelsPanel/LevelsBody/LevelsHeader"]
-layout_mode = 2
-text = "LEVEL SELECT // ROAD TO THE WRECK"
-label_settings = SubResource("subpanel_title")
-
-[node name="LevelsMargin" type="MarginContainer" parent="MenuRoot/LevelsPanel/LevelsBody"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 16
-
-[node name="LevelsList" type="VBoxContainer" parent="MenuRoot/LevelsPanel/LevelsBody/LevelsMargin"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="LevelsFooter" type="HBoxContainer" parent="MenuRoot/LevelsPanel/LevelsBody"]
-layout_mode = 2
-alignment = 2
-
-[node name="LevelsBackButton" type="Button" parent="MenuRoot/LevelsPanel/LevelsBody/LevelsFooter"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 48)
-layout_mode = 2
-text = "BACK"
-script = ExtResource("4")
-secondary_style = true
-font_size_px = 21
 
 [node name="FooterBar" type="HBoxContainer" parent="MenuRoot"]
 layout_mode = 1

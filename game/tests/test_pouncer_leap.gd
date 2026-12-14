@@ -1,6 +1,6 @@
 extends RefCounted
 ## Headless tests for the Pouncer's leap (#750): it leads a moving player, homes sideways a little,
-## and its parry chime lands 0.15 s before predicted contact. Prints the hit-rate table (proof).
+## and its parry chime lands 0.2 s before predicted contact. Prints the hit-rate table (proof).
 
 const PouncerScene := preload("res://enemies/jackal_pouncer/jackal_pouncer.tscn")
 const PouncerScript := preload("res://enemies/jackal_pouncer/jackal_pouncer.gd")
@@ -111,7 +111,7 @@ func test_chime_lands_before_contact() -> void:
 	var chime_after_leap: float = result["chime_s"] - result["leap_s"]
 	var wanted: float = result["predicted_s"] - Tune.data.pouncer_chime_lead_s
 	if absf(chime_after_leap - wanted) > 0.03:
-		fail("chime came %.3f s into the leap, wanted %.3f (0.15 s before predicted contact)" % [chime_after_leap, wanted])
+		fail("chime came %.3f s into the leap, wanted %.3f (0.2 s before predicted contact)" % [chime_after_leap, wanted])
 	if result["hit_s"] >= 0.0:
 		var lead: float = result["hit_s"] - result["chime_s"]
 		if absf(lead - Tune.data.pouncer_chime_lead_s) > 0.06:
@@ -124,7 +124,7 @@ func test_chime_lands_before_contact() -> void:
 func test_tuning_values() -> void:
 	var tune: Resource = Tune.data
 	if not (is_equal_approx(tune.pouncer_lead_factor, 0.5) and is_equal_approx(tune.pouncer_homing_mps, 4.0)
-			and is_equal_approx(tune.pouncer_homing_frac, 0.6) and is_equal_approx(tune.pouncer_chime_lead_s, 0.15)
+			and is_equal_approx(tune.pouncer_homing_frac, 0.6) and is_equal_approx(tune.pouncer_chime_lead_s, 0.2)
 			and is_equal_approx(tune.pouncer_hit_reach_m, 2.0)):
 		fail("leap lead/homing/chime/reach tuning differs from the task spec")
 
