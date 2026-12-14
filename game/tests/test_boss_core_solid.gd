@@ -30,6 +30,7 @@ func _frames(n: int) -> void:
 func _make() -> BossHeartStage:
 	var hall: BossHeartStage = HALL.instantiate()
 	_tree().root.add_child(hall)
+	hall.set_process(false) # no fight: these tests pose the Core by hand on the floor (#2331 starts one there)
 	await _frames(6)
 	return hall
 

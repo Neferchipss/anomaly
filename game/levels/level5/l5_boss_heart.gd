@@ -20,6 +20,11 @@ const ArenaWaveScript := preload("res://levels/arena/arena_wave.gd")
 const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
 ## The boss hall's id on `Events.arena_started` / `arena_cleared` (pays no points, D-005).
 const ARENA_ID := &"l5_boss_heart"
+## A first visit that misses the trigger box still starts the fight (#2331, as `arena.gd` does): a living
+## player this far past the entry door, inside the hall's wall, for this long.
+const ENTRY_DEPTH_M := 1.2
+const ENTRY_HOLD_S := 0.25
+const HALL_RADIUS_M := 28.0
 
 ## Emitted when the player crosses the fight trigger; the entry shutter is already closing.
 signal fight_started(player: Node3D)
@@ -103,6 +108,7 @@ var _respawn_pending: bool = false
 var _fight_active: bool = false
 ## True once the Heart is dead (Phase 4): the fight never starts or resets again in this level.
 var _fight_over: bool = false
+var _entry_held_s: float = 0.0
 var _target: Node3D = null
 var _slag_active: bool = false
 var _slag_bite_s: float = 0.0
@@ -160,9 +166,47 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
+## True when world position `pos` is in the hall, clear of the entry door (so never in the entry tunnel).
+func is_inside_for_entry(pos: Vector3) -> bool:
+	if _entry_shutter == null:
+		return false
+	var local: Vector3 = pos - global_position
+	if local.y < -1.0 or Vector2(local.x, local.z).length() > HALL_RADIUS_M:
+		return false
+	var door: Vector3 = _entry_shutter.global_position
+	var inward := Vector3(global_position.x - door.x, 0.0, global_position.z - door.z).normalized()
+	return (pos - door).dot(inward) >= ENTRY_DEPTH_M
+
+
+func _watch_entry(delta: float) -> void:
+	# phase 0 only: a phase set by hand (`start_phase`, the debug entry point) is not restarted
+	var player := null if _fight_active or _fight_over or _phase != 0 else _find_player() as Player
+	var health: Node = null if player == null else player.get_node_or_null(^"Health")
+	if health == null or bool(health.get(&"is_dead")) or not is_inside_for_entry(player.global_position):
+		_entry_held_s = 0.0
+		return
+	_entry_held_s += delta
+	if _entry_held_s >= ENTRY_HOLD_S:
+		_entry_held_s = 0.0
+		begin_fight(player)
+		_move_checkpoint_to_entry(health)
+
+
+## The fallback can start the fight mid-jump or far round the gallery, where `begin_fight` has just saved
+## the checkpoint: a retry comes back where the trigger would have put it, on the gallery inside the door.
+func _move_checkpoint_to_entry(health: Node) -> void:
+	var trigger := get_node_or_null(fight_trigger_path) as Node3D
+	if trigger == null:
+		return
+	var spot := Vector3(trigger.global_position.x, _entry_shutter.global_position.y, trigger.global_position.z)
+	var inward := Vector3(global_position.x - spot.x, 0.0, global_position.z - spot.z).normalized()
+	health.set(&"_checkpoint_transform", Transform3D(Basis.looking_at(inward, Vector3.UP), spot))
+
+
 ## Advances the stage's own clocks: slag bites, geysers, the Phase 3 late wave. `_process` calls
 ## it every frame; tests turn processing off and call it by hand.
 func step(delta: float) -> void:
+	_watch_entry(delta)
 	if _fight_active:
 		_phase_time_s += delta
 	_tick_cleared(delta)
