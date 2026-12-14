@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [ext_resource type="PackedScene" path="res://levels/pump_cables/level_3_cables.tscn" id="2138_cables"]
+[ext_resource type="Script" path="res://art/env/level4/arena_shapes.gd" id="2294_shapes"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4.4, 3.2, 1.5)
@@ -82,6 +83,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -133)
 
 [node name="L3Ledger" parent="." instance=ExtResource("20_ledger")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 22, 125.4)
+
+[node name="RampartShapes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -19.6)
+script = ExtResource("2294_shapes")
+style = 0
+piece_path = NodePath("../A1CheckpointRampart")
+
+[node name="YardShapes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -71.5)
+script = ExtResource("2294_shapes")
+style = 1
+piece_path = NodePath("../A2KillingYard")
+
+[node name="FoundryShapes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -133)
+script = ExtResource("2294_shapes")
+style = 2
+piece_path = NodePath("../A1Foundry")
 
 [node name="L4Ledger" parent="." instance=ExtResource("23_ledger4")]
 
