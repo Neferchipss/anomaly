@@ -1,18 +1,25 @@
 class_name Herald
 extends "res://enemies/base/enemy_base.gd"
 ## Herald (D-001 force multiplier, debuts Level 4, #442): a gaunt ~3.5 m preacher on piston stilts
-## that hangs back 10-15 m behind its allies and wires up to 3 nearby ground enemies (never Kites)
+## that hangs back 14-19 m behind its allies and wires up to 3 nearby ground enemies (never Kites)
 ## with cables. A cabled ally takes `Tune.data.herald_cabled_body_scale` (25%) of body and blast
-## damage and full weakpoint damage (through `EnemyBase.body_damage_scale`). Each cable is a visible
+## damage and full weakpoint damage (through `EnemyBase.body_damage_scale`), wears a violet shield
+## (`HeraldShieldFx`, #2254) and moves and attacks a little faster. Each cable is a visible
 ## tether from the horns to the ally; one is re-cast `herald_recable_delay_s` after a cabled ally died.
-## The horn crown (amber, `CrownHitbox`) breaks after ~150 weakpoint damage: every cable snaps for
-## good and the ex-cabled allies get a 1 s feedback stagger. A Rage Burst snaps the cables for 4 s;
+## The horn crown (amber, `CrownHitbox`) breaks after 375 weakpoint damage (5 pistol shots): every cable snaps for
+## good and the ex-cabled allies get a 2 s feedback stagger. A Rage Burst snaps the cables for 4 s;
 ## they come back afterwards while the crown is intact. Close horn blast: player within 4 m ->
 ## 0.7 s dust-ring tell -> knockback + light damage. Never parryable. At most 1 Herald alive.
 
 const HeraldVisualScript := preload("res://enemies/herald/herald_visual.gd")
 
 const HeraldCableScript := preload("res://enemies/herald/herald_cable.gd")
+const HeraldShieldFxScript := preload("res://enemies/herald/herald_shield_fx.gd")
+## Ally cooldowns (claw, brute, pouncer) the cable winds down faster (#2254).
+const ALLY_COOLDOWNS: Array[StringName] = [
+	&"_attack_cooldown", &"_cooldown_left", &"_melee_cooldown_left", &"_charge_cooldown_left"]
+## Faster than this an ally is charging or leaping: the cable adds nothing then.
+const BOOST_MAX_SPEED_MPS := 10.5
 const GROUP_ENEMIES := &"enemies"
 const GROUP_HERALD := &"herald"
 const GROUP_KITE := &"scrap_kite"
@@ -71,6 +78,7 @@ var _ai_velocity: Vector3 = Vector3.ZERO
 var _nav_refresh_left: float = 0.0
 var _dust_ring: MeshInstance3D
 var _rejected_duplicate: bool = false
+var _shield_fx: HeraldShieldFxScript
 
 @onready var _nav_agent: NavigationAgent3D = %NavAgent
 @onready var _visual: HeraldVisualScript = %VisualRoot as HeraldVisualScript
@@ -112,6 +120,8 @@ func _ready() -> void:
 		_crown_hitbox.set(&"break_health", Tune.data.herald_crown_break_damage)
 		_crown_hitbox.set(&"stays_weakpoint_when_broken", true)
 		_crown_hitbox.connect(&"weakpoint_broken", _on_crown_hitbox_broken)
+	_shield_fx = HeraldShieldFxScript.new()
+	add_child(_shield_fx)
 	_first_cast_left = Tune.data.herald_first_cast_s
 	Events.rage_burst.connect(_on_rage_burst)
 	if not target_path.is_empty():
@@ -136,6 +146,7 @@ func _physics_process(delta: float) -> void:
 		if not is_instance_valid(_target):
 			_target = _find_player_target()
 		_tick_cables(delta)
+		_boost_allies(delta)
 	super._physics_process(delta)
 	if _visual != null:
 		var speed_ratio: float = 0.0
@@ -193,6 +204,10 @@ func is_cabled(ally: Node) -> bool:
 ## True while a Rage Burst keeps the cables snapped.
 func is_burst_snapped() -> bool:
 	return _burst_snap_left > 0.0
+
+
+func get_shield_fx() -> HeraldShieldFxScript:
+	return _shield_fx
 
 
 func get_blasts_fired() -> int:
@@ -334,6 +349,24 @@ func _tick_cables(delta: float) -> void:
 	refresh_cables_now()
 
 
+## Cabled allies cover a bit more ground each tick and their attacks come back sooner. Their tells
+## are untouched, so parry and dodge windows stay the same.
+func _boost_allies(delta: float) -> void:
+	var extra_move: float = Tune.data.herald_cabled_speed_scale - 1.0
+	var extra_cool: float = Tune.data.herald_cabled_attack_rate_scale - 1.0
+	for ally: Node in _cabled:
+		var body := ally as EnemyBase
+		if body == null or not is_instance_valid(body) or body.is_dead or body.is_staggered():
+			continue
+		for cooldown: StringName in ALLY_COOLDOWNS:
+			if cooldown in body:
+				body.set(cooldown, maxf(0.0, float(body.get(cooldown)) - delta * extra_cool))
+		var flat := Vector3(body.velocity.x, 0.0, body.velocity.z)
+		if flat.length() > 0.1 and flat.length() <= BOOST_MAX_SPEED_MPS \
+				and (not body.apply_gravity or body.is_on_floor()):
+			body.move_and_collide(flat * extra_move * delta)
+
+
 func _validate_cables() -> void:
 	var break_d: float = Tune.data.herald_cable_break_m
 	for ally: Node in _cabled.duplicate():
@@ -465,7 +498,11 @@ func _update_cable_lines() -> void:
 		var line: Variant = _lines[ally]
 		if not (line is HeraldCableScript) or not is_instance_valid(line) or not is_instance_valid(ally):
 			continue
-		(line as HeraldCableScript).set_endpoints(from, _ally_anchor(ally as Node3D))
+		var cable := line as HeraldCableScript
+		cable.set_endpoints(from, _ally_anchor(ally as Node3D))
+		var shield: Node = _shield_fx.get_shield(ally as Node) if _shield_fx != null else null
+		if shield != null and cable.pulse_arriving():
+			shield.call(&"flash", 0.55)
 
 
 func _ally_anchor(ally: Node3D) -> Vector3:

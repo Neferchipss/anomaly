@@ -23,6 +23,7 @@ const JOINERS := {
 	"fuse_bank": "res://levels/level5/l5_c5a_breach_intake.tscn",
 	"grapple_ability": "res://player/abilities/grapple.gd",
 	"grapple_point": "res://levels/props/grapple_point.gd",
+	"hud": "res://ui/hud/hud.gd",
 	"input_device": "res://ui/hud/input_device.gd",
 	"jackal_claw": "res://enemies/jackal_claw/jackal_claw.gd",
 	"jackal_pouncer": "res://enemies/jackal_pouncer/jackal_pouncer.gd",

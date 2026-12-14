@@ -193,7 +193,7 @@ func test_firing_is_not_delayed_by_draw_or_seat_tail() -> void:
 	_teardown()
 
 
-## Is any gun or hand triangle within 4% of the half screen height of the crosshair?
+## Is any gun or shell triangle within 4% of the half screen height of the crosshair?
 func _covers_middle(faces: Dictionary) -> bool:
 	var camera := _gun.get_parent() as Camera3D
 	var radius: float = tan(deg_to_rad(camera.fov) * 0.5) * 0.04
@@ -280,9 +280,9 @@ func test_volley_barrels_recoil_one_after_another() -> void:
 	_teardown()
 
 
-## #2108: the hand does the work on screen (in view for at least 40 % of the pistol reload) and
-## nothing holds still for more than 0.12 s.
-func test_pistol_reload_shows_the_hand_and_never_holds_still() -> void:
+## #2108: the magazine does the work on screen (in view for at least 40 % of the pistol reload) and
+## nothing holds still for more than 0.12 s. (#2261 took the hand off the gun.)
+func test_pistol_reload_shows_the_magazine_and_never_holds_still() -> void:
 	await _setup()
 	_gun.call("set_mode", &"pistol")
 	await _ticks(20)
@@ -290,7 +290,8 @@ func test_pistol_reload_shows_the_hand_and_never_holds_still() -> void:
 	await _ticks(60)
 	var camera := _gun.get_parent() as Camera3D
 	var half_h: float = tan(deg_to_rad(camera.fov) * 0.5)
-	var hand := _anim.get("_left").get("root") as Node3D
+	var magazine: MeshInstance3D = _piece(&"pistol")
+	var centre: Vector3 = magazine.mesh.get_aabb().get_center()
 	_finished = 0
 	_gun.call("reload")
 	var last: int = Engine.get_physics_frames()
@@ -304,10 +305,10 @@ func test_pistol_reload_shows_the_hand_and_never_holds_still() -> void:
 		var step: int = Engine.get_physics_frames() - last
 		last += step
 		total += step
-		var at: Vector3 = camera.global_transform.affine_inverse() * hand.global_position
+		var at: Vector3 = camera.global_transform.affine_inverse() * (magazine.global_transform * centre)
 		if at.z < 0.0 and absf(at.x / at.z) < half_h * 16.0 / 9.0 and absf(at.y / at.z) < half_h * 0.95:
 			shown += step
-		var now: Array[Vector3] = [_gun.position, _gun.rotation * 0.1, hand.position, _piece(&"pistol").position]
+		var now: Array[Vector3] = [_gun.position, _gun.rotation * 0.1, magazine.position]
 		var moved: float = INF if ref.is_empty() else 0.0
 		for i: int in ref.size():
 			moved += now[i].distance_to(ref[i])
@@ -318,7 +319,7 @@ func test_pistol_reload_shows_the_hand_and_never_holds_still() -> void:
 			still += step
 			longest = maxi(longest, still)
 	if shown < total * 0.4:
-		fail("pistol reload: left hand in view for %d of %d ticks" % [shown, total])
+		fail("pistol reload: magazine in view for %d of %d ticks" % [shown, total])
 	if longest > 7:
 		fail("pistol reload holds still for %.2f s" % (longest / 60.0))
 	_teardown()

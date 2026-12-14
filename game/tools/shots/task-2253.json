@@ -1,0 +1,38 @@
+{
+  "scene": "res://enemies/brute/proof/brute_threat_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 960,
+  "height": 540,
+  "initial_settle_frames": 480,
+  "default_settle_frames": 4,
+  "shots": [
+    {
+      "name": "task-2253-after-yard",
+      "position": [
+        -6,
+        17,
+        24
+      ],
+      "look_at": [
+        10,
+        0,
+        -5
+      ],
+      "settle_frames": 4
+    },
+    {
+      "name": "task-2253-after-hurt",
+      "position": [
+        -7.5,
+        3.6,
+        17.5
+      ],
+      "look_at": [
+        -12,
+        1.9,
+        12
+      ],
+      "settle_frames": 90
+    }
+  ]
+}
