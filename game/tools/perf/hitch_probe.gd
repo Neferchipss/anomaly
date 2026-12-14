@@ -23,6 +23,8 @@ var _new: Array[String] = []
 var _mark_us: int = 0
 ## Time of this frame by phase: physics, process (scripts), render (CPU side) and the rest.
 var _split: Dictionary = {}
+## The bot runner is driven from here so its own cost shows as `bot` (a part of `physics`).
+var _runner: Node = null
 
 
 func _ready() -> void:
@@ -69,8 +71,11 @@ func _run() -> void:
 	var frames := PackedFloat64Array()
 	var slow: Array = []
 	var compiled: int = _pipelines()
+	var kinds: Array[int] = _pipeline_kinds()
 	var started: int = Time.get_ticks_usec()
 	var last: int = started
+	_runner = runner
+	runner.set_physics_process(false)
 	tree.paused = false
 	tree.physics_frame.connect(_phase.bind("idle"))
 	tree.process_frame.connect(_phase.bind("physics"))
@@ -82,12 +87,19 @@ func _run() -> void:
 		var now: int = Time.get_ticks_usec()
 		var ms: float = (now - last) / 1000.0
 		last = now
+		# The bot's own work (its navmesh bake, aiming rays) is not in the game a player runs.
+		ms = maxf(0.0, ms - float(_split.get("bot", 0)))
 		var total: int = _pipelines()
 		frames.append(ms)
 		if ms > PerfReportScript.SLOW_FRAME_MS:
+			var after: Array[int] = _pipeline_kinds()
+			var by_kind: Array = [] # canvas, mesh, surface, draw, specialization
+			for i: int in after.size():
+				by_kind.append(after[i] - kinds[i])
 			slow.append({"at_s": snappedf((now - started) / 1e6, 0.01), "ms": snappedf(ms, 0.1),
-					"pipelines": total - compiled, "split": _split.duplicate(), "first": _new.duplicate()})
+					"pipelines": total - compiled, "kinds": by_kind,"split": _split.duplicate(), "first": _new.duplicate()})
 		compiled = total
+		kinds = _pipeline_kinds()
 		_new.clear()
 		_split.clear()
 
@@ -104,7 +116,7 @@ func _run() -> void:
 	print("[hitch] %s worst=%.1f over33=%d over50=%d frames=%d warmup=%.0fms" % [
 			row["arena"], worst, slow.size(), over50, frames.size(), warmup_ms])
 	for s: Dictionary in slow:
-		print("[hitch]   t=%.2f %.1fms pipelines=%d %s first=%s" % [s["at_s"], s["ms"], s["pipelines"], s["split"], s["first"]])
+		print("[hitch]   t=%.2f %.1fms pipelines=%d%s %s first=%s" % [s["at_s"], s["ms"], s["pipelines"], s["kinds"], s["split"], s["first"]])
 	if not _out.is_empty():
 		var file: FileAccess = FileAccess.open(_out, FileAccess.WRITE)
 		file.store_string(JSON.stringify(row, "  "))
@@ -112,10 +124,26 @@ func _run() -> void:
 	tree.quit(0)
 
 
+func _physics_process(delta: float) -> void:
+	if _runner == null or get_tree().paused:
+		return
+	var from: int = Time.get_ticks_usec()
+	_runner.call(&"_physics_process", delta)
+	_split["bot"] = roundi(float(_split.get("bot", 0)) + (Time.get_ticks_usec() - from) / 1000.0)
+	_split["ticks"] = int(_split.get("ticks", 0)) + 1
+
+
 func _phase(phase: String) -> void:
 	var now: int = Time.get_ticks_usec()
 	_split[phase] = roundi(float(_split.get(phase, 0)) + (now - _mark_us) / 1000.0)
 	_mark_us = now
+
+
+func _pipeline_kinds() -> Array[int]:
+	var kinds: Array[int] = []
+	for monitor: int in PIPELINE_MONITORS:
+		kinds.append(int(Performance.get_monitor(monitor)))
+	return kinds
 
 
 func _pipelines() -> int:
