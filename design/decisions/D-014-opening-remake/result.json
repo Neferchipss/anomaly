@@ -1,0 +1,142 @@
+{
+  "counted_at": "2026-12-14T06:26:25.908Z",
+  "outcome": "no-quorum",
+  "winner": null,
+  "pass_score": 60,
+  "quorum": "none",
+  "tie_note": null,
+  "weights": {
+    "pillars": 3,
+    "fun": 3,
+    "clarity": 3,
+    "fit": 1,
+    "buildable": 2
+  },
+  "voters": [
+    {
+      "id": "opening-voter-1",
+      "authored": null
+    },
+    {
+      "id": "opening-voter-2",
+      "authored": null
+    },
+    {
+      "id": "opening-voter-3",
+      "authored": null
+    }
+  ],
+  "scores": [
+    {
+      "p": "B",
+      "score": 84.7,
+      "fit": 5,
+      "ballots": 3
+    },
+    {
+      "p": "A",
+      "score": 74.3,
+      "fit": 4.7,
+      "ballots": 3
+    },
+    {
+      "p": "C",
+      "score": 70.8,
+      "fit": 4.3,
+      "ballots": 3
+    }
+  ],
+  "matrix": {
+    "A": {
+      "opening-voter-1": 71,
+      "opening-voter-2": 69,
+      "opening-voter-3": 83
+    },
+    "B": {
+      "opening-voter-1": 83,
+      "opening-voter-2": 85,
+      "opening-voter-3": 85
+    },
+    "C": {
+      "opening-voter-1": 73,
+      "opening-voter-2": 69,
+      "opening-voter-3": 71
+    }
+  },
+  "standard_failed": [],
+  "amendments": [
+    {
+      "id": "opening-voter-1-1",
+      "to": "B",
+      "change": "Say what Amber is and which thing stood up. Shot 3: 'Its heart was full of Amber, a liquid that makes dead men move.' Shot 9: 'Then the machine stood up, took one step and fell on our town.' To pay for this and amendment 2, cut 'out here' from shot 2 and use 'Follow the cables and kill it' in shot 12: 130 words in total.",
+      "by": "opening-voter-1",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "opening-voter-1-2",
+      "to": "B",
+      "change": "Name the heart aloud right after the title card. Shot 11: 'We call that heart the Deadpump. It still pumps Amber down these cables and keeps the dead walking.' Drop 'They're hunting you' there; shots 1 and 13 carry it.",
+      "by": "opening-voter-1",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "opening-voter-1-3",
+      "to": "B",
+      "change": "Take A's fist-to-heart cut for shot 8: the red arm's fist closes on a small heartbeat, then cut to the great heart's first beat. Finish the spoken line before that beat so it lands in silence, and give the shot 7 s (film 65 s).",
+      "by": "opening-voter-1",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "B-am1",
+      "to": "B",
+      "change": "Shot 4: show only the prisoner's hand on the rail, the syringe and a waiting tank, with the scientist as a shadow on the wall. No full human bodies, so the shot uses existing things only.",
+      "by": "opening-voter-2",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "B-am2",
+      "to": "B",
+      "change": "Shot 8: Nine's fist closes on a small heartbeat, then cut to the great heart on its first huge beat with all music gone.",
+      "by": "opening-voter-2",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "B-am3",
+      "to": "B",
+      "change": "Join shots 11 and 12 into one unbroken 8 s cable flight from the Jackal to the beating heart and give the saved 2 s to shot 14. Change the line to: That heart, the Deadpump, feeds the dead through these cables. They're hunting you.",
+      "by": "opening-voter-2",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "V3-1",
+      "to": "B",
+      "change": "Fix the unclear words, 129 in total: 'We found a dead machine out here. Nobody knows who built it.' / 'Then the machine stood up, took one step, and fell on our town.' / 'That heart, the Deadpump, still pumps Amber down these cables and keeps the dead walking.' All other lines stay.",
+      "by": "opening-voter-3",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "V3-2",
+      "to": "B",
+      "change": "Split shot 9 into three hard cuts inside the same 6 s: the boss piston arm scaled up as a black leg lifting behind the roofs, its shadow crossing the street, the foot hitting and dust covering the lens. The body's fall is black screen and sound only. Treat the leg as new work and start it first.",
+      "by": "opening-voter-3",
+      "support": 0,
+      "passed": false
+    },
+    {
+      "id": "V3-3",
+      "to": "B",
+      "change": "Make shot 5 two locked shots instead of one pull back: tank and bolts close in rim light, then the pack in silhouette with the Herald behind. Build shots 1, 13 and 14 from flyover.gd, and start Nine in shot 14 already on one knee.",
+      "by": "opening-voter-3",
+      "support": 0,
+      "passed": false
+    }
+  ],
+  "problems": []
+}

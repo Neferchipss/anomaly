@@ -7,8 +7,8 @@ extends Node3D
 const STREET := "res://levels/level3/l3_a1_slanted_bazaar.tscn"
 const LEG := "res://art/enemies/boss/piston_arm.glb"
 const BODY := "res://art/props/wreck_backdrop/wreck_backdrop.glb"
-const FIREBALL := preload("res://shaders/vfx/spatial_vfx_comic_fireball.gdshader")
-const FIREBALL_INK := preload("res://shaders/vfx/spatial_vfx_comic_fireball_outline.gdshader")
+## The painted storm sky of the other film shots (s02, s10, s11).
+const FILM := preload("res://levels/cinematics/film/s02_film_shot.gd")
 ## Gameplay the film does not want: the fight, the player, the HUD, the music, pickups and helpers.
 const STRIP: Array[String] = ["Arena", "Player", "HUD", "CombatMusic", "PickupSpots", "NavRegion", "NavLinks",
 		"BreadcrumbLamps", "GrapplePoints", "InkMerge", "PlayerSpawn", "KiteOrbit1", "WreckBackdrop",
@@ -17,8 +17,47 @@ const STRIP: Array[String] = ["Arena", "Player", "HUD", "CombatMusic", "PickupSp
 		"Geometry/Bridges/BridgeNorth_Beam2"]
 const LEG_WIDTH_M := 19.0
 const IMPACT_S := 1.0
-const DUST_TONES := {"core_color": "b98e62", "mid_color": "a07750", "deep_color": "86603f",
-		"smoke_lit_color": "94704f", "smoke_dark_color": "6c4c37", "ink_color": "3a261c"}
+const DUST_TONES := {"lit_color": "a98460", "mid_color": "7a5a44", "dark_color": "4a332a", "ink_color": "1e120e"}
+## A wide, flat-bottomed drawn cloud on a card that always faces the lens. It thins into halftone dots.
+const CLOUD_CODE := "
+shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled;
+uniform vec3 lit_color : source_color;
+uniform vec3 mid_color : source_color;
+uniform vec3 dark_color : source_color;
+uniform vec3 ink_color : source_color;
+varying float gone;
+varying float seed;
+void vertex() {
+	gone = INSTANCE_CUSTOM.x;
+	seed = INSTANCE_CUSTOM.y;
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0].xyz),
+			INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1].xyz), INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+}
+float shape(vec2 q) {
+	float d = 10.0;
+	for (int i = 0; i < 7; i++) {
+		float f = float(i);
+		float r = 0.13 + 0.2 * sin(3.14159 * (f + 0.5) / 7.0) + 0.07 * fract(sin(seed * 9.0 + f * 7.3) * 43.7);
+		d = min(d, length(q - vec2(-0.75 + 0.25 * f, -0.3 + r * 0.55)) - r);
+	}
+	return max(d, -0.32 - q.y);
+}
+void fragment() {
+	vec2 q = vec2((UV.x - 0.5) * 2.2, 0.5 - UV.y);
+	q += 0.012 * vec2(sin(q.y * 31.0 + seed), sin(q.x * 27.0 + seed * 2.0));
+	float d = shape(q);
+	if (d > 0.0 || length(fract(FRAGCOORD.xy / 9.0) - 0.5) < gone * 0.75) {
+		discard;
+	}
+	float wave = 0.035 * sin(q.x * 9.0 + seed * 3.0);
+	vec3 col = shape(q + vec2(0.0, 0.085)) > 0.0 ? lit_color : mid_color;
+	if (q.y + wave < -0.11) {
+		col = dark_color;
+	}
+	ALBEDO = d > -0.022 ? ink_color : col;
+}
+"
 ## Where the foot lands, on the roofs at the far end of the street.
 const FOOT := Vector3(-3.0, 1.0, -9.0)
 
@@ -47,6 +86,9 @@ var _dust: MultiMesh
 var _dust_mat: ShaderMaterial
 var _puffs: Array[Dictionary] = []
 var _wipe: ShaderMaterial
+var _fill: ShaderMaterial
+var _sky: ShaderMaterial
+var _shade: Decal
 var _ambers: Array[MeshInstance3D] = []
 var _rng := RandomNumberGenerator.new()
 
@@ -59,6 +101,11 @@ func _ready() -> void:
 		_find_stacks()
 	_build_leg()
 	_build_dust()
+	_build_sky()
+	if kind == "lift":
+		_build_leg_shadow()
+	if kind == "stamp":
+		_build_fill()
 	if kind == "fall":
 		_build_fall()
 	_built = true
@@ -130,15 +177,15 @@ func _silhouette(albedo: Texture2D, dim: float) -> ShaderMaterial:
 render_mode unshaded, fog_disabled;
 uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_enable;
 uniform float dim = 0.2;
-uniform float rim_width = 0.34;
+uniform float rim_width = 0.24;
 uniform vec3 edge : source_color = vec3(1.0, 0.56, 0.24);
 void fragment() {
-	vec3 base = texture(paint, UV).rgb;
+	vec3 base = vec3(dot(texture(paint, UV).rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.85, 0.8, 1.0);
 	float side = dot(NORMAL, normalize(vec3(0.85, 0.35, 0.2)));
 	float facing = abs(dot(NORMAL, VIEW));
 	float rim = step(facing, rim_width) * step(0.1, side);
 	float plane = step(0.45, side);
-	ALBEDO = mix(base * dim * (1.0 + plane * 0.8), edge, rim);
+	ALBEDO = mix(base * dim * (1.0 + plane * 0.6), edge, rim);
 }
 """
 	var mat := ShaderMaterial.new()
@@ -186,7 +233,7 @@ func _build_leg() -> void:
 	arm.position = arm.basis * Vector3(-centre.x, -centre.y, -box.position.z)
 	_leg_tip = box.size.z * size
 	_leg.add_child(arm)
-	_skin(arm, 0.065)
+	_skin(arm, 0.018)
 	# The leg carries on out of the frame: a second length of the same arm above the first.
 	var upper := arm.duplicate() as Node3D
 	upper.basis = Basis(Vector3.UP, PI * 0.6) * arm.basis.scaled(Vector3.ONE * 1.35)
@@ -195,33 +242,16 @@ func _build_leg() -> void:
 
 
 func _build_dust() -> void:
-	var ink := ShaderMaterial.new()
-	ink.shader = FIREBALL_INK
-	ink.set_shader_parameter("outline_width", 0.012)
-	ink.set_shader_parameter("distance_scale", 0.0004)
-	ink.set_shader_parameter("ink_color", Color("2a1a14"))
-	var mat := ShaderMaterial.new()
-	mat.shader = FIREBALL
-	mat.next_pass = ink
-	# Both passes write ALPHA, so neither writes depth: the ink goes down first and the fill over it,
-	# leaving a drawn line round each cloud instead of a flat black disc.
-	ink.render_priority = -1
-	for key: String in {"core_boost": 1.0, "mid_boost": 1.0}:
-		mat.set_shader_parameter(key, 1.0)
-	mat.set_shader_parameter("halftone_cell_px", 7.0)
-	_dust_mat = mat
+	_dust_mat = FILM.shader_material(CLOUD_CODE)
 	_tint_dust(1.0)
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.5
-	sphere.height = 1.0
-	sphere.radial_segments = 24
-	sphere.rings = 14
-	sphere.material = mat
+	var card := QuadMesh.new()
+	card.size = Vector2.ONE
+	card.material = _dust_mat
 	_fill_puffs()
 	_dust = MultiMesh.new()
 	_dust.transform_format = MultiMesh.TRANSFORM_3D
 	_dust.use_custom_data = true
-	_dust.mesh = sphere
+	_dust.mesh = card
 	_dust.instance_count = _puffs.size()
 	var inst := MultiMeshInstance3D.new()
 	inst.name = "Dust"
@@ -239,36 +269,115 @@ func _tint_dust(amount: float) -> void:
 		_dust_mat.set_shader_parameter(key, Color(tone.r * shade, tone.g * shade, tone.b * shade))
 
 
+func _build_sky() -> void:
+	if _env == null:
+		return
+	_sky = FILM.shader_material(FILM.SKY_CODE, {&"top": Color("3c2c42"), &"mid": Color("94565a"),
+			&"horizon": Color("c4744e"), &"cloud": Color("241a30"), &"cloud_amount": 0.6})
+	var sky := Sky.new()
+	sky.sky_material = _sky
+	_env.background_mode = Environment.BG_SKY
+	_env.sky = sky
+	_env.fog_sky_affect = 0.0
+
+
+## The leg's shadow as a hard drawn shape thrown down on street, walls and lens: toes first.
+func _build_leg_shadow() -> void:
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	for y: int in 128:
+		for x: int in 128:
+			var u: float = x / 127.0
+			var v: float = y / 127.0
+			var wide: float = 0.46 if v > 0.45 else 0.24 + 0.05 * float(fmod(v * 9.0, 1.0) > 0.5)
+			var toe_gap: bool = v > 0.76 and fmod(u * 4.0 + 0.5, 1.0) < 0.2
+			var inside: bool = absf(u - 0.5) < wide and v > 0.03 and v < 0.97 and not toe_gap
+			image.set_pixel(x, y, Color(0.02, 0.01, 0.03, 1.0 if inside else 0.0))
+	_shade = Decal.new()
+	_shade.name = "LegShadow"
+	_shade.texture_albedo = ImageTexture.create_from_image(image)
+	_shade.size = Vector3(13.0, 60.0, 22.0)
+	_shade.upper_fade = 0.0001
+	_shade.lower_fade = 0.0001
+	add_child(_shade)
+
+
+## s09b's last 0.3 s: the dust front swallows the lens from the street upwards, then it is dark.
+func _build_fill() -> void:
+	var shader := Shader.new()
+	shader.code = """shader_type spatial;
+render_mode unshaded, depth_test_disabled, cull_disabled, fog_disabled;
+uniform float cover = 0.0;
+uniform float dark = 0.0;
+void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
+// Heights of the rounded tops along one bank of cloud.
+float lumps(float x, float k) {
+	float big = abs(sin(x * 6.0 + sin(x * 3.1 + k) * 1.7 + k * 2.1));
+	return (0.07 + 0.06 * sin(x * 4.3 + k * 2.9)) * big + 0.05 * abs(sin(x * 17.0 + sin(x * 8.0) + k * 4.7));
+}
+void fragment() {
+	if (cover < 0.001) {
+		discard;
+	}
+	// Three banks of dust rise past the lens, each darker than the one behind it.
+	vec3 col = vec3(-1.0);
+	for (int i = 0; i < 3; i++) {
+		float f = float(i);
+		float d = 1.12 + 0.2 * f - cover * 1.85 - lumps(SCREEN_UV.x, f) - SCREEN_UV.y;
+		if (d < 0.0) {
+			col = i == 0 ? vec3(0.3, 0.19, 0.11) : (i == 1 ? vec3(0.19, 0.11, 0.065) : vec3(0.09, 0.052, 0.035));
+			if (d > -0.009) {
+				col = vec3(0.012, 0.006, 0.004);
+			}
+		}
+	}
+	if (col.r < 0.0) {
+		discard;
+	}
+	ALBEDO = mix(col, vec3(0.004, 0.002, 0.002), dark);
+	ALPHA = 1.0;
+}
+"""
+	_fill = ShaderMaterial.new()
+	_fill.shader = shader
+	_fill.render_priority = 100
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2, 2)
+	quad.material = _fill
+	var screen := MeshInstance3D.new()
+	screen.name = "Fill"
+	screen.mesh = quad
+	screen.extra_cull_margin = 16384.0
+	_cam.add_child(screen)
+
+
 ## One group of puffs: born between `from` and `to`, placed within `spread` of `at`, flying at `vel`.
 func _burst(count: int, from: float, to: float, at: Vector3, spread: Vector3, vel: Vector3, size: float,
 		life: float) -> void:
-	for i: int in int(count * 1.7):
+	for i: int in count:
 		var jitter := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), _rng.randf_range(-1, 1))
 		_puffs.append({"born": _rng.randf_range(from, to), "at": at + jitter * spread,
 				"vel": vel * _rng.randf_range(0.6, 1.3) + jitter * vel.length() * 0.25,
-				"size": size * _rng.randf_range(0.45, 1.05), "life": life * _rng.randf_range(0.8, 1.2),
+				"size": size * _rng.randf_range(0.8, 1.2), "life": life * _rng.randf_range(0.8, 1.2),
 				"seed": _rng.randf() * TAU})
 
 
+## Few, wide clouds: `size` is the height in metres, the width 2.2 times that.
 func _fill_puffs() -> void:
 	match kind:
 		"lift":
-			# Sand and roof dust dragged up and shed by the rising foot.
-			_burst(30, -0.6, 1.6, Vector3(-3, 6, -13), Vector3(3.5, 1.0, 3.0), Vector3(0, -2.5, 0.6), 2.2, 2.2)
-			_burst(16, -0.8, 0.6, Vector3(-3, 3, -13), Vector3(7, 0.5, 4), Vector3(0, 1.6, 1.0), 3.6, 3.0)
-			_burst(24, 0.7, 2.2, Vector3(-1, 15, -2), Vector3(3, 1.0, 3), Vector3(0, -6.0, 0.0), 0.9, 1.4)
+			# Sand dragged up from under the rising foot.
+			_burst(4, -0.6, 0.3, Vector3(-3, 3.0, -10), Vector3(5, 0.3, 2), Vector3(0, 1.0, 1.4), 5.0, 3.6)
+			_burst(3, 0.1, 0.9, Vector3(-3, 2.0, -6), Vector3(3, 0.3, 2), Vector3(0, 0.5, 2.5), 3.4, 2.8)
 		"stamp":
-			var hit := Vector3(FOOT.x, 2.0, FOOT.z + 5.0)
+			var hit := Vector3(FOOT.x, 3.0, FOOT.z + 6.0)
 			# The ring that shoots out, the column that climbs, the wave that runs down the street into the lens.
-			_burst(46, IMPACT_S - 0.03, IMPACT_S + 0.08, hit, Vector3(5, 1, 3), Vector3(0, 1.0, 9.0), 3.4, 2.4)
-			_burst(22, IMPACT_S, IMPACT_S + 0.15, hit, Vector3(7, 1.5, 4), Vector3(0, 6.5, 1.5), 4.2, 2.6)
-			_burst(30, IMPACT_S + 0.1, IMPACT_S + 0.5, hit + Vector3(3, -1, 2), Vector3(3, 0.6, 2), Vector3(0, 0.8, 15.0), 2.6, 1.9)
-			_burst(40, IMPACT_S + 0.75, IMPACT_S + 1.3, Vector3(1.8, 1.5, 9.0), Vector3(3.5, 1.8, 1.0), Vector3(0, 0.4, 7.5), 2.4, 1.4)
-			_burst(34, IMPACT_S + 0.05, IMPACT_S + 0.5, Vector3(-0.5, 0.15, -3.0), Vector3(5, 0.25, 3), Vector3(0, 0.2, 5.0), 1.2, 2.0)
+			_burst(9, IMPACT_S - 0.03, IMPACT_S + 0.08, hit, Vector3(6, 0.8, 2), Vector3(0, 1.0, 8.0), 6.0, 2.4)
+			_burst(5, IMPACT_S, IMPACT_S + 0.15, hit, Vector3(6, 1.0, 3), Vector3(0, 5.0, 1.0), 6.5, 2.6)
+			_burst(7, IMPACT_S + 0.15, IMPACT_S + 0.5, hit + Vector3(3, -0.5, 2), Vector3(3, 0.3, 2), Vector3(0, 0.6, 12.0), 4.0, 2.0)
+			_burst(6, IMPACT_S + 0.6, IMPACT_S + 1.0, Vector3(1.0, 1.8, 6.0), Vector3(3.5, 0.5, 1.0), Vector3(0, 0.3, 5.0), 3.0, 1.6)
 		"fall":
-			_burst(46, -0.8, 0.3, Vector3(0, 0.5, -6), Vector3(8, 0.8, 9), Vector3(0, 0.5, 1.6), 3.4, 3.4)
-			_burst(30, -0.8, 0.3, Vector3(0, 0.15, 2), Vector3(6, 0.25, 8), Vector3(0, 0.1, 1.4), 1.2, 3.4)
-			_burst(20, 0.5, 1.3, Vector3(0, 1.0, -18), Vector3(10, 1, 4), Vector3(0, 2.0, 7.0), 5.0, 2.4)
+			_burst(12, -0.8, 0.3, Vector3(0, 2.5, -6), Vector3(7, 0.8, 8), Vector3(0, 0.5, 1.6), 4.6, 3.4)
+			_burst(8, 0.5, 1.3, Vector3(0, 3.0, -16), Vector3(8, 0.8, 4), Vector3(0, 1.2, 7.0), 6.0, 2.4)
 
 
 func _build_fall() -> void:
@@ -355,7 +464,9 @@ func _light(amount: float) -> void:
 		_tint_dust(amount)
 	if _env != null:
 		_env.ambient_light_energy = _ambient * lerpf(0.35, 1.0, amount)
-		_env.background_energy_multiplier = lerpf(0.3, 0.85, amount)
+		_env.background_energy_multiplier = lerpf(0.35, 1.0, amount)
+	if _sky != null:
+		_sky.set_shader_parameter(&"drift", t * 0.1)
 
 
 ## Heaves itself off the roofs, slowly then faster, and swings over our heads.
@@ -364,8 +475,17 @@ func _apply_lift() -> void:
 	var up: float = k * k * (3.0 - 2.0 * k)
 	_leg.position = Vector3(-3.0, 2.0, -15.0).lerp(Vector3(-0.5, 17.0, -1.0), up)
 	_leg.rotation = Vector3(lerpf(-0.04, -0.38, up), 0.0, lerpf(0.06, -0.05, up))
-	_light(1.0 - 0.7 * smoothstep(0.45, 0.95, k))
-	_aim(Vector3(2.2, 1.0, 15.0), Vector3(-0.6, lerpf(8.0, 13.5, up), -8.0), _shake(t, 0.12 + 0.3 * up), 62.0)
+	# Its shadow comes down the street and over us; only then do we look up.
+	var slide: float = clampf(t / 1.15, 0.0, 1.0)
+	_shade.position = Vector3(-0.5, 8.0, lerpf(-10.0, 14.0, slide))
+	_shade.albedo_mix = 0.9 * (1.0 - smoothstep(1.5, 2.1, t))
+	var under: float = 1.0 - clampf(absf(t - 1.15) / 0.35, 0.0, 1.0)
+	_light(1.25 - 0.75 * under - 0.85 * smoothstep(0.55, 0.95, k))
+	# The dust is unshaded: held down so it does not outshine the shadowed street.
+	_tint_dust(0.3)
+	var look: float = smoothstep(1.15, 1.85, t)
+	_aim(Vector3(2.2, lerpf(2.4, 1.0, look), 15.0), Vector3(-0.6, lerpf(0.2, 13.5, look), -8.0),
+			_shake(t, 0.12 + 0.3 * up), 62.0)
 
 
 func _apply_stamp() -> void:
@@ -396,6 +516,8 @@ func _apply_stamp() -> void:
 	var kick: float = 0.0 if t < IMPACT_S else exp(-after * 6.0)
 	_aim(Vector3(2.4, 1.3 - 0.5 * kick, 14.0 + 0.7 * kick), Vector3(-1.2, lerpf(10.0, 6.5, drop) + 1.5 * kick, -8.0),
 			_shake(t, 0.05 + 1.5 * hit), 62.0)
+	_fill.set_shader_parameter("cover", smoothstep(length - 0.28, length - 0.09, t))
+	_fill.set_shader_parameter("dark", smoothstep(length - 0.16, length - 0.02, t))
 
 
 ## The sky goes: the body tips over the town and the light leaves from the top down.
@@ -429,12 +551,11 @@ func _apply_dust() -> void:
 			_dust.set_instance_custom_data(i, Color(0, 0, 0, 0))
 			continue
 		var k: float = age / life
-		# Fast out of the blast, then braking.
+		# Fast out of the blast, then braking; it keeps growing as it comes.
 		var at: Vector3 = puff["at"] + (puff["vel"] as Vector3) * (1.0 - exp(-age * 1.6)) / 1.6
-		var size: float = float(puff["size"]) * (0.35 + 0.65 * (1.0 - pow(1.0 - minf(k * 3.0, 1.0), 2.0))) * (1.0 + 0.5 * k)
-		# Kept clear of the tilted street, so no cloud is cut off in a straight line.
-		at.y = maxf(at.y, 0.0454 * at.z + size * 0.45)
-		var turn := Basis(Vector3(0.3, 1.0, 0.2).normalized(), float(puff["seed"]) + age * 0.25)
-		_dust.set_instance_transform(i, Transform3D(turn.scaled(Vector3.ONE * size), at))
-		# The fire shader's life runs hot to dead; dust only uses the cooled, banded part of it.
-		_dust.set_instance_custom_data(i, Color(lerpf(0.12, 0.98, k * k), 0.55, puff["seed"], 1.0))
+		var size: float = float(puff["size"]) * (0.3 + 0.7 * minf(age * 3.0, 1.0)) * (1.0 + 1.1 * k)
+		# The flat bottom sits on the tilted street.
+		at.y = maxf(at.y, 0.0454 * at.z + size * 0.32)
+		var wide: float = size * 2.2
+		_dust.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(wide, size, wide)), at))
+		_dust.set_instance_custom_data(i, Color(smoothstep(0.65, 1.0, k), puff["seed"], 0.0, 1.0))

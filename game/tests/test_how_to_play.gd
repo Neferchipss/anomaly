@@ -188,7 +188,7 @@ func test_guide_teaches_grapple_release_satchel_jump_and_respawn_health() -> voi
 	var text := _guide_text()
 	for want: String in [
 		"The grapple is one press",
-		"`jump` during the pull lets go early and throws you upward",
+		"Jump during the pull lets go early and throws you upward",
 		"The satchel is thrown",
 		"press it again to detonate",
 		"blasts you upward with no self-damage",
@@ -233,7 +233,7 @@ func test_enemies_section_names_all_five_and_where_to_shoot() -> void:
 	if section.is_empty():
 		fail("the guide has no '## Enemies' section")
 		return
-	for want: String in ["Jackal Claw", "Jackal Pouncer", "Brute", "Scrap Kite", "Herald",
+	for want: String in ["Muzzle", "Springheel", "Drayman", "Shrike", "Tannoy",
 			"mask", "bottles", "drum", "tank", "core", "crown"]:
 		if not section.contains(want):
 			fail("the '## Enemies' section does not say '%s'" % want)

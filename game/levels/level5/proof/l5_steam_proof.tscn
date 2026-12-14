@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/level5/proof/l5_steam_proof.gd" id="1"]
+
+[node name="L5SteamProof" type="Node3D"]
+script = ExtResource("1")

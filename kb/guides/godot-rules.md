@@ -78,3 +78,6 @@ Godot's front faces are **clockwise** seen from outside. A code-built tube wound
 
 ## Thin glowing parts and the ink outline
 The comic outline compositor runs after the opaque pass, so a tube or wire only a few pixels wide is inked solid black, emissive or not. Draw it in the transparent pass (an unshaded shader that writes `ALPHA`), as `art/props/title_sign/title_arc.gdshader` does.
+
+## Keeping only the player out
+Bullets, the grapple and several enemy sight lines ray-cast with every layer, so no collision layer is "player only": a blocker body stops shots too. Move the player back from a script instead (`levels/props/chute_keep_out.gd`, #2221).

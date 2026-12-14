@@ -144,10 +144,12 @@ func _on_comic_finished() -> void:
 	_comic_over = true
 	# Played out, the last panel pushes in and hands its view over; a skip does not.
 	skipped = not _handed_over
-	if launch.is_valid():
-		_launch()
-	else:
-		_fading = 0.0
+	# A launched run waits for `_process` to hand over: the title screen behind `launch` is freed by then.
+	if not launched:
+		if launch.is_valid():
+			_launch()
+		else:
+			_fading = 0.0
 
 
 ## Starts the level once, after the preload (if any) is in hand: the loader then finds it in the cache.
