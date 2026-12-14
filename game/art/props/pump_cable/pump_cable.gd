@@ -18,8 +18,8 @@ const SINK_M := 0.1
 const CLAMP_EVERY_M := 4.2
 const CLAMP_WIDTH_M := 0.22
 const CLAMP_SCALE := 1.09
-const RING_STEP_M := 0.7
-const SIDES := 8
+const RING_STEP_M := 0.9
+const SIDES := 6
 ## The ends go into the ground over the last stretch, so a cable never stops in a cut face.
 const DIVE_M := 0.7
 const HEAR_M := 12.0
