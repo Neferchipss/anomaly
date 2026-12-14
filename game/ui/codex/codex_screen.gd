@@ -193,6 +193,19 @@ func callout_starts() -> Dictionary:
 	return starts
 
 
+## From the ring's rim to the note. `around`: straight up first and then across, over the enemy's head instead of
+## through its body.
+static func callout_line(at: Vector2, from: Vector2, around: bool) -> PackedVector2Array:
+	if around and at.y - from.y > RING_RADIUS * 2.0:
+		return PackedVector2Array([at + Vector2.UP * RING_RADIUS, Vector2(at.x, from.y), from])
+	var toward: Vector2 = (from - at).normalized() if from != at else Vector2.RIGHT
+	return PackedVector2Array([at + toward * RING_RADIUS, from])
+
+
+func _view_centre_x() -> float:
+	return (_callouts.get_global_transform().affine_inverse() * _view.get_global_rect().get_center()).x
+
+
 func _process(_delta: float) -> void:
 	if visible:
 		_callouts.queue_redraw()
@@ -207,10 +220,9 @@ func _draw_callouts() -> void:
 		var color: Color = AMBER if key == "weak" else CYAN
 		var at: Vector2 = ends[key]
 		var from: Vector2 = starts[key]
-		var toward: Vector2 = (from - at).normalized() if from != at else Vector2.RIGHT
-		var rim: Vector2 = at + toward * RING_RADIUS
-		_callouts.draw_line(rim, from, INK, LINE_WIDTH + 4.0, true)
-		_callouts.draw_line(rim, from, color, LINE_WIDTH, true)
+		var line: PackedVector2Array = callout_line(at, from, key == "parry" and at.x < _view_centre_x())
+		_callouts.draw_polyline(line, INK, LINE_WIDTH + 4.0, true)
+		_callouts.draw_polyline(line, color, LINE_WIDTH, true)
 		_callouts.draw_circle(from, 5.0, color)
 		_callouts.draw_arc(at, RING_RADIUS, 0.0, TAU, 40, INK, LINE_WIDTH + 4.0, true)
 		_callouts.draw_arc(at, RING_RADIUS, 0.0, TAU, 40, color, LINE_WIDTH, true)
