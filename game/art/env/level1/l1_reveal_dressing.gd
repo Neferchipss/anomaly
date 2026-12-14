@@ -74,12 +74,12 @@ const GRIME_MIX := 0.5
 
 ## Fill light for the two yards whose walls read as black: [spot in piece space, range, energy]
 const GAP_LIGHTS: Array[Array] = [
-	[Vector3(0, 9, -70), 20.0, 1.3], [Vector3(0, 9, -90), 20.0, 1.3], [Vector3(0, 9, -110), 20.0, 1.3],
-	[Vector3(0, 9, -130), 20.0, 1.3], [Vector3(0, 9, -150), 20.0, 1.3],
+	[Vector3(0, 9, -70), 24.0, 4.0], [Vector3(0, 9, -90), 24.0, 4.0], [Vector3(0, 9, -110), 24.0, 4.0],
+	[Vector3(0, 9, -130), 24.0, 4.0], [Vector3(0, 9, -150), 24.0, 4.0],
 ]
 const PIT_LIGHTS: Array[Array] = [
-	[Vector3(-7, 9, 8), 18.0, 1.2], [Vector3(7, 9, 8), 18.0, 1.2],
-	[Vector3(-7, 9, -8), 18.0, 1.2], [Vector3(7, 9, -8), 18.0, 1.2],
+	[Vector3(-7, 9, 8), 22.0, 3.5], [Vector3(7, 9, 8), 22.0, 3.5],
+	[Vector3(-7, 9, -8), 22.0, 3.5], [Vector3(7, 9, -8), 22.0, 3.5],
 ]
 ## Plain warm white: none of the four signal colours.
 const FILL_COLOR := Color(1.0, 0.94, 0.86)
@@ -130,6 +130,8 @@ static func light_yard(piece: Node3D, lights: Array[Array]) -> void:
 		lamp.light_energy = lights[i][2]
 		lamp.light_color = FILL_COLOR
 		lamp.light_specular = 0.0
+		# The toon steps swallow a soft falloff: keep the fill flat over its range.
+		lamp.omni_attenuation = 0.4
 		lamp.shadow_enabled = false
 		piece.add_child(lamp)
 
