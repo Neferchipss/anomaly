@@ -63,7 +63,8 @@ var _hold_left := 0.0
 ## [{ "node": Node, "mode": ProcessMode, "bodies": [[CollisionObject3D, DisableMode]] }]
 var _held: Array[Dictionary] = []
 var _view: EnemyModelView
-var _view_filled := false
+## The entry `_view` already holds, so the cut need not build its model.
+var _view_id: StringName = &""
 ## Entrances built when their wave started, waiting hidden for the cut (#2165).
 var _prebuilt: Dictionary[StringName, Node3D] = {}
 
@@ -122,6 +123,15 @@ func adopt_shot(path: String, shot: Node3D) -> void:
 	shot.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(shot)
 	_prebuilt[id] = shot
+	# Behind the loading cover: the first entrance's card model too, a whole enemy build (#2165).
+	if _view_id == &"" and not is_open():
+		_fill_view(id, CodexEntries.find(id))
+
+
+func _fill_view(id: StringName, entry: Dictionary) -> void:
+	if _view_id != id:
+		_view.show_entry(entry)
+		_view_id = id
 
 
 ## The entrance built ahead for `id` and not yet shown, or null.
@@ -232,7 +242,6 @@ func play(id: StringName, enemy: Node3D = null) -> void:
 	else:
 		_length_s = FALLBACK_S.get(id, 3.0)
 		_plate_at = _length_s * FALLBACK_SLAM
-		_fill_view()
 		_view_slot.visible = true
 		_dim.visible = true
 
@@ -248,7 +257,6 @@ func show_card(id: StringName) -> void:
 	_name_plate.visible = true
 	_name_plate.scale = Vector2.ONE
 	_border.visible = true
-	_fill_view()
 	_view_slot.visible = true
 	_view_slot.scale = Vector2.ONE
 	_to_card()
@@ -270,9 +278,10 @@ func _open(id: StringName, entry: Dictionary) -> void:
 	_id = id
 	_open_s = 0.0
 	_armed = false
-	_view_filled = false
+	_fill_view(id, entry)
 	_name_plate.text = entry["name"]
 	_line.text = entry["line"]
+	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
 	_beat.text = entry["beat"]
 	_hint.visible = false
 	_root.visible = true
@@ -282,18 +291,7 @@ func _open(id: StringName, entry: Dictionary) -> void:
 	shown.emit(id)
 
 
-## The card's model and facts. Built with the card (or the model entrance), once per introduction.
-func _fill_view() -> void:
-	if _view_filled:
-		return
-	_view_filled = true
-	var entry: Dictionary = CodexEntries.find(_id)
-	_view.show_entry(entry)
-	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
-
-
 func _to_card() -> void:
-	_fill_view()
 	if _anim != null:
 		# The card holds the last pose.
 		_anim.seek(_length_s, true, true)
@@ -501,6 +499,7 @@ func _release() -> void:
 	_phase = Phase.NONE
 	_root.visible = false
 	_view.clear()
+	_view_id = &""
 	if _shot != null:
 		var was_own_world: bool = _shot_viewport != null
 		_shot.get_parent().remove_child(_shot)
