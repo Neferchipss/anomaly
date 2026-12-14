@@ -1,6 +1,6 @@
 extends Node
 ## Renders the busiest arena with its biggest wave standing in it into a viewport nobody sees, at the
-## window's size, and times each preset (#2140). Scripts, sound and UI are stripped first, so nothing runs.
+## window's size, and times each preset (#2140). The arena's scripts, sound and UI are stripped, so nothing runs.
 
 const SettingsScript := preload("res://ui/options/settings.gd")
 const PickScript := preload("res://ui/options/quality_pick.gd")
@@ -12,6 +12,7 @@ const SPACING := 2.2
 const FIRST_ROW_M := 6.0
 
 var _view: SubViewport
+var _arena_scene: PackedScene
 
 
 ## Loads the arena in the background, so the splash keeps moving. False when it could not.
@@ -20,14 +21,17 @@ func load_arena() -> bool:
 		return false
 	while ResourceLoader.load_threaded_get_status(ARENA_PATH) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
-	return ResourceLoader.load_threaded_get_status(ARENA_PATH) == ResourceLoader.THREAD_LOAD_LOADED
+	if ResourceLoader.load_threaded_get_status(ARENA_PATH) != ResourceLoader.THREAD_LOAD_LOADED:
+		return false
+	_arena_scene = ResourceLoader.load_threaded_get(ARENA_PATH) as PackedScene
+	return _arena_scene != null
 
 
 ## Call after `load_arena`. Returns the finished `quality_pick.gd`.
 func run() -> RefCounted:
 	var pick := PickScript.new()
 	var started: int = Time.get_ticks_usec()
-	build(ResourceLoader.load_threaded_get(ARENA_PATH) as PackedScene)
+	build(_arena_scene)
 	var applied: String = ""
 	while not pick.done:
 		if pick.preset != applied:
@@ -59,11 +63,14 @@ func build(arena_scene: PackedScene) -> void:
 	var feet := Vector3.ZERO
 	var forward := Vector3.FORWARD
 	var checkpoint := level.get_node_or_null(^"Arena/CheckpointSpawn") as Node3D
-	var trigger := level.get_node_or_null(^"Arena/TriggerVolume") as Node3D
-	if checkpoint != null and trigger != null:
+	var spawns: Node = level.get_node_or_null(^"Arena/SpawnPoints")
+	if checkpoint != null and spawns != null and spawns.get_child_count() > 0:
 		feet = checkpoint.position
-		# Into the arena: from the checkpoint, through the trigger.
-		var ahead: Vector3 = trigger.position - checkpoint.position
+		# Into the arena: from the checkpoint towards the middle of the spawn points.
+		var middle := Vector3.ZERO
+		for marker: Node in spawns.get_children():
+			middle += (marker as Node3D).position
+		var ahead: Vector3 = middle / spawns.get_child_count() - checkpoint.position
 		ahead.y = 0.0
 		if ahead.length() > 0.1:
 			forward = ahead.normalized()
@@ -82,8 +89,12 @@ func build(arena_scene: PackedScene) -> void:
 		var enemy := wave[i].instantiate() as Node3D
 		if enemy == null:
 			continue
-		strip(enemy)
+		# As in the shader warm-up: enemies build their own models, so they keep their scripts but never run.
+		enemy.set_meta(&"prewarm", true)
+		enemy.process_mode = Node.PROCESS_MODE_DISABLED
 		_view.add_child(enemy)
+		if enemy.is_in_group(&"enemy"):
+			enemy.remove_from_group(&"enemy")
 		@warning_ignore("integer_division")
 		var row: int = i / ROW
 		var at: Vector3 = feet + forward * (FIRST_ROW_M + row * SPACING) \

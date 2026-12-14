@@ -5,6 +5,7 @@ extends RefCounted
 const SettingsScript := preload("res://ui/options/settings.gd")
 const PickScript := preload("res://ui/options/quality_pick.gd")
 const WatchScript := preload("res://ui/options/render_scale_watch.gd")
+const ProbeScript := preload("res://ui/options/quality_probe.gd")
 const TEST_PATH := "user://settings_auto_quality_test.cfg"
 
 var _failed: Array[String] = []
@@ -162,3 +163,53 @@ func test_hand_picked_scale_or_preset_is_never_stepped() -> void:
 	if s2.get_value(&"render_scale") != 85:
 		fail("hand-picked scale lost to the session step: %s" % s2.get_value(&"render_scale"))
 	_done(s2)
+
+
+## A tiny arena built in code with the real arena script and wave resources: a whole level loaded alone
+## crashes a headless run on exit. Three waves of 2, 5 and 3 enemies.
+func _tiny_arena() -> PackedScene:
+	var enemy := Node3D.new()
+	var enemy_scene := PackedScene.new()
+	enemy_scene.pack(enemy)
+	enemy.free()
+
+	var arena := Node3D.new()
+	arena.name = "Arena"
+	arena.set_script(load("res://levels/arena/arena.gd"))
+	var waves: Array = arena.get(&"waves")
+	for count: int in [2, 5, 3]:
+		var spawn: Resource = load("res://levels/arena/arena_wave_spawn.gd").new()
+		spawn.set(&"enemy_scene", enemy_scene)
+		spawn.set(&"count", count)
+		var wave: Resource = load("res://levels/arena/arena_wave.gd").new()
+		(wave.get(&"spawns") as Array).append(spawn)
+		waves.append(wave)
+	var packed := PackedScene.new()
+	packed.pack(arena)
+	arena.free()
+	return packed
+
+
+## The stand-in load: the arena stripped of its scripts, plus one enemy per spawn of its biggest wave.
+func test_the_probe_stands_the_biggest_wave_in_the_arena() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	await tree.process_frame
+	if not ResourceLoader.exists(ProbeScript.ARENA_PATH):
+		fail("the probe arena is gone")
+	var probe: Node = ProbeScript.new()
+	tree.root.add_child(probe)
+	probe.call(&"build", _tiny_arena())
+	var view: SubViewport = probe.get(&"_view")
+	var enemies: int = 0
+	for node: Node in view.get_children():
+		if node.has_meta(&"prewarm"):
+			enemies += 1
+			if node.process_mode != Node.PROCESS_MODE_DISABLED:
+				fail("%s must not run" % node.name)
+		elif node.get_script() != null:
+			fail("%s of the stand-in still has its script" % node.name)
+	if enemies != 5:
+		fail("the biggest wave has 5 enemies, the stand-in %d" % enemies)
+	probe.call(&"apply_preset", "low")
+	tree.root.remove_child(probe)
+	probe.free()
