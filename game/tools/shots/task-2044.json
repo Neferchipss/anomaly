@@ -1,0 +1,13 @@
+{
+  "scene": "res://tools/shots/proof-2044/inner_hooks_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1280,
+  "height": 720,
+  "initial_settle_frames": 150,
+  "default_settle_frames": 20,
+  "shots": [
+    { "name": "task-2044-phase2-entry", "position": [0, 8.3, 25], "look_at": [0, 9.5, 0], "fov": 85 },
+    { "name": "task-2044-phase2-perch", "position": [0.7, 13.3, 8.3], "look_at": [6, 9.5, 2], "fov": 95 },
+    { "name": "task-2044-phase2-perch-grate", "position": [0.8, 13.3, 8.0], "look_at": [-0.6, 11.0, 11.5], "fov": 95 }
+  ]
+}

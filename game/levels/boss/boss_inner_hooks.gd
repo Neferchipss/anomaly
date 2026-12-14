@@ -7,6 +7,8 @@ extends Node3D
 
 const HookScene := preload("res://levels/props/grapple_point.tscn")
 const GrateScene := preload("res://art/env/level1/light_grate.glb")
+## The hall's own open grating: the model's flat pale look would read as a hot plate.
+const WreckMats := preload("res://art/env/level5/l5_wreck_mats.gd")
 const HissSound := preload("res://audio/sfx/world/sfx_world_vent_hiss_rise_01.ogg")
 
 const STATION_COUNT := 4
@@ -252,6 +254,8 @@ func _build_station(i: int) -> void:
 		panel.name = "Grate_%d" % n
 		panel.position = Vector3(0.0, top, perch_inner_r + panel_len * (float(n) + 0.5))
 		panel.scale = Vector3(perch_width_m / GRATE_SIZE.x, 1.0, panel_len / GRATE_SIZE.y)
+		for mesh_node: Node in panel.find_children("*", "MeshInstance3D", true, false):
+			(mesh_node as MeshInstance3D).material_override = WreckMats.grate()
 		carriage.add_child(panel)
 
 	var body := StaticBody3D.new()
