@@ -24,6 +24,9 @@ signal main_menu_requested()
 
 var _is_open: bool = false
 var _open_tween: Tween = null
+## Pad A pressed on this screen, and the button that had focus then; it activates on release.
+var _pad_armed: bool = false
+var _pad_armed_focus: Control = null
 
 @onready var _root: Control = %Root
 @onready var _hint_label: Label = %HintLabel
@@ -91,6 +94,20 @@ func _input(event: InputEvent) -> void:
 			viewport.set_input_as_handled()
 			return
 
+	# A acts on release, so the press that restarts never reaches the game as a jump.
+	var accept := event as InputEventJoypadButton
+	if accept != null and accept.button_index == JOY_BUTTON_A and not InputMap.event_is_action(event, &"ui_accept"):
+		viewport.set_input_as_handled()
+		var focused: Control = viewport.gui_get_focus_owner()
+		if accept.pressed:
+			_pad_armed = true
+			_pad_armed_focus = focused
+		elif _pad_armed:
+			_pad_armed = false
+			if focused == _pad_armed_focus:
+				_activate_focused_button()
+		return
+
 	# Ensure gamepad A / D-pad / B behave consistently across controller mappings.
 	if event is InputEventJoypadButton and event.is_pressed():
 		var pad: InputEventJoypadButton = event as InputEventJoypadButton
@@ -103,10 +120,6 @@ func _input(event: InputEvent) -> void:
 			return
 		if pad.button_index == JOY_BUTTON_DPAD_DOWN and not InputMap.event_is_action(event, &"ui_down"):
 			_move_focus(SIDE_BOTTOM)
-			viewport.set_input_as_handled()
-			return
-		if pad.button_index == JOY_BUTTON_A and not InputMap.event_is_action(event, &"ui_accept"):
-			_activate_focused_button()
 			viewport.set_input_as_handled()
 			return
 
@@ -127,6 +140,7 @@ func open() -> void:
 		return
 
 	_is_open = true
+	_pad_armed = false
 	UiSfx.play(&"death_screen")
 
 	_root.visible = true
@@ -149,6 +163,7 @@ func close() -> void:
 	_kill_open_tween()
 	_reset_visual_transform()
 	_is_open = false
+	_pad_armed = false
 	_root.visible = false
 
 	var tree: SceneTree = get_tree()

@@ -290,13 +290,14 @@ func test_keyboard_gamepad_mouse_navigation_and_pause_guard() -> void:
 	var on_restart := func() -> void: restart_hits[0] += 1
 	Events.restart_requested.connect(on_restart)
 
-	var pad_a := InputEventJoypadButton.new()
-	pad_a.button_index = JOY_BUTTON_A
-	pad_a.pressed = true
-	Input.parse_input_event(pad_a)
+	_send_pad_a(true)
+	await tree.process_frame
+	if restart_hits[0] != 0:
+		fail("Gamepad A press alone must not emit Events.restart_requested, got %d" % restart_hits[0])
+	_send_pad_a(false)
 	await tree.process_frame
 	if restart_hits[0] != 1:
-		fail("Gamepad A on focused RestartButton should emit Events.restart_requested once, got %d" % restart_hits[0])
+		fail("Gamepad A release on focused RestartButton should emit Events.restart_requested once, got %d" % restart_hits[0])
 
 	Events.restart_requested.disconnect(on_restart)
 	# release everything this test pressed, or later tests run with move_forward/move_back held
@@ -307,6 +308,100 @@ func test_keyboard_gamepad_mouse_navigation_and_pause_guard() -> void:
 	_despawn(screen)
 	tree.root.remove_child(pause_menu)
 	pause_menu.free()
+	tree.paused = false
+	Input.mouse_mode = prev_mode
+
+
+func test_pad_a_release_without_a_press_on_this_screen_does_nothing() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var prev_mode: Input.MouseMode = Input.mouse_mode
+	var screen: DeathScreenScript = await _spawn_screen()
+	var menu_btn: Button = screen.get_node("%MainMenuButton") as Button
+	var restart_btn: Button = screen.get_node("%RestartButton") as Button
+	var restart_hits: Array[int] = [0]
+	var on_restart := func() -> void: restart_hits[0] += 1
+	Events.restart_requested.connect(on_restart)
+
+	# A is already held (mashing jump) when Nine dies.
+	_send_pad_a(true)
+	await tree.process_frame
+	Events.player_died.emit()
+	await tree.process_frame
+	_send_pad_a(false)
+	await tree.process_frame
+	if restart_hits[0] != 0:
+		fail("A held since before the screen opened must do nothing on release, got %d" % restart_hits[0])
+
+	# A press is forgotten when the screen closes.
+	_send_pad_a(true)
+	await tree.process_frame
+	screen.close()
+	screen.open()
+	_send_pad_a(false)
+	await tree.process_frame
+	if restart_hits[0] != 0:
+		fail("A press from before close() must not count after reopening, got %d" % restart_hits[0])
+
+	# Focus moves between press and release: neither button fires.
+	screen.allow_scene_change = false
+	var menu_hits: Array[int] = [0]
+	screen.main_menu_requested.connect(func() -> void: menu_hits[0] += 1)
+	restart_btn.grab_focus()
+	_send_pad_a(true)
+	await tree.process_frame
+	menu_btn.grab_focus()
+	_send_pad_a(false)
+	await tree.process_frame
+	if restart_hits[0] != 0 or menu_hits[0] != 0:
+		fail("A released on another button must do nothing, got restart %d menu %d" % [restart_hits[0], menu_hits[0]])
+
+	Events.restart_requested.disconnect(on_restart)
+	Input.mouse_mode = prev_mode
+	_despawn(screen)
+
+
+func test_pad_a_restart_does_not_make_the_player_jump() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var prev_mode: Input.MouseMode = Input.mouse_mode
+
+	var world := Node3D.new()
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(100, 1, 100)
+	shape.shape = box
+	floor_body.add_child(shape)
+	floor_body.position.y = -0.5
+	world.add_child(floor_body)
+	var player: CharacterBody3D = PLAYER_SCENE.instantiate() as CharacterBody3D
+	world.add_child(player)
+	var screen: DeathScreenScript = DEATH_SCREEN_SCENE.instantiate() as DeathScreenScript
+	world.add_child(screen)
+	tree.root.add_child(world)
+	await _physics_ticks(10)
+
+	player.call("apply_damage", 500.0, null)
+	await tree.process_frame
+	if not screen.is_open():
+		fail("Killing player must open DeathScreen")
+
+	_send_pad_a(true)
+	await tree.process_frame
+	await tree.process_frame
+	_send_pad_a(false)
+	await tree.process_frame
+
+	if screen.is_open() or tree.paused:
+		fail("A press and release must restart and unpause")
+	if Input.is_action_just_pressed(&"jump"):
+		fail("jump is just pressed after restarting with A")
+	await _physics_ticks(3)
+	if player.call("airborne_cause") == &"jump" or player.velocity.y > 0.1:
+		fail("Nine jumped on respawn: cause %s, velocity.y %f" % [player.call("airborne_cause"), player.velocity.y])
+
+	_send_pad_a(false)
+	tree.root.remove_child(world)
+	world.free()
 	tree.paused = false
 	Input.mouse_mode = prev_mode
 
@@ -383,6 +478,13 @@ func _tap_action(action: StringName) -> void:
 	await _physics_ticks(1)
 	Input.action_release(action)
 	await _physics_ticks(1)
+
+
+func _send_pad_a(pressed: bool) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_A
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
 
 
 func _send_key(keycode: Key, pressed: bool) -> void:
