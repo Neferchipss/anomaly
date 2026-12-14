@@ -176,3 +176,5 @@ initial_velocity_max = 3.6
 scale_amount_min = 0.7
 scale_amount_max = 1.4
 scale_amount_curve = SubResource("curve_dust_size")
+
+[editable path="Model"]

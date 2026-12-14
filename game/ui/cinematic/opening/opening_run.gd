@@ -275,13 +275,21 @@ func _take_over_flyover() -> void:
 	_hide_level(false)
 	if _holding_level:
 		_holding_level = false
-		get_tree().paused = false
+		get_tree().paused = _pause_card_open()
 	var flyover: Node = get_tree().current_scene.get_node_or_null(^"Flyover")
 	if (skipped or plays_film) and flyover != null and flyover.has_method(&"skip"):
 		flyover.call(&"skip")
 	# The film played out shows the gun already up: the level must not draw it a second time.
 	if plays_film and not skipped:
 		_settle_gun()
+
+
+## A focus loss during the load or the film opened a pause card: stay paused behind it (as `SceneLoader` does).
+func _pause_card_open() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"pause_menu"):
+		if node.call(&"is_menu_open"):
+			return true
+	return false
 
 
 ## Runs the gun animator past its draw, as s14 does for the gun in the film's last picture.
@@ -305,7 +313,7 @@ func _end() -> void:
 	_finished = true
 	_hide_level(false)
 	if _holding_level:
-		get_tree().paused = false
+		get_tree().paused = _pause_card_open()
 	if player != null:
 		player.queue_free()
 		player = null

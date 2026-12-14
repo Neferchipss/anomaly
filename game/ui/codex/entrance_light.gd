@@ -10,6 +10,8 @@ extends Node
 const LIT_LAYER := 1 << 19
 const KEY_COLOUR := Color("#fff1da")
 const RIM_COLOUR := Color("#ff9a3c")
+## No enemy mesh is longer than this (metres).
+const BODY_MAX_M := 9.0
 ## Names under a shot root that are never the enemy.
 const NOT_ENEMY: Array[StringName] = [&"Props", &"Shot", &"Sfx"]
 
@@ -22,6 +24,8 @@ var _camera: Camera3D
 var _source: Camera3D
 var _key: DirectionalLight3D
 var _rim: DirectionalLight3D
+## [[VisualInstance3D, layers before]], so a live enemy gets its own layers back.
+var _marked: Array = []
 
 
 ## The nodes of `shot` that are the enemy: meta `lit_nodes` (paths from the root) or, without it, the
@@ -47,16 +51,19 @@ static func enemy_nodes(shot: Node3D) -> Array[Node3D]:
 
 
 ## Builds the mask for `shot` (in the tree, in the world it plays in). False = no enemy meshes found.
-func setup(shot: Node3D, source: Camera3D, size: Vector2i) -> bool:
+## `roots` names the enemy's own nodes (a live enemy); empty = `enemy_nodes(shot)`.
+func setup(shot: Node3D, source: Camera3D, size: Vector2i, roots: Array[Node3D] = []) -> bool:
 	_source = source
 	var count := 0
-	for root: Node3D in enemy_nodes(shot):
+	for root: Node3D in (roots if not roots.is_empty() else enemy_nodes(shot)):
 		var meshes: Array[Node] = root.find_children("*", "VisualInstance3D", true, false)
 		if root is VisualInstance3D:
 			meshes.append(root)
 		for node: Node in meshes:
-			if node is Light3D:
+			# A live enemy also carries effects (an aim beam): anything longer than a body is not one.
+			if node is Light3D or _longest(node as VisualInstance3D) > BODY_MAX_M:
 				continue
+			_marked.append([node, (node as VisualInstance3D).layers])
 			(node as VisualInstance3D).layers |= LIT_LAYER
 			count += 1
 	if count == 0:
@@ -111,6 +118,26 @@ func _world_compositor(source: Camera3D) -> Compositor:
 		if world.compositor != null:
 			return world.compositor
 	return null
+
+
+static func _longest(node: VisualInstance3D) -> float:
+	return (node.global_transform * node.get_aabb()).get_longest_axis_size()
+
+
+## Takes the pass away again and gives the meshes their old layers back.
+func remove() -> void:
+	for pair: Array in _marked:
+		if is_instance_valid(pair[0]):
+			(pair[0] as VisualInstance3D).layers = pair[1]
+	_marked.clear()
+	for node: Node in [_viewport, _key, _rim]:
+		if is_instance_valid(node):
+			node.get_parent().remove_child(node)
+			node.queue_free()
+	_viewport = null
+	if is_inside_tree():
+		get_parent().remove_child(self)
+	queue_free()
 
 
 ## Copies the shot camera (after any shift) and aims the two lights from it.

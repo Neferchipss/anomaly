@@ -158,8 +158,8 @@ func _wait_for(list: Array, max_frames: int) -> void:
 
 func _break_drum(brute: Node) -> void:
 	var drum: Node = brute.call(&"get_drum_hitbox")
-	for _i: int in 4:
-		drum.call(&"hit", 60.0, null)
+	for _i: int in 3:
+		drum.call(&"hit", 50.0, null)
 		await _real_seconds(0.06)
 	if not bool(brute.call(&"is_drum_broken")):
 		fail("test setup: drum should be broken")

@@ -198,12 +198,11 @@ func test_crown_break_staggers_allies_at_x2_5() -> void:
 		_cleanup(root)
 		return
 	var crown: Node = herald.call(&"get_crown_hitbox")
-	crown.call(&"hit", 30.0, null)
-	await _real_seconds(0.08)
-	crown.call(&"hit", 30.0, null)
-	await _real_seconds(0.08)
+	for _i: int in 5: # five pistol shots
+		crown.call(&"hit", Tune.data.pistol_damage, null)
+		await _real_seconds(0.08)
 	if not bool(herald.call(&"is_crown_broken")):
-		fail("setup: the crown should break at 150 weakpoint damage")
+		fail("setup: the crown should break past its weakpoint damage threshold")
 	elif not bool(claw.call(&"is_staggered")):
 		fail("the crown break should stagger the cabled ally")
 	elif absf(float(claw.call(&"get_weakpoint_multiplier")) - 2.5) > 0.001:
@@ -215,8 +214,8 @@ func test_crown_break_staggers_allies_at_x2_5() -> void:
 
 func _break_drum(brute: Node) -> void:
 	var drum: Node = brute.call(&"get_drum_hitbox")
-	for _i: int in 4:
-		drum.call(&"hit", 60.0, null)
+	for _i: int in 3:
+		drum.call(&"hit", 50.0, null)
 		await _real_seconds(0.06)
 	if not bool(brute.call(&"is_drum_broken")):
 		fail("test setup: drum should be broken")

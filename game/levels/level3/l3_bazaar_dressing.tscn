@@ -24,7 +24,7 @@ transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, -4.3
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, -3.600, 0.000, 19.400)
 
 [node name="ETop_Lantern" parent="." instance=ExtResource("3_p")]
-transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, 3.500, 0.000, 19.200)
+transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, 3.900, 0.000, 20.000)
 
 [node name="WBot_Gas" parent="." instance=ExtResource("1_p")]
 transform = Transform3D(1.54753, 0, -0.27287, 0, 1.5714, 0, 0.27287, 0, 1.54753, -2.700, 0.000, -21.500)
@@ -39,10 +39,10 @@ transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 2.30
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1, 0, 0.00000, 0, 1.00000, 3.400, 0.000, -20.200)
 
 [node name="EMid_Pallet" parent="." instance=ExtResource("4_p")]
-transform = Transform3D(1.08086, 0, 0.09457, 0, 1.085, 0, -0.09457, 0, 1.08086, 2.700, 0.000, 12.000)
+transform = Transform3D(1.08086, 0, 0.09457, 0, 1.085, 0, -0.09457, 0, 1.08086, -10.000, 4.500, -7.500)
 
 [node name="ETop_Pallet" parent="." instance=ExtResource("4_p")]
-transform = Transform3D(0.09457, 0, -1.08086, 0, 1.085, 0, 1.08086, 0, 0.09457, -2.050, 0.000, 6.150)
+transform = Transform3D(0.09457, 0, -1.08086, 0, 1.085, 0, 1.08086, 0, 0.09457, -10.000, 4.500, 6.800)
 
 [node name="EMid_Barrow" parent="." instance=ExtResource("6_p")]
 transform = Transform3D(-0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, -0.08716, -2.700, 0.000, 9.800)
