@@ -127,6 +127,35 @@ func test_cabled_ally_attacks_come_back_sooner() -> void:
 	_cleanup(root)
 
 
+## #2286: a pause during the callout takes the line off the screen; resuming brings the same line back.
+func test_pausing_hides_the_callout_and_resuming_brings_it_back() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var root := _make_root()
+	var herald: Node3D = _add_herald(root)
+	var near: Node3D = _add_claw(root, Vector3(0.0, 0.0, 6.0))
+	await _frames(2)
+	herald.call(&"refresh_cables_now")
+	await _frames(2)
+	var fx: Node = herald.call(&"get_shield_fx")
+	var line: String = fx.call(&"current_line") if fx != null else ""
+	if near.get_node_or_null(^"HeraldShield") == null or line == "":
+		fail("the test needs a cabled Claw and a callout on screen, got '%s'" % line)
+	else:
+		var left: float = float(fx.get(&"_line_left"))
+		tree.paused = true
+		await _frames(3)
+		if fx.call(&"current_line") != "":
+			fail("paused, the callout should be off the screen, shows '%s'" % fx.call(&"current_line"))
+		if not is_equal_approx(float(fx.get(&"_line_left")), left):
+			fail("the line lost time while paused: %.3f -> %.3f s" % [left, float(fx.get(&"_line_left"))])
+		tree.paused = false
+		await _frames(1)
+		if fx.call(&"current_line") != line:
+			fail("after resuming the same line should be back, shows '%s'" % fx.call(&"current_line"))
+	tree.paused = false
+	_cleanup(root)
+
+
 func _add_herald(root: Node3D) -> Node3D:
 	var herald: Node3D = HeraldScene.instantiate()
 	herald.set("ai_enabled", false)
