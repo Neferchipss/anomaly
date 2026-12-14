@@ -72,6 +72,8 @@ func test_pause_screen_shows_each_levels_feat_and_earned_state() -> void:
 	tree.root.add_child(menu)
 	await tree.process_frame
 	var label := menu.get_node("%FeatLabel") as Label
+	# An earlier test in the run may have left a paid feat behind (a finished boss stage does).
+	DirAccess.remove_absolute(FeatTracker.HEADLESS_PATH)
 	var expected: Dictionary[StringName, String] = {
 		&"level_1": "half your kills",
 		&"level_2": "Parry 3 attacks",
