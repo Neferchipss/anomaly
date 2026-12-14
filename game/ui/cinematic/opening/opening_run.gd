@@ -228,6 +228,17 @@ func _take_over_flyover() -> void:
 	var flyover: Node = get_tree().current_scene.get_node_or_null(^"Flyover")
 	if (skipped or plays_film) and flyover != null and flyover.has_method(&"skip"):
 		flyover.call(&"skip")
+	# The film played out shows the gun already up: the level must not draw it a second time.
+	if plays_film and not skipped:
+		_settle_gun()
+
+
+## Runs the gun animator past its draw, as s14 does for the gun in the film's last picture.
+func _settle_gun() -> void:
+	var animator: Node = get_tree().current_scene.get_node_or_null(^"Player/Camera/MultiF/Anim")
+	if animator != null:
+		animator.call(&"_physics_process", 0.0)
+		animator.call(&"_physics_process", 3.0)
 
 
 ## Keys and buttons while the last picture holds belong to the comic: not to the title behind it, nor to the
