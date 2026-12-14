@@ -180,14 +180,16 @@ func _build_world() -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "DesertFloor"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(6000.0, 4000.0)
+	# Out to just short of the camera's far plane and wider than any window sees there: a nearer edge leaves a
+	# strip of the sky's ground colour under the horizon (#2191).
+	plane.size = Vector2(12000.0, 3950.0)
 	var sand := StandardMaterial3D.new()
 	sand.albedo_color = Color(0.25, 0.13, 0.13)
 	sand.roughness = 1.0
 	sand.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	plane.material = sand
 	ground.mesh = plane
-	ground.position = Vector3(0.0, 0.0, -1900.0)
+	ground.position = Vector3(0.0, 0.0, -1925.0)
 	_props_root.add_child(ground)
 
 	_wreck = Node3D.new()
