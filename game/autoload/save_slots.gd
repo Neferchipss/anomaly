@@ -73,6 +73,9 @@ var _pending: Dictionary = {}
 ## The manual slot loaded last, until a real autosave: the autosave does not hold its level and arena yet, so
 ## partial autosaves build on this instead. Empty otherwise.
 var _loaded: Dictionary = {}
+## True from choosing a level row behind the autosave's level (#2346): the autosave then keeps its place and
+## clocks and only takes the files.
+var _replaying: bool = false
 ## True while `apply_resume` clears the saved arenas again: their `arena_cleared` is not a new checkpoint.
 var _resuming: bool = false
 ## True from an arena's start to its clear: a skill change then waits for the clear's autosave.
@@ -172,14 +175,16 @@ func has_any_save() -> bool:
 	return newest_slot() >= 0
 
 
-func write_slot(slot: int, data: Dictionary) -> bool:
+## `keep_clock` leaves the data's own play time instead of the running one.
+func write_slot(slot: int, data: Dictionary, keep_clock: bool = false) -> bool:
 	if slot < 0 or slot > SLOT_COUNT or data.is_empty():
 		return false
 	DirAccess.make_dir_recursive_absolute(dir if dir != "" else DIR)
 	var stamped: Dictionary = data.duplicate(true)
 	# Fractions too: two saves in one second still have an order for CONTINUE.
 	stamped["saved_unix"] = Time.get_unix_time_from_system()
-	stamped["play_time_s"] = play_time_s if level_path != "" else float(data.get("play_time_s", play_time_s))
+	stamped["play_time_s"] = play_time_s if level_path != "" and not keep_clock \
+			else float(data.get("play_time_s", play_time_s))
 	if not SafeSave.write_text(slot_path(slot), JSON.stringify(stamped, "\t")):
 		return false
 	saved.emit(slot)
@@ -236,6 +241,7 @@ func load_slot(slot: int) -> Error:
 	restore_files(data["files"])
 	_swap_reload()
 	play_time_s = float(data.get("play_time_s", 0.0))
+	_replaying = false
 	_pending = data
 	_loaded = data.duplicate(true) if slot != AUTOSAVE else {}
 	return _go(String(data["level"]))
@@ -249,6 +255,7 @@ func start_new_game() -> Error:
 	play_time_s = 0.0
 	_pending = {}
 	_loaded = {}
+	_replaying = false
 	(load(ICED_TEA_SCRIPT_PATH) as GDScript).call(&"reset_run")
 	var first: String = level_scene(ProgressScript.LEVELS[0])
 	var data: Dictionary = capture()
@@ -260,6 +267,20 @@ func start_new_game() -> Error:
 	data[LEVEL_TIME_KEY] = 0.0
 	write_slot(AUTOSAVE, data)
 	return _go(first)
+
+
+## A level row on the title was pressed. A level before the autosave's (`Progress.LEVELS` order) is a replay,
+## so CONTINUE stays where it was; the autosave's own level or a later one is played on as usual.
+func choose_level(path: String) -> void:
+	_replaying = false
+	var data: Dictionary = read_slot(AUTOSAVE)
+	if data.is_empty() or data.get("damaged", false):
+		return
+	var chosen: int = _level_index(path)
+	_replaying = chosen >= 0 and _level_index(String(data["level"])) > chosen
+	if _replaying:
+		# The autosave on disk is the place to keep, not a slot loaded earlier.
+		_loaded = {}
 
 
 ## Writes each file of `files` (key -> text) over the game's own; a key that is missing deletes that file.
@@ -477,7 +498,11 @@ func _autosave() -> void:
 	if level_path == "":
 		return
 	last_capture = capture()
-	if autosave_enabled:
+	if not autosave_enabled:
+		return
+	if _replaying:
+		refresh_autosave_files()
+	else:
 		_loaded = {}
 		write_slot(AUTOSAVE, last_capture)
 
@@ -485,6 +510,11 @@ func _autosave() -> void:
 func _autosave_level_start(next_level: String) -> void:
 	if not autosave_enabled:
 		return
+	if _replaying:
+		if _level_index(next_level) <= _level_index(String(_autosave_base().get("level", ""))):
+			refresh_autosave_files()
+			return
+		_replaying = false
 	var data: Dictionary = capture()
 	data["level"] = next_level
 	data["arena"] = ""
@@ -635,7 +665,7 @@ func _write_autosave_from(data: Dictionary) -> bool:
 	# The next partial write keeps this one's files.
 	if not _loaded.is_empty():
 		_loaded = data
-	return write_slot(AUTOSAVE, data)
+	return write_slot(AUTOSAVE, data, _replaying)
 
 
 func _swap_reload() -> void:
@@ -678,6 +708,14 @@ func _file_path(key: String) -> String:
 		"codex":
 			return String(EnemyCodex.get(&"save_path"))
 	return ""
+
+
+## Place of a level scene in `Progress.LEVELS`, -1 for any other path.
+func _level_index(path: String) -> int:
+	for i: int in range(ProgressScript.LEVELS.size()):
+		if path != "" and level_scene(ProgressScript.LEVELS[i]) == path:
+			return i
+	return -1
 
 
 func _catalog() -> Array:
