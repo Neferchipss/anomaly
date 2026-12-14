@@ -14,6 +14,7 @@ const PHASE_TARGETS_S: Array[float] = [80.0, 90.0, 70.0]
 ## Where the cables meet the core: the reactor-heart shell's centre, metres above the Core's `Body`
 ## origin (#850 model). Was the tuning field `boss_core_body_center_y_m`, deleted as unread in #1220.
 const CABLE_ATTACH_Y_M := 4.8
+const WeakMarks := preload("res://enemies/boss/boss_weak_marks.gd")
 
 ## Tests turn this off and call `advance()` themselves.
 @export var auto_advance: bool = true
@@ -57,6 +58,7 @@ func _ready() -> void:
 		var cable := get_node("Cable%d" % i) as BossCable
 		cable.part_id = StringName("anchor_%d" % i)
 		cable.cut.connect(_on_cable_cut.bind(i))
+		cable.set_weakpoint_enabled(false) # dark until Phase 3: amber means "shoot this"
 		cable.set_core_point(to_global(Vector3(0.0, 3.0, 0.0)))
 		cables.append(cable)
 	core = get_node("Core") as BossCore
@@ -72,6 +74,14 @@ func _ready() -> void:
 	core.iris_killed.connect(_on_iris_killed)
 	core.swing_ended.connect(_on_swing_ended)
 	Events.restart_requested.connect(_on_restart_requested)
+	var marks: Node3D = WeakMarks.new()
+	marks.name = "WeakMarks"
+	add_child(marks)
+
+
+## The player the fight is aimed at, or null before it begins.
+func target_player() -> Node3D:
+	return _player if is_instance_valid(_player) else null
 
 
 ## The point an arm faces: the heart's axis at the arm's own height.

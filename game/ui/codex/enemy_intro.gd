@@ -60,6 +60,8 @@ var shot_paths: Dictionary = {}
 
 var _id: StringName = &""
 var _phase: Phase = Phase.NONE
+## How far the HUD has slid out on the way out (0 = in place, 1 = gone); the way back starts from here (#2287).
+var _hud_out := 0.0
 var _open_s := 0.0
 var _armed := false
 var _scan_left := 0.0
@@ -297,6 +299,7 @@ func play(id: StringName, enemy: Node3D = null) -> void:
 	if enemy != null and _prepare_shot(id, entry, enemy):
 		if _previous_camera != null:
 			_phase = Phase.TRAVEL_OUT
+			_hud_out = 0.0
 			_take_rig(_previous_camera)
 			_move(_pose(_shot_camera), TRAVEL_S)
 		else:
@@ -403,6 +406,7 @@ func _hand_to_live_enemy() -> void:
 func _advance_travel_out(delta: float) -> void:
 	_open_s += delta
 	var k: float = _advance_move(delta)
+	_hud_out = k
 	_slide_hud(k)
 	if k >= 1.0:
 		_slide_hud_end()
@@ -440,6 +444,9 @@ func _leave() -> void:
 		_shot.visible = false
 	if is_instance_valid(_enemy):
 		_enemy.visible = _enemy_was_visible
+	# Skipped on the way out: the HUD slides back from where it is, never from "gone".
+	if _phase != Phase.TRAVEL_OUT:
+		_hud_out = 1.0
 	_phase = Phase.TRAVEL_BACK
 	_move_t = 0.0
 	for control: CanvasItem in [_name_plate, _border, _notes, _callouts, _shade]:
@@ -456,7 +463,7 @@ func _advance_travel_back(delta: float) -> void:
 	_hero_view.modulate.a = 1.0 - k
 	if _lit != null:
 		_lit.sync()
-	_slide_hud(1.0 - k)
+	_slide_hud(_hud_out * (1.0 - k))
 	if k >= 1.0:
 		close()
 

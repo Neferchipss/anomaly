@@ -61,6 +61,21 @@ func _exit_tree() -> void:
 	_world_nodes.clear()
 
 
+## Paused (#2286): `_process` stops, so the callout and the hit mark are hidden here and come back on
+## resume with the time they had left; nothing counts down while paused.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		if _label != null:
+			_label.visible = false
+		if _mark_layer != null:
+			_mark_layer.visible = false
+	elif what == NOTIFICATION_UNPAUSED:
+		if _label != null:
+			_label.visible = _line_left > 0.0
+		if _mark_layer != null:
+			_mark_layer.visible = _mark_left > 0.0
+
+
 func get_shield(ally: Node) -> ShieldScript:
 	var shield: Variant = _shields.get(ally)
 	return shield as ShieldScript if is_instance_valid(shield) else null

@@ -40,6 +40,7 @@ const FALL_CLIP_S := 1.5
 ## The valve's glow surface in the rig (the amber discharge funnel) and its tint while it is not live.
 const RIG_VALVE_GLOW := "core_glow"
 const VALVE_DARK := Color(0.12, 0.1, 0.1, 1.0)
+const WEAKPOINT_EMISSION_ENERGY := 0.55
 ## The petals, iris and lids are always shown together: one merged mesh (2 draws instead of 8).
 const RIG_FRAME := "frame"
 const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_3", "iris", "iris_lid_up",
@@ -50,8 +51,13 @@ const RIG_INKED_PARTS: Array[String] = ["body", "frame"]
 ## Core's base sits on the plinth top, 1.5 m above the hall floor (#1604): at 1.16 the valves are
 ## about 9.2 m above the base and 10.7 m above the floor, both inside the design's 9-11 m.
 const MODEL_SCALE := 1.16
-## Valve hitbox height above the valve's base: the discharge funnel.
+## Valve hitbox node height above the valve's base: the discharge funnel (bots and the slag aim here).
 const VALVE_HITBOX_LIFT_M := 1.4
+## The valve's hit area is an upright cylinder over the whole wheel and funnel (#2296): how far below the
+## hitbox node its centre is, its radius and height, measured on the rig's valve mesh.
+const VALVE_HITBOX_DROP_M := 0.63
+const VALVE_HITBOX_RADIUS_M := 0.75
+const VALVE_HITBOX_HEIGHT_M := 1.75
 ## The shell the player cannot walk into (#1970): [bottom, top, radius] in metres above the Core's
 ## base, measured on `core.glb` at MODEL_SCALE. The petals' band is wider while they are on.
 const SHELL_BANDS: Array[Vector3] = [Vector3(0.0, 1.0, 4.2), Vector3(1.0, 2.0, 3.8),
@@ -161,8 +167,8 @@ var _rig_start_pending: bool = false
 var _lid_bones: Array[int] = []
 var _lid_closed: Array[Quaternion] = []
 var _lid_open: Array[Quaternion] = []
-var _valve_lit_mats: Dictionary = {} # valve index -> its lit glow material
-var _valve_dark_mat: ShaderMaterial
+var _glow_mats: Dictionary = {} # "mesh:surface" -> [its plain material, amber, dark]
+var _iris_shown_lit: bool = false
 
 
 func _ready() -> void:
@@ -682,6 +688,8 @@ func _update_iris(delta: float) -> void:
 	var speed: float = IRIS_SNAP_SPEED if (_state == State.BREATH_TELL \
 			or _state == State.BREATH_FLAME) else IRIS_SLOW_SPEED
 	_iris_amount = move_toward(_iris_amount, 1.0 if wide else 0.0, speed * delta)
+	if is_iris_open() != _iris_shown_lit:
+		_light_iris(is_iris_open())
 	_lid_up.rotation.x = deg_to_rad(LID_OPEN_DEG) * _iris_amount
 	_lid_down.rotation.x = -deg_to_rad(LID_OPEN_DEG) * _iris_amount
 	_rig_pose_lids()
@@ -832,6 +840,7 @@ func _build_rig() -> void:
 	_rig_player.animation_finished.connect(_on_rig_clip_finished)
 	for part: Node3D in [_valves[0], _valves[1], _valves[2], _iris]:
 		(part.get_node(^"Health") as Damageable).damaged.connect(_on_part_damaged)
+	_light_iris(false)
 	_rig_start_pending = true # idle starts on the first physics frame
 
 
@@ -958,6 +967,9 @@ func _variant(clip: StringName) -> StringName:
 	for track: int in range(copy.get_track_count() - 1, -1, -1):
 		if frozen.has(String(copy.track_get_path(track).get_concatenated_subnames())):
 			copy.remove_track(track)
+	# Adding moves the player's animation table, and the playing clip is held by address: the next
+	# play() would read freed memory (signal 11). Let go of it first; the pose stays.
+	_rig_player.stop(true)
 	_variant_lib.add_animation(key, copy)
 	return full
 
@@ -1014,30 +1026,49 @@ func _rig_show_valve(index: int, intact: bool) -> void:
 	stump.visible = not intact
 
 
-## The valve's amber glow surface, or a dark copy of it while the valve cannot be shot (art bible:
-## amber is for weakpoints only). Without the rig there is nothing to tint.
+## The eye glows amber only while it can be shot; the lids also open for the wake and the breath.
+func _light_iris(on: bool) -> void:
+	_iris_shown_lit = on
+	_rig_tint(RIG_FRAME, on, true)
+
+
+## A live valve is amber all over, so it reads from any side; while it cannot be shot it has its own
+## paint and a dark funnel (art bible: amber is for weakpoints only). Without the rig there is nothing
+## to tint.
 func _rig_light_valve(index: int, lit: bool) -> void:
+	_rig_tint("valve_%d" % index, lit, false)
+
+
+## Surfaces of the rig mesh `part` called `core_glow` are amber when `lit`, else dark. The other
+## surfaces are amber when `lit` too, unless `glow_only`, and keep their own paint when not.
+func _rig_tint(part: String, lit: bool, glow_only: bool) -> void:
 	if _rig_player == null:
 		return
-	var node := _rig_meshes.get("valve_%d" % index) as MeshInstance3D
+	var node := _rig_meshes.get(part) as MeshInstance3D
 	if node == null:
 		return
 	for s: int in node.mesh.get_surface_count():
 		var source: Material = node.mesh.surface_get_material(s)
-		if source == null or source.resource_name != RIG_VALVE_GLOW:
+		var glow: bool = source != null and source.resource_name == RIG_VALVE_GLOW
+		if glow_only and not glow:
 			continue
-		var current := node.get_surface_override_material(s) as ShaderMaterial
-		if current == null:
-			continue
-		if not _valve_lit_mats.has(index):
-			_valve_lit_mats[index] = current
-		if lit:
-			node.set_surface_override_material(s, _valve_lit_mats[index])
-		else:
-			if _valve_dark_mat == null:
-				_valve_dark_mat = (_valve_lit_mats[index] as ShaderMaterial).duplicate() as ShaderMaterial
-				_valve_dark_mat.set_shader_parameter(&"albedo_color", VALVE_DARK)
-			node.set_surface_override_material(s, _valve_dark_mat)
+		var key := "%s:%d" % [part, s]
+		if not _glow_mats.has(key):
+			var plain := node.get_surface_override_material(s) as ShaderMaterial
+			if plain == null:
+				continue
+			var amber := plain.duplicate() as ShaderMaterial
+			amber.set_shader_parameter(&"albedo_color", AMBER)
+			amber.set_shader_parameter(&"emissive_enabled", true)
+			amber.set_shader_parameter(&"emissive_color", AMBER)
+			amber.set_shader_parameter(&"emissive_energy", WEAKPOINT_EMISSION_ENERGY)
+			amber.set_shader_parameter(&"emissive_lighting_weight", 1.0)
+			var dark: ShaderMaterial = plain
+			if glow:
+				dark = plain.duplicate() as ShaderMaterial
+				dark.set_shader_parameter(&"albedo_color", VALVE_DARK)
+			_glow_mats[key] = [plain, amber, dark]
+		node.set_surface_override_material(s, _glow_mats[key][1 if lit else 2])
 
 
 func _rig_glare() -> void:
@@ -1283,8 +1314,11 @@ func _build_valves() -> void:
 		broken.visible = false
 		_broken_meshes.append((broken as MeshInstance3D).mesh)
 		(broken as MeshInstance3D).mesh = null
-		var box: Node3D = _make_hitbox(&"valve_%d" % i, health, SphereShape3D.new(), 0.6)
-		box.position.y = VALVE_HITBOX_LIFT_M # on the amber discharge funnel
+		var cylinder := CylinderShape3D.new()
+		var box: Node3D = _make_hitbox(&"valve_%d" % i, health, cylinder, VALVE_HITBOX_RADIUS_M)
+		cylinder.height = VALVE_HITBOX_HEIGHT_M
+		box.position.y = VALVE_HITBOX_LIFT_M
+		(box.get_child(box.get_child_count() - 1) as CollisionShape3D).position.y = -VALVE_HITBOX_DROP_M
 		valve.add_child(box)
 		_valves.append(valve)
 		_valve_health.append(health)
