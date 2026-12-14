@@ -13,7 +13,7 @@ const BUS_UI := &"UI"
 ## Traversal ambience (#328). Sends to `SFX`, so the effects volume covers it.
 const BUS_AMBIENCE := &"Ambience"
 const REQUIRED_BUSES: Array[StringName] = [BUS_MUSIC, BUS_SFX, BUS_UI]
-const MASTER_CEILING_DB := -2.0
+const MASTER_CEILING_DB := -2.5
 ## Traversal ambience sits this far up, so a quiet connector is near the menus' loudness (#2118).
 const AMBIENCE_DB := 8.0
 const LAYOUT_PATH := "res://audio/bus_layout.tres"

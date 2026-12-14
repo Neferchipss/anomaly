@@ -135,7 +135,7 @@ func test_boss_trims_the_effects_by_2_db_and_the_ceiling_leaves_room() -> void:
 	mix.call(&"advance", 1.0)
 	_near(_sfx_trim_db(), 0.0, "effects after the boss")
 	mix.free()
-	_near(AudioBusesScript.MASTER_CEILING_DB, -2.0, "Master ceiling")
+	_near(AudioBusesScript.MASTER_CEILING_DB, -2.5, "Master ceiling")
 
 
 func _sfx_trim_db() -> float:
