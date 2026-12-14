@@ -1,10 +1,10 @@
 extends Node3D
-## #2256: thin warm-white light along the way up (the street ramp, roof edges, bridges, walkways), so the roofs read
-## as somewhere to go from the first view. One merged unshaded mesh (one draw); visual only, no collision. Bone white
-## like the exit lamps: none of the reserved colours. Points are in this node's space, which carries the street's tilt.
+## #2256: thin warm light along the way up (the street ramp, roof edges, bridges, walkways), so the roofs read
+## as somewhere to go from the first view. One merged unshaded mesh (one draw); visual only, no collision. Lamp-warm sand
+## like the street lamps: none of the reserved colours. Points are in this node's space, which carries the street's tilt.
 
-const COLOR := Color(1.0, 0.945, 0.84)
-const WIDE := 0.09
+const COLOR := Color(0.9, 0.76, 0.56)
+const WIDE := 0.05
 ## [from, to] of each strip, along a walkable edge.
 const STRIPS: Array = [
 	# the street ramp: both edges, foot to head
@@ -35,7 +35,7 @@ func _ready() -> void:
 	for f: float in RAMP_BARS:
 		var left: Vector3 = (STRIPS[0][0] as Vector3).lerp(STRIPS[0][1], f)
 		var right: Vector3 = (STRIPS[1][0] as Vector3).lerp(STRIPS[1][1], f)
-		_bar(st, left, right, 0.07)
+		_bar(st, left, right, 0.04)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = COLOR
