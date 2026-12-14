@@ -1,5 +1,5 @@
 extends Node
-## #2118: plays one stretch of the game so Godot's movie writer can record it for `scripts/audio/measure_loudness.sh`.
+## #2118: plays one stretch of the game so Godot's movie writer can record it for `audio/dev/measure_loudness.mjs`.
 ## `godot --path game --write-movie out.avi --fixed-fps 30 res://audio/dev/loudness_rig.tscn -- --seg=fight`
 ## Every user volume is at its default (0 dB), whatever this machine's settings file says.
 

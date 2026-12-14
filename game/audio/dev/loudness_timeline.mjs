@@ -1,5 +1,5 @@
 // #2118: momentary loudness once a second for each wav, to see where a segment is loud or quiet.
-// Usage: node scripts/audio/loudness_timeline.mjs <a.wav> [b.wav ...]
+// Usage: node game/audio/dev/loudness_timeline.mjs <a.wav> [b.wav ...]
 import { spawnSync } from 'node:child_process';
 
 for (const wav of process.argv.slice(2)) {

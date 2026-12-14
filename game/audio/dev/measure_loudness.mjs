@@ -1,10 +1,10 @@
 // #2118: records each stretch of the game for 30 s and prints its integrated LUFS and true peak.
-// Usage: node scripts/audio/measure_loudness.mjs <out-dir> [segment ...]
+// Usage: node game/audio/dev/measure_loudness.mjs <out-dir> [segment ...]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const root = resolve(import.meta.dirname, '../..');
+const root = resolve(import.meta.dirname, '../../..');
 const [outArg, ...wanted] = process.argv.slice(2);
 const out = resolve(outArg ?? '.swarm/loudness');
 const segments = wanted.length ? wanted
