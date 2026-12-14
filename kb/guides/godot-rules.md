@@ -59,6 +59,7 @@ Verified for Godot 4.6.x, 2026-12-06. Fix anything that turns out wrong for our 
 - In a web build, `Decal` nodes draw nothing (use a flat quad, as `vfx/gore/gore_vfx.gd` does), and sounds use sample playback, so bus effects such as limiters don't apply to them; `AudioStreamSynchronized` stays on stream playback and goes silent while the main thread hitches (measured in Edge, #797).
 - Shader names `<type>_<category>_<name>.gdshader`. Use `uniform` hints (`source_color`, `hint_range`) and `group_uniforms`.
 - GPU particles for large counts, CPU particles under ~50 or for Compatibility. Set `visibility_aabb`.
+- A code-made one-shot `CPUParticles3D`: set `emitting = false`, set `position` **before** `add_child`, then `emitting = true`. Setting `global_position` after it has started can leave the whole burst at the world origin (verified 4.6.2, 2026-12-14).
 - Avoid texture reads in loops, per-pixel branching (use `mix`/`step`), and unsorted transparent overdraw.
 
 ## Review will flag

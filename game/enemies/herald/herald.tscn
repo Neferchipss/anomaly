@@ -65,7 +65,7 @@ script = ExtResource("5_weakpoint")
 damageable = NodePath("../Damageable")
 is_weakpoint = true
 weakpoint_id = &"horn_crown"
-break_health = 150.0
+break_health = 375.0
 
 [node name="CrownCollision" type="CollisionShape3D" parent="CrownHitbox"]
 unique_name_in_owner = true

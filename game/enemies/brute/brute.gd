@@ -1,14 +1,15 @@
 class_name Brute
 extends "res://enemies/base/enemy_base.gd"
-## Brute part 1 (D-001 heavy anchor): a slow ~1200 HP centaur gunner.
-## Walks toward the player and holds 8-20 m while its gatling works: ~1 s white-hot spin-up
+## Brute part 1 (D-001 heavy anchor): a ~900 HP centaur gunner that chases the player (#2253).
+## It opens with a Charge and keeps charging; between charges it walks in while its gatling works: ~1 s white-hot spin-up
 ## (glow + rising whine, NOT cyan: it can't be parried), then a horizontal sweep of fire.
 ## The gatling uses the ranged attack token and never starts off-screen.
 ## The amber shoulder feed drum (x2.5 weakpoint) breaks for good after
 ## `Tune.data.brute_drum_break_damage` weakpoint damage: the gatling never fires again and the
 ## stump stays a x2.5 weakpoint. `drum_broken` is emitted so part 2 can hook the Charge onto it.
-## Part 2 (#395): once the drum is gone the Brute CHARGES (0.6 s lowered-head wind-up, then a straight
-## run at where the player was; a wall or pier stops it with a 2 s stun, a miss ends after ~15 m).
+## Part 2 (#395, #2253): the Brute CHARGES from the start (lowered-head wind-up, then a straight
+## run at where the player was; a wall or pier stops it with a 2 s stun, a miss skids after ~26 m).
+## At half health it ENRAGES (roar, red hide, embers): shorter pauses, and every charge chains into a stomp.
 ## Up close it BACKHANDS with the barrel (cyan tell, parryable, front arc) or STOMPS (red ground
 ## ring, not parryable, knocks the player back). The amber rear tank detonates after
 ## `brute_tank_break_damage` weakpoint damage for a share of max health plus a long stagger, and
@@ -24,7 +25,18 @@ const GROUP_ENEMIES := &"enemies"
 const GROUP_BRUTE := &"brute"
 const DRUM_ID := &"feed_drum"
 const NAV_REFRESH_S := 0.15
-const BACKOFF_SPEED_SCALE := 0.7
+## The opening Charge holds the gun back this long at most (a player he cannot run at still gets shot).
+const OPENING_HOLD_S := 6.0
+## Health fractions at which an armour plate comes off.
+const ARMOUR_SHED_FRACTIONS: Array[float] = [0.75, 0.5, 0.25]
+const ROAR_PITCH := 0.6
+const ENRAGED_PRESENCE_PITCH := 1.35
+## Walking slower than this share of his speed for this long means something has him (a ramp's side, a door
+## jamb: the navmesh is baked for a thinner body): he steps round it for `DETOUR_S`.
+const SNAG_SPEED_SHARE := 0.35
+const SNAG_AFTER_S := 0.4
+const DETOUR_S := 0.8
+const DETOUR_ANGLE_RAD := 1.4
 const MUZZLE_LOCAL := Vector3(0.9, 2.45, -2.5)
 const TANK_ID := &"rear_tank"
 ## Physics layer of level geometry that blocks gatling tracers.
@@ -47,6 +59,7 @@ enum State {
 	RECOVER,
 	STAGGERED,
 	DEAD,
+	ROAR,
 }
 
 ## Spin-up began (the white-hot tell). Always precedes `gatling_sweep_started`.
@@ -72,6 +85,8 @@ signal stomp_tell_started(duration_s: float)
 signal stomp_landed(hit_target: bool)
 ## The rear tank blew: `damage` was dealt to the Brute itself.
 signal tank_detonated(damage: float)
+## Half health: he roars once and fights faster from now on.
+signal enraged()
 
 @export var target_path: NodePath = NodePath("")
 ## Disables autonomous movement/attacking when false (staged inspection, tests).
@@ -90,6 +105,15 @@ var _sweep_dir: float = 1.0
 var _sweep_offset: float = 0.0
 var _aim_yaw: float = 0.0
 var _drum_is_broken: bool = false
+var _enraged: bool = false
+var _chain_stomp: bool = false
+var _opening_s: float = OPENING_HOLD_S
+var _plates_shed: int = 0
+var _snag_s: float = 0.0
+var _detour_left: float = 0.0
+var _detour_sign: float = 1.0
+var _spawn_checked: bool = false
+var _roar: AudioStreamPlayer3D
 var _spinups_started: int = 0
 var _sweeps_started: int = 0
 var _shots_fired: int = 0
@@ -145,6 +169,7 @@ func _ready() -> void:
 		_tank_hitbox.set(&"stays_weakpoint_when_broken", true)
 		_tank_hitbox.connect(&"weakpoint_broken", _on_tank_hitbox_broken)
 	_setup_melee()
+	_setup_roar()
 	_whine = AudioStreamPlayer3D.new()
 	_whine.name = "SpinupWhine"
 	# the recorded spin-up (#876), stretched by pitch to last as long as the spin-up
@@ -169,9 +194,13 @@ func _physics_process(delta: float) -> void:
 		if _cooldown_left > 0.0:
 			_cooldown_left = maxf(0.0, _cooldown_left - delta)
 		_melee_cooldown_left = maxf(0.0, _melee_cooldown_left - delta)
+		_opening_s = maxf(0.0, _opening_s - delta)
 		_charge_cooldown_left = maxf(0.0, _charge_cooldown_left - delta)
 		if not is_instance_valid(_target):
 			_target = _find_player_target()
+	if not _spawn_checked and not is_dead:
+		_spawn_checked = true
+		_step_out_of_geometry()
 	var before: Vector3 = global_position
 	super._physics_process(delta)
 	if not is_dead and _state == State.CHARGE:
@@ -179,7 +208,7 @@ func _physics_process(delta: float) -> void:
 	if _visual != null:
 		var speed_ratio: float = 0.0
 		if not is_dead:
-			speed_ratio = Vector2(velocity.x, velocity.z).length() / maxf(0.1, Tune.data.brute_walk_speed)
+			speed_ratio = Vector2(velocity.x, velocity.z).length() / maxf(0.1, _walk_speed())
 		_visual.update_pose(delta, speed_ratio)
 
 
@@ -201,6 +230,10 @@ func get_state() -> State:
 
 func is_drum_broken() -> bool:
 	return _drum_is_broken
+
+
+func is_enraged() -> bool:
+	return _enraged
 
 
 ## True while the gatling is spooling up (white-hot tell). Never parryable.
@@ -286,9 +319,9 @@ func try_parry(parrier: Node = null) -> bool:
 	return true
 
 
-## Starts a charge now (proof scenes, tests). Same gates as the AI: drum broken, melee token.
+## Starts a charge now (proof scenes, tests). Same gate as the AI: the melee token.
 func start_charge_now() -> bool:
-	if is_dead or is_staggered() or not _drum_is_broken or _state != State.WALK:
+	if is_dead or is_staggered() or _state != State.WALK:
 		return false
 	return _try_begin_charge()
 
@@ -343,6 +376,8 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 			_tick_stomp(delta)
 		State.RECOVER:
 			_tick_recover(delta)
+		State.ROAR:
+			_tick_roar(delta)
 		State.STAGGERED:
 			_steer(Vector3.ZERO, delta)
 			# A x1.0 skid stagger ends without EnemyBase calling `_on_stagger_ended` (no mult to reset).
@@ -356,6 +391,73 @@ func _compute_ai_velocity(delta: float) -> Vector3:
 func _on_damaged(_amount: float, _source: Node, is_weakpoint: bool) -> void:
 	if _visual != null:
 		_visual.trigger_hit_flash(is_weakpoint)
+	if is_dead or health <= 0.0:
+		return
+	var left: float = health / maxf(1.0, get_effective_max_health())
+	while _plates_shed < ARMOUR_SHED_FRACTIONS.size() and left <= ARMOUR_SHED_FRACTIONS[_plates_shed]:
+		_plates_shed += 1
+		if _visual != null:
+			_visual.shed_armour()
+	if not _enraged and left <= Tune.data.brute_enrage_health_fraction:
+		_enrage()
+
+
+## The one-time turn at half health. Mid-attack or mid-stun only the look and sound change; walking or
+## recovering he stops and roars.
+func _enrage() -> void:
+	_enraged = true
+	_opening_s = 0.0
+	_charge_cooldown_left = minf(_charge_cooldown_left, 1.0)
+	if _visual != null:
+		_visual.enrage()
+	if _roar != null:
+		_roar.play()
+	var audio: Node = get_node_or_null(^"BruteAudio")
+	if audio != null and audio.has_method(&"get_player"):
+		var presence := audio.call(&"get_player", &"presence") as AudioStreamPlayer3D
+		if presence != null:
+			presence.pitch_scale *= ENRAGED_PRESENCE_PITCH
+	if _state == State.WALK or _state == State.RECOVER:
+		_begin_timed(State.ROAR, Tune.data.brute_enrage_roar_s)
+	enraged.emit()
+
+
+func _tick_roar(delta: float) -> void:
+	_steer(Vector3.ZERO, delta)
+	_face_target(delta)
+	var progress: float = _tick_progress(delta)
+	if _visual != null:
+		_visual.set_charge_windup(progress)
+	if _state_timer <= 0.0:
+		_state = State.WALK
+		if _visual != null:
+			_visual.clear_attack_pose()
+
+
+func _setup_roar() -> void:
+	_roar = AudioStreamPlayer3D.new()
+	_roar.name = "Roar"
+	# the recorded stomp bellow, pitched well down
+	var takes: Array = TakesScript.load_takes(&"sfx_enemy_brute_stomp_tell")
+	if not takes.is_empty():
+		_roar.stream = takes[0]
+	_roar.pitch_scale = ROAR_PITCH
+	_roar.bus = AudioBusesScript.BUS_SFX
+	_roar.volume_db = 6.0
+	_roar.max_db = 6.0
+	_roar.unit_size = Tune.data.brute_audio_unit_size_m * 1.5
+	_roar.max_distance = Tune.data.brute_audio_max_distance_m
+	_roar.position = Vector3(0.0, 2.5, 0.0)
+	add_child(_roar)
+
+
+## Pauses between attacks, shorter once enraged.
+func _pause(seconds: float) -> float:
+	return seconds * (Tune.data.brute_enrage_pause_mult if _enraged else 1.0)
+
+
+func _walk_speed() -> float:
+	return Tune.data.brute_walk_speed * (Tune.data.brute_enrage_speed_mult if _enraged else 1.0)
 
 
 func _on_stagger_started(_duration_s: float, _extra_wp_mult: float) -> void:
@@ -392,7 +494,7 @@ func _on_drum_hitbox_broken(_weakpoint_id: StringName) -> void:
 		return
 	_drum_is_broken = true
 	# A beat of its own before the first charge, so the player can react to the new phase.
-	_charge_cooldown_left = Tune.data.brute_charge_cooldown_s
+	_charge_cooldown_left = _pause(Tune.data.brute_charge_cooldown_s)
 	# The gatling is gone for good: cancel anything in progress and give the token back.
 	if _state == State.SPINUP or _state == State.SWEEP:
 		_abort_gatling()
@@ -406,7 +508,7 @@ func _abort_gatling() -> void:
 	if _state == State.SWEEP:
 		gatling_sweep_ended.emit()
 	release_attack_token()
-	_cooldown_left = Tune.data.brute_gatling_cooldown_s
+	_cooldown_left = _pause(Tune.data.brute_gatling_cooldown_s)
 	if _whine != null:
 		_whine.stop()
 	if _visual != null:
@@ -437,32 +539,104 @@ func _tick_walk(delta: float) -> void:
 	var dist: float = flat.length()
 	var dir: Vector3 = flat.normalized() if dist > 0.01 else Vector3.ZERO
 
+	if _chain_stomp:
+		# Enraged: straight out of the charge into a stomp, ring tell and all.
+		_chain_stomp = false
+		if _try_begin_stomp(tune.brute_rear_stomp_range_m):
+			_steer(Vector3.ZERO, delta)
+			return
 	if _melee_cooldown_left <= 0.0 and dist <= tune.brute_stomp_range_m:
 		if _try_close_attack(dist):
 			_steer(Vector3.ZERO, delta)
 			return
-	if _drum_is_broken and _charge_cooldown_left <= 0.0 \
-			and dist >= tune.brute_charge_min_m and dist <= tune.brute_charge_trigger_m:
+	if _charge_cooldown_left <= 0.0 \
+			and dist >= tune.brute_charge_min_m and dist <= tune.brute_charge_trigger_m \
+			and _has_run_up():
 		if _try_begin_charge():
 			_steer(Vector3.ZERO, delta)
 			return
-	if not _drum_is_broken and _cooldown_left <= 0.0 and dist <= tune.brute_gatling_range_m:
+	# The gun waits for a ready opening charge, unless cover between them leaves no run at the player.
+	var opening: bool = _charges_started == 0 and _opening_s > 0.0 and _charge_cooldown_left <= 0.0 \
+			and dist >= tune.brute_charge_min_m and (dist > tune.brute_charge_trigger_m or _has_run_up())
+	if not _drum_is_broken and not opening and _cooldown_left <= 0.0 and dist <= tune.brute_gatling_range_m:
 		if _try_begin_gatling():
 			_steer(Vector3.ZERO, delta)
 			return
 
 	var desired := Vector3.ZERO
-	if _drum_is_broken:
-		# No gatling left: close in on the player for the charge and the melee moves.
-		if dist > tune.brute_stomp_range_m * 0.7:
-			desired = _nav_dir(_target.global_position, delta, dir) * tune.brute_walk_speed * 0.8
-	elif dist > tune.brute_hold_max_m:
-		desired = _nav_dir(_target.global_position, delta, dir) * tune.brute_walk_speed
-	elif dist < tune.brute_hold_min_m:
-		desired = -dir * tune.brute_walk_speed * BACKOFF_SPEED_SCALE
+	if dist > tune.brute_stomp_range_m * 0.7:
+		desired = _nav_dir(_target.global_position, delta, dir) * _walk_speed()
+		desired = _round_snags(desired, delta)
 	_steer(desired, delta)
-	if dir != Vector3.ZERO:
-		_face(dir, delta, 1.0)
+	# Far off he faces where he walks (round a doorway); closer in he faces the player.
+	var heading := Vector3(desired.x, 0.0, desired.z)
+	var face_dir: Vector3 = heading.normalized() \
+			if dist > tune.brute_charge_min_m and heading.length_squared() > 0.01 else dir
+	if face_dir != Vector3.ZERO:
+		_face(face_dir, delta, 1.0)
+
+
+## A spawn marker tight against a wall or casing would leave his wide body inside it, and the physics would shove
+## him into the floor for good (the Foundry's gantry markers): move to the nearest clear spot first.
+func _step_out_of_geometry() -> void:
+	if _spot_is_clear(global_position):
+		return
+	var ahead: Vector3 = _flat_to_target().normalized()
+	if ahead == Vector3.ZERO:
+		ahead = -global_basis.z
+	for radius: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]:
+		# Toward the player first, then round both sides.
+		for turn: float in [0.0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0]:
+			var spot: Vector3 = global_position + ahead.rotated(Vector3.UP, turn * PI) * radius
+			if _spot_is_clear(spot):
+				global_position = spot
+				return
+
+
+func _spot_is_clear(spot: Vector3) -> bool:
+	var body := get_node_or_null(^"BodyCollision") as CollisionShape3D
+	if body == null:
+		return true
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body.shape
+	query.collision_mask = COVER_MASK
+	query.exclude = [get_rid()]
+	# Lifted a little so the floor he stands on does not count.
+	query.transform = Transform3D(global_basis, spot + Vector3.UP * 0.15) * body.transform
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, 8):
+		var collider: Object = hit.get("collider")
+		if not (collider is CharacterBody3D or collider is RigidBody3D):
+			return false
+	return true
+
+
+## `desired`, turned aside while something holds him; the side alternates, so one of the two gets him past.
+func _round_snags(desired: Vector3, delta: float) -> Vector3:
+	if _detour_left > 0.0:
+		_detour_left -= delta
+		return desired.rotated(Vector3.UP, DETOUR_ANGLE_RAD * _detour_sign)
+	var moving: float = Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	_snag_s = _snag_s + delta if moving < _walk_speed() * SNAG_SPEED_SHARE else 0.0
+	if _snag_s >= SNAG_AFTER_S:
+		_snag_s = 0.0
+		_detour_left = DETOUR_S
+		_detour_sign = -_detour_sign
+	return desired
+
+
+## He only starts a charge on his own with room to build up: nothing solid across his width within
+## `brute_charge_run_up_m`, so he does not headbutt the doorway he stands in. A wall further out still
+## stops and stuns him.
+func _has_run_up() -> bool:
+	var flat: Vector3 = _flat_to_target()
+	var reach: float = minf(flat.length(), Tune.data.brute_charge_run_up_m)
+	var ahead: Vector3 = flat.normalized()
+	var side: Vector3 = ahead.cross(Vector3.UP) * 0.9
+	for offset: Vector3 in [Vector3.ZERO, side, -side]:
+		var from: Vector3 = global_position + offset + Vector3.UP * CHEST_HEIGHT_M
+		if is_line_blocked_by_cover(from, from + ahead * reach):
+			return false
+	return true
 
 
 func _tick_spinup(delta: float) -> void:
@@ -534,7 +708,7 @@ func _tick_sweep(delta: float) -> void:
 	if _state_timer <= 0.0:
 		_state = State.WALK
 		release_attack_token()
-		_cooldown_left = tune.brute_gatling_cooldown_s
+		_cooldown_left = _pause(tune.brute_gatling_cooldown_s)
 		if _visual != null:
 			_visual.cool_down()
 		gatling_sweep_ended.emit()
@@ -814,7 +988,8 @@ func _after_charge_move(before: Vector3) -> void:
 func _end_charge(hit_wall: bool) -> void:
 	var distance: float = _charge_travelled
 	var tune := Tune.data
-	_charge_cooldown_left = tune.brute_charge_cooldown_s
+	_charge_cooldown_left = _pause(tune.brute_charge_cooldown_s)
+	_chain_stomp = _enraged and not hit_wall
 	_ai_velocity = Vector3.ZERO
 	if _visual != null:
 		_visual.set_charging(false)
@@ -829,14 +1004,15 @@ func _end_charge(hit_wall: bool) -> void:
 	if _visual != null:
 		_visual.clear_attack_pose()
 	if _charge_hit_player:
-		_begin_timed(State.RECOVER, RECOVER_S)
+		_begin_timed(State.RECOVER, _pause(RECOVER_S))
 		charge_ended.emit(false, distance)
 		return
 	# Dodged: skid to a halt with the rear tank exposed (no stun, no extra weakpoint multiplier).
 	_skidding = true
-	apply_stagger(tune.brute_charge_skid_s, 1.0)
+	var skid_s: float = _pause(tune.brute_charge_skid_s)
+	apply_stagger(skid_s, 1.0)
 	charge_ended.emit(false, distance)
-	charge_skid_started.emit(tune.brute_charge_skid_s)
+	charge_skid_started.emit(skid_s)
 
 
 func _try_begin_backhand() -> bool:
@@ -873,14 +1049,14 @@ func _tick_backhand(delta: float) -> void:
 		_backhand_attack.disarm()
 	backhand_swung.emit()
 	release_attack_token()
-	_melee_cooldown_left = tune.brute_melee_cooldown_s
-	_begin_timed(State.RECOVER, RECOVER_S)
+	_melee_cooldown_left = _pause(tune.brute_melee_cooldown_s)
+	_begin_timed(State.RECOVER, _pause(RECOVER_S))
 
 
 func _on_backhand_parried(by: Node) -> void:
 	# The player's Parry already staggered us (`ParryableAttack.stagger_s`); tidy up the tell.
 	stop_parry_tell()
-	_melee_cooldown_left = Tune.data.brute_melee_cooldown_s
+	_melee_cooldown_left = _pause(Tune.data.brute_melee_cooldown_s)
 	backhand_parried.emit(by, Tune.data.brute_backhand_parry_stagger_s)
 
 
@@ -917,8 +1093,8 @@ func _tick_stomp(delta: float) -> void:
 		_visual.stomp_slam()
 		_visual.set_stomp_ring(0.0, 0.0)
 	release_attack_token()
-	_melee_cooldown_left = tune.brute_melee_cooldown_s * 1.5
-	_begin_timed(State.RECOVER, RECOVER_S)
+	_melee_cooldown_left = _pause(tune.brute_melee_cooldown_s * 1.5)
+	_begin_timed(State.RECOVER, _pause(RECOVER_S))
 	stomp_landed.emit(hit)
 
 

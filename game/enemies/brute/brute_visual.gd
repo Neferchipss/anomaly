@@ -90,6 +90,11 @@ const ARM_PIVOT := Vector3(0.522, 2.744, -0.987)
 const TELL_MUZZLE_LOCAL := Vector3(0.9, 2.45, -2.5)
 const SCORCH := Color("#2a1f1a")
 const STOMP_RING := Color("#ff4a1c")
+## Enraged: the hide turns a hot red and pulses (never cyan, amber or white-hot).
+const RAGE_TINT := Color(1.0, 0.42, 0.34)
+const RAGE_PULSE_HZ := 2.0
+const PLATE_COLOR := Color("#4a3a34")
+const PLATE_FALL_S := 0.7
 
 var _model: Node3D
 var _part_drum: MeshInstance3D
@@ -142,6 +147,18 @@ var _ring_edge: MeshInstance3D
 var _ring_disk: MeshInstance3D
 var _ring_mat: StandardMaterial3D
 
+## Bolted-on armour plates (boxes in this node's space), shed as he is hurt.
+var _torso: MeshInstance3D
+## The bare torso's surface arrays; the plates still on are added to a copy.
+var _torso_arrays: Array = []
+var _plate_boxes: Array[AABB] = []
+## Skin bind and texture spot (gun metal) the plates use.
+var _plate_bind: int = 0
+var _plate_uv: Vector2 = Vector2.ZERO
+## The hide materials that redden on enrage, and how long he has been enraged (< 0 = calm).
+var _hide_mats: Array[ShaderMaterial] = []
+var _rage_t: float = -1.0
+
 var _spin_speed: float = 0.0
 var _heat: float = 0.0
 var _drum_broken: bool = false
@@ -164,6 +181,142 @@ func get_heat() -> float:
 
 func is_drum_broken() -> bool:
 	return _drum_broken
+
+
+## Armour plates still bolted on.
+func get_armour_plates() -> int:
+	return _plate_boxes.size()
+
+
+## One plate tears off and falls, with sparks and a flinch.
+func shed_armour() -> void:
+	if _torso == null or _plate_boxes.is_empty() or _dead:
+		return
+	var box: AABB = _plate_boxes.pop_back()
+	var debris := MeshInstance3D.new()
+	debris.name = "ShedPlate"
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = PLATE_COLOR
+	mesh.material = mat
+	debris.mesh = mesh
+	debris.top_level = true
+	add_child(debris)
+	var from: Vector3 = to_global(box.get_center())
+	debris.global_position = from
+	var away: Vector3 = from - global_position
+	away.y = 0.0
+	var land := Vector3(from.x, global_position.y + 0.1, from.z) + away.normalized() * 1.4
+	var tw := debris.create_tween().set_parallel(true)
+	tw.tween_property(debris, "global_position", land, PLATE_FALL_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_property(debris, "rotation", Vector3(4.0, 2.0, 3.0), PLATE_FALL_S)
+	tw.chain().tween_interval(1.0)
+	tw.chain().tween_callback(debris.queue_free)
+	_sparks.global_position = from
+	_sparks.restart()
+	_sparks.emitting = true
+	_rebuild_torso()
+	if _tree != null:
+		_tree.set(&"parameters/hit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+## Red hide from now on, and black-red smoke off his back.
+func enrage() -> void:
+	if _rage_t >= 0.0:
+		return
+	_rage_t = 0.0
+	_pulse_rage(0.0)
+	var smoke := CPUParticles3D.new()
+	smoke.name = "RageSmoke"
+	smoke.amount = 28
+	smoke.lifetime = 0.9
+	smoke.direction = Vector3.UP
+	smoke.spread = 30.0
+	smoke.initial_velocity_min = 1.5
+	smoke.initial_velocity_max = 3.0
+	smoke.gravity = Vector3(0.0, 1.5, 0.0)
+	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	smoke.emission_box_extents = Vector3(0.5, 0.2, 0.7)
+	var puff := BoxMesh.new()
+	puff.size = Vector3(0.16, 0.16, 0.16)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("#5a100c")
+	puff.material = mat
+	smoke.mesh = puff
+	smoke.position = Vector3(0.0, 2.7, 0.3)
+	add_child(smoke)
+
+
+func is_enraged_look() -> bool:
+	return _rage_t >= 0.0
+
+
+func _pulse_rage(delta: float) -> void:
+	if _rage_t < 0.0:
+		return
+	_rage_t += delta
+	var wave: float = 0.5 + 0.5 * cos(_rage_t * TAU * RAGE_PULSE_HZ)
+	var tint: Color = Color.WHITE.lerp(RAGE_TINT, 0.65 + 0.35 * wave)
+	for mat: ShaderMaterial in _hide_mats:
+		mat.set_shader_parameter(&"albedo_color", tint)
+
+
+## Three plates on the flanks and chest, in this node's space, sized to the body's mesh.
+func _plan_plates(body: MeshInstance3D) -> void:
+	var local: AABB = global_transform.affine_inverse() * body.global_transform * body.get_aabb()
+	var centre: Vector3 = local.get_center()
+	var half: Vector3 = local.size * 0.5
+	# Two slabs on the flanks and one over the chest, pulled in so they sit on the hide.
+	var flank := Vector3(0.07, half.y * 0.42, half.z * 0.5)
+	_plate_boxes = [
+		AABB(centre + Vector3(-half.x * 0.82, 0.0, half.z * 0.3) - flank * 0.5, flank),
+		AABB(centre + Vector3(half.x * 0.82, 0.0, half.z * 0.3) - flank * 0.5, flank),
+	]
+	var chest := Vector3(half.x * 0.7, half.y * 0.32, 0.07)
+	_plate_boxes.append(AABB(centre + Vector3(0.0, -half.y * 0.2, -half.z * 0.9) - chest * 0.5, chest))
+
+
+## The plates are part of the skinned torso's one surface (no draw item of their own, and they get the ink hull,
+## the hit flash and the rage tint): the torso mesh is the bare hide plus the plates still on.
+func _rebuild_torso() -> void:
+	var out: Array = _torso_arrays.duplicate()
+	var verts: PackedVector3Array = (out[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var normals: PackedVector3Array = (out[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+	var uvs: PackedVector2Array = (out[Mesh.ARRAY_TEX_UV] as PackedVector2Array).duplicate()
+	var bones: PackedInt32Array = (out[Mesh.ARRAY_BONES] as PackedInt32Array).duplicate()
+	var weights: PackedFloat32Array = (out[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).duplicate()
+	var indices: PackedInt32Array = (out[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+	var to_skeleton: Transform3D = _skeleton.global_transform.affine_inverse() * global_transform
+	for box: AABB in _plate_boxes:
+		var plate := BoxMesh.new()
+		plate.size = box.size
+		var arrays: Array = plate.get_mesh_arrays()
+		var xform: Transform3D = to_skeleton * Transform3D(Basis(), box.get_center())
+		var base: int = verts.size()
+		for v: Vector3 in arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			verts.append(xform * v)
+			uvs.append(_plate_uv)
+			bones.append_array(PackedInt32Array([_plate_bind, 0, 0, 0]))
+			weights.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 0.0]))
+		for n: Vector3 in arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+			normals.append((xform.basis * n).normalized())
+		for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			indices.append(base + index)
+	out[Mesh.ARRAY_VERTEX] = verts
+	out[Mesh.ARRAY_NORMAL] = normals
+	out[Mesh.ARRAY_TEX_UV] = uvs
+	out[Mesh.ARRAY_BONES] = bones
+	out[Mesh.ARRAY_WEIGHTS] = weights
+	out[Mesh.ARRAY_INDEX] = indices
+	# Read back from a mesh the arrays carry tangents the plates have none of; the comic shader needs none.
+	out[Mesh.ARRAY_TANGENT] = null
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	var mat: Material = _torso.get_surface_override_material(0)
+	_torso.mesh = mesh
+	_torso.set_surface_override_material(0, mat)
 
 
 func is_tracer_visible() -> bool:
@@ -192,6 +345,7 @@ func get_clip_time() -> float:
 ## by `delta` (manual, so a paused or headless game agrees).
 func update_pose(delta: float, speed_ratio: float) -> void:
 	if not _dead:
+		_pulse_rage(delta)
 		if _drum_flash_left > 0.0:
 			_drum_flash_left = maxf(_drum_flash_left - delta, 0.0)
 			_refresh_drum_emission()
@@ -538,13 +692,25 @@ func _build_rig() -> void:
 				_mat_tank = mat
 			elif part_name == "gatling_barrel":
 				_mat_barrel = mat
+			elif not mat in _hide_mats and source.resource_name != AMBER_MATERIAL_NAME:
+				_hide_mats.append(mat)
 	_load_broken_parts()
+
+	var body_part: MeshInstance3D = parts["body"]
+	_plan_plates(body_part)
+	var body_bone: int = _skeleton.find_bone((body_part.get_parent() as BoneAttachment3D).bone_name)
+	_plate_bind = _bind_of((parts["leg_fl"] as MeshInstance3D).skin, body_bone)
+	var gun_metal: PackedVector2Array = (parts["gatling_barrel"] as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	_plate_uv = gun_metal[0]
 
 	# One skinned torso replaces three rigid meshes; the other rigid parts get an upright local space.
 	var joined: Array[MeshInstance3D] = [parts["torso"]]
 	for part_name: String in MERGED_INTO_TORSO:
 		joined.append(parts[part_name])
 	parts["torso"] = _skin_together(joined, parts["leg_fl"])
+	_torso = parts["torso"]
+	_torso_arrays = _torso.mesh.surface_get_arrays(0)
+	_rebuild_torso()
 	for part_name: String in RIGID_PARTS:
 		if part_name != "torso" and not part_name in MERGED_INTO_TORSO:
 			_stand_upright(parts[part_name])

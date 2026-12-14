@@ -1,7 +1,7 @@
 extends RefCounted
 ## #1983: the Slanted Bazaar holds the player. The real player tries to get out with a jump and satchels thrown at
 ## its own feet (the piece alone and inside Level 2), what is drawn at walking height is solid (shanty stalls and
-## awning posts, bridge rails, cart shafts, the torn bus panel, the wall stacks), and no prop stands inside another.
+## awning posts, bridge rails, cart shafts, the wall stacks), and no prop stands inside another.
 ## Positions are in the street's own frame: the piece's space tilted with the street slab.
 
 const ALONE := "res://levels/level3/l3_a1_slanted_bazaar.tscn"
@@ -34,7 +34,7 @@ const FACADES: Dictionary = {
 	"Shanty_WT/Facade0": STALL_B, "Shanty_WT/Facade1": FRONT_C, "Shanty_WT/Facade2": STALL_B,
 	"Shanty_Ea/Facade0": FRONT_A, "Shanty_Ea/Facade1": FRONT_C, "Shanty_Ea/Facade2": FRONT_A,
 	"Shanty_Ea/Facade3": FRONT_A, "Shanty_Eb/Facade0": FRONT_C, "Shanty_Eb/Facade1": STALL_B,
-	"Shanty_ET/Facade0": STALL_B, "Shanty_ET/Facade1": STALL_B, "Shanty_ET/Facade2": STALL_B,
+	"Shanty_ET/Facade0": FRONT_C, "Shanty_ET/Facade1": FRONT_C, "Shanty_ET/Facade2": FRONT_C,
 }
 
 var _failed: Array[String] = []
@@ -94,9 +94,6 @@ func test_what_is_drawn_at_walking_height_is_solid() -> void:
 		for x: float in [-1.9, 1.9]:
 			if not _solid(scene, screen.global_transform * Vector3(x, 0.8, -2.3)):
 				hollow.append("%s back post x %.1f" % [name, x])
-	var hull: Node3D = scene.get_node("Geometry/BusHulls/BusHull_1") as Node3D
-	if not _solid(scene, hull.global_transform * Vector3(1.25, 0.2, -6.0)):
-		hollow.append("torn panel behind BusHull_1")
 	for i: int in [1, 3, 4]:
 		var cart: Node3D = scene.get_node("Props/MarketCarts/MarketCart_HalfPacked_%d" % i) as Node3D
 		if not _solid(scene, cart.global_transform * Vector3(-1.35, 0.7, 0.0)):

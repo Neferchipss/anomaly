@@ -1,7 +1,7 @@
 extends RefCounted
-## Headless tests for the Herald (Task #442): cables at most 3 eligible allies within 15 m and never
+## Headless tests for the Herald (Task #442): cables at most 3 eligible allies within 20 m and never
 ## a Kite, a cabled Claw takes 25% of a body hit and 100% of a mask hit, breaking the horn crown
-## removes every cable and staggers the allies for 1 s, the horn blast only fires within 4 m, and a
+## removes every cable and staggers the allies for 2 s, the horn blast only fires within 4 m, and a
 ## second Herald never spawns while one is alive.
 
 const HeraldScene := preload("res://enemies/herald/herald.tscn")
@@ -51,7 +51,7 @@ func test_cables_at_most_3_and_never_a_kite() -> void:
 	var claws: Array[Node3D] = []
 	for i: int in 5:
 		claws.append(_add_claw(root, Vector3(-6.0 + float(i) * 3.0, 0.0, 6.0)))
-	var far_claw: Node3D = _add_claw(root, Vector3(0.0, 0.0, -20.0)) # 20 m behind: out of the 15 m range
+	var far_claw: Node3D = _add_claw(root, Vector3(0.0, 0.0, -26.0)) # 26 m behind: out of the 20 m range
 	await _frames(2)
 
 	herald.call(&"refresh_cables_now")
@@ -61,7 +61,7 @@ func test_cables_at_most_3_and_never_a_kite() -> void:
 	if cabled.has(kite) or bool(herald.call(&"is_cabled", kite)):
 		fail("a Kite must never be cabled")
 	if bool(herald.call(&"is_cabled", far_claw)):
-		fail("a Claw 20 m away must not be cabled (range is 15 m)")
+		fail("a Claw 26 m away must not be cabled (range is 20 m)")
 	if bool(herald.call(&"is_cabled", herald)):
 		fail("a Herald must not cable itself")
 	for ally: Node in cabled:
@@ -119,21 +119,22 @@ func test_crown_break_removes_cables_and_staggers_allies_for_1s() -> void:
 	var crown: Node = herald.call(&"get_crown_hitbox")
 	if not bool(crown.get(&"is_weakpoint")):
 		fail("the horn crown must be a weakpoint")
-	# 60 raw -> 150 weakpoint damage (x2.5) per hit. 75 breaks nothing, 150 breaks it.
-	crown.call(&"hit", 30.0, null)
-	await _real_seconds(0.08)
+	# A pistol shot (30 raw, x2.5 = 75) at a time: four break nothing, the fifth breaks it (#2254).
+	for shot: int in 4:
+		crown.call(&"hit", Tune.data.pistol_damage, null)
+		await _real_seconds(0.08)
 	if bool(herald.call(&"is_crown_broken")) or int(herald.call(&"get_cable_count")) != 3:
 		fail("the crown broke early at %s weakpoint damage" % crown.get(&"weakpoint_damage_taken"))
-	crown.call(&"hit", 30.0, null)
+	crown.call(&"hit", Tune.data.pistol_damage, null)
 	await _real_seconds(0.08)
 	if not bool(herald.call(&"is_crown_broken")):
-		fail("the crown should break at 150 weakpoint damage (taken %s)" % crown.get(&"weakpoint_damage_taken"))
+		fail("the crown should break at 375 weakpoint damage (taken %s)" % crown.get(&"weakpoint_damage_taken"))
 	if int(herald.call(&"get_cable_count")) != 0:
 		fail("breaking the crown must remove every cable")
 	for claw: Node3D in claws:
 		var left: float = float(claw.call(&"get_stagger_remaining_s"))
-		if left < 0.7 or left > 1.0:
-			fail("a cabled Claw should be staggered for ~1 s, has %s" % left)
+		if left < 1.6 or left > 2.0:
+			fail("a cabled Claw should be staggered for ~2 s, has %s" % left)
 		if not is_equal_approx(float(claw.get("body_damage_scale")), 1.0):
 			fail("a freed Claw should take full body damage again")
 	if not bool(herald.call(&"get_visual").horn_crown_broken.visible) or bool(herald.call(&"get_visual").horn_crown.visible):
@@ -163,7 +164,7 @@ func test_horn_blast_only_fires_within_4m() -> void:
 	if bool(herald.call(&"is_parryable")):
 		fail("the horn blast must not be parryable")
 	# Player steps within 4 m: the 0.7 s tell starts, then the blast lands.
-	target.position = Vector3(0.0, 0.0, 3.0)
+	target.position = herald.position + Vector3(0.0, 0.0, 3.0) # it backs off a 12 m player now
 	await _real_seconds(0.25)
 	if int(herald.call(&"get_blast_tells_started")) != 1 or not bool(herald.call(&"is_blast_telling")):
 		fail("a blast tell should start within 4 m")

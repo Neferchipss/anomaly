@@ -6,9 +6,14 @@ extends Node3D
 ## one per (glb, shadow, outline, 40 m cell). The piece nodes stay in the scene as empty markers, so paths and
 ## transforms are unchanged; look, restyle, shadow and ink-hull rules are the prop script's own.
 ## A piece that is not a single plain mesh is left to build itself as before.
+## The closed shipping containers among the pieces also get a box collider here (#2258): they are drawn only,
+## and the player walked into them.
 
 const PROP := preload("res://art/env/level2/crusher_pit_prop.gd")
 const CELL_M := 40.0
+const CONTAINER_PREFIX := "cp_container"
+## The three container models are one shape: this size, standing on their origin.
+const CONTAINER_SIZE_M := Vector3(5.68, 2.677, 6.24)
 
 static var _meshes: Dictionary = {}
 
@@ -45,7 +50,34 @@ func _enter_tree() -> void:
 	proto.free()
 
 
+## A batched piece has an empty `glb_path` and keeps the glb in its meta.
+func _add_container_solids() -> void:
+	for n: Node in find_children("*", "Node3D", true, false):
+		var prop := n as Node3D
+		if prop.get_script() != PROP:
+			continue
+		var used: String = prop.get("glb_path")
+		if used.is_empty():
+			used = String(prop.get_meta(&"batched_glb", ""))
+		if not used.get_file().begins_with(CONTAINER_PREFIX):
+			continue
+		# a piece may be squashed (the stacks are half as wide): the body stays unscaled, the box is sized
+		var s: Vector3 = prop.global_transform.basis.get_scale().abs()
+		var box := BoxShape3D.new()
+		box.size = CONTAINER_SIZE_M * s
+		var shape := CollisionShape3D.new()
+		shape.shape = box
+		shape.position = Vector3(0.0, box.size.y * 0.5, 0.0)
+		var body := StaticBody3D.new()
+		body.name = "Solid"
+		body.scale = Vector3.ONE / s
+		body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+		body.add_child(shape)
+		prop.add_child(body)
+
+
 func _ready() -> void:
+	_add_container_solids()
 	for key: String in _groups:
 		var g: Dictionary = _groups[key]
 		var mesh: Mesh = _meshes[g["glb"]]["mesh"]

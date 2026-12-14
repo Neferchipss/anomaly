@@ -1,4 +1,4 @@
-[gd_scene load_steps=58 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="NavigationMesh" path="res://levels/level2/l2_a2_hanging_derrick_navmesh.res" id="nav_800"]
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="navs_800"]
@@ -256,6 +256,18 @@ fog_mode = 1
 fog_light_color = Color(0.72, 0.5, 0.4, 1)
 fog_depth_begin = 45.0
 fog_depth_end = 180.0
+
+[sub_resource type="BoxShape3D" id="s_oob_West"]
+size = Vector3(1, 29, 36)
+
+[sub_resource type="BoxShape3D" id="s_oob_East"]
+size = Vector3(1, 29, 36)
+
+[sub_resource type="BoxShape3D" id="s_oob_North"]
+size = Vector3(40, 29, 1)
+
+[sub_resource type="BoxShape3D" id="s_oob_South"]
+size = Vector3(40, 29, 1)
 
 [node name="L2A2HangingDerrick" type="Node3D"]
 
@@ -1291,3 +1303,22 @@ navigation_mesh = ExtResource("nav_800")
 script = ExtResource("navs_800")
 
 [node name="NavLinks" parent="." instance=ExtResource("navl_800")]
+
+[node name="OOBBlockers" type="StaticBody3D" parent="."]
+disable_mode = 2
+
+[node name="West" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 31, 0)
+shape = SubResource("s_oob_West")
+
+[node name="East" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 31, 0)
+shape = SubResource("s_oob_East")
+
+[node name="North" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 31, -17.5)
+shape = SubResource("s_oob_North")
+
+[node name="South" type="CollisionShape3D" parent="OOBBlockers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 31, 17.5)
+shape = SubResource("s_oob_South")
