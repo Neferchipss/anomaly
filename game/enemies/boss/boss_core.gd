@@ -967,6 +967,9 @@ func _variant(clip: StringName) -> StringName:
 	for track: int in range(copy.get_track_count() - 1, -1, -1):
 		if frozen.has(String(copy.track_get_path(track).get_concatenated_subnames())):
 			copy.remove_track(track)
+	# Adding moves the player's animation table, and the playing clip is held by address: the next
+	# play() would read freed memory (signal 11). Let go of it first; the pose stays.
+	_rig_player.stop(true)
 	_variant_lib.add_animation(key, copy)
 	return full
 

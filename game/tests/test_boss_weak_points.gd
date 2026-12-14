@@ -107,6 +107,25 @@ func test_each_stage_says_what_to_do() -> void:
 	hud.free()
 
 
+## Adding a clip moves the player's animation table, and the clip that was playing is held by address:
+## the next play() then reads freed memory (signal 11 on CI). The Core must let go of it first.
+func test_a_new_clip_is_added_with_nothing_playing() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var stage: BossHeartStage = await _load_stage(tree)
+	var core: BossCore = stage.get_heart().core
+	var player := core.get("_rig_player") as AnimationPlayer
+	player.play(BossCore.CLIP_IDLE)
+	core.set("_petals_down", true)
+	var clip: StringName = core.call(&"_variant", BossCore.CLIP_IDLE)
+	if player.is_playing():
+		fail("a clip was added while another was playing")
+	player.play(clip)
+	core.call(&"_variant", BossCore.CLIP_IDLE)
+	if not player.is_playing():
+		fail("asking for a clip it already has stopped the player")
+	_cleanup(tree, stage)
+
+
 func _expect_goal(pips: BossPips, text: String) -> void:
 	if not pips.has_method(&"goal_text"):
 		fail("BossPips has no goal line (wanted '%s')" % text)
