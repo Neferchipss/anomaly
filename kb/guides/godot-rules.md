@@ -77,6 +77,8 @@ A `BoneAttachment3D` only catches up with its bone at the end of the frame. To p
 ## Meshes built in code
 Godot's front faces are **clockwise** seen from outside. A code-built tube wound the other way still lights plausibly but shows only its far inside (rings around it look like empty hoops).
 
+Primitive meshes have high default detail: one `TorusMesh` is 4096 triangles (64 rings x 32 segments). Set `rings` / `ring_segments` on small or repeated parts (#2317: an 18-link chain was 73k triangles of Level 1's 400k).
+
 ## Thin glowing parts and the ink outline
 The comic outline compositor runs after the opaque pass, so a tube or wire only a few pixels wide is inked solid black, emissive or not. Draw it in the transparent pass (an unshaded shader that writes `ALPHA`), as `art/props/title_sign/title_arc.gdshader` does.
 

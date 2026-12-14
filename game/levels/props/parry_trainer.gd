@@ -64,6 +64,12 @@ func _ready() -> void:
 	_claw.max_health = 1.0e9
 	_claw.rotation.y = PI
 	add_child(_claw)
+	# the tell's bounce light fades with distance like the hall's other lamps (#2317)
+	var tell_light := _claw.find_child("ParryLight", true, false) as OmniLight3D
+	if tell_light != null:
+		tell_light.distance_fade_enabled = true
+		tell_light.distance_fade_begin = 25.0
+		tell_light.distance_fade_length = 10.0
 	_attack = AttackScript.new()
 	_attack.damage = 0.0
 	_attack.attacker = _claw
