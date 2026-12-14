@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tools/shots/task_2116_proof.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="2"]
+
+[node name="Task2116Proof" type="Node"]
+script = ExtResource("1")
+
+[node name="Hud" parent="." instance=ExtResource("2")]

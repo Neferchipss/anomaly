@@ -11,6 +11,9 @@ _data = {
 
 [node name="HeroShot" type="Node3D"]
 script = ExtResource("1_shot")
+metadata/shift_deg = 24.0
+metadata/card_back_m = 1.0
+metadata/card_tilt_deg = -10.0
 metadata/plate_at = 1.65
 
 [node name="Enemy" type="Node3D" parent="."]
