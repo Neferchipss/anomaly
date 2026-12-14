@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://art/cinematic/film_lab/film_lab.tscn" id="base"]
+
+[node name="FilmLab" instance=ExtResource("base")]
+heart_glow = 1.0
