@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Films the reveal reel (task #2077): every shot of reveal.json in Godot's Movie Maker mode, trimmed and
 // joined with ffmpeg, plus a contact sheet. From the repo root:
-//   node game/tools/reveal/film.mjs [--shot a,b] [--out build/reveal] [--no-hud] [--keep-raw] [--upload <release>]
+//   node game/tools/reveal/film.mjs [--shot a,b] [--out build/reveal] [--no-hud] [--no-music] [--keep-raw] [--upload <release>]
 // Guide: kb/guides/reveal-reel.md
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -69,6 +69,7 @@ try {
     console.log(`[reveal] filming ${shot.name}`);
     const userArgs = [`--shot=${shot.name}`, `--list=${list}`, `--meta=${meta}`];
     if (args.includes('--no-hud')) userArgs.push('--no-hud');
+    if (args.includes('--no-music')) userArgs.push('--no-music');
     run('godot', ['--path', 'game', '--rendering-driver', 'vulkan', '--resolution', '1920x1080',
       '--write-movie', raw, '--fixed-fps', '60', 'res://tools/reveal/reveal_director.tscn', '--', ...userArgs],
     { env, timeout: 1_800_000, tolerate: CRASH_AT_EXIT });

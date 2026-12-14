@@ -3,7 +3,7 @@ extends BotRunner
 ## Built on the balance bot: it keeps the bot's aim points and line of sight, and replaces its brain with
 ## the shot's authored beats and a human-like mouse hand (`reveal_aim.gd`).
 ##   godot --path game --write-movie <abs>.avi --fixed-fps 60 res://tools/reveal/reveal_director.tscn -- \
-##       --shot=<name> [--list=<res path>] [--meta=<abs>.json] [--no-hud] [--probe=<scene>]
+##       --shot=<name> [--list=<res path>] [--meta=<abs>.json] [--no-hud] [--no-music] [--probe=<scene>]
 ## `film.mjs` next to this file runs it for every shot. Guide: `kb/guides/reveal-reel.md`.
 
 const ShotList := preload("res://tools/reveal/shot_list.gd")
@@ -30,6 +30,7 @@ const MAX_FRAMES := 60 * 60
 var _shot: Dictionary = {}
 var _meta_path: String = ""
 var _hud_on: bool = true
+var _no_music: bool = false
 var _probe_scene: String = ""
 var _hud: CanvasLayer = null
 var _aim := Aim.new()
@@ -65,6 +66,8 @@ func _ready() -> void:
 			_trace = true
 		elif arg == "--no-hud":
 			_hud_on = false
+		elif arg == "--no-music":
+			_no_music = true
 	if _probe_scene != "":
 		_print_probe()
 		return
@@ -237,6 +240,8 @@ func _write_meta() -> void:
 
 
 func _keep_alive() -> void:
+	if _no_music: # every tick: the game sets its own bus volumes while a level loads
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), true)
 	if _tick < 3 or _player == null:
 		return
 	var health: Node = _player.get_node(^"Health")

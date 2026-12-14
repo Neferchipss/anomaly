@@ -19,6 +19,7 @@ It films every shot of `game/tools/reveal/reveal.json` in Godot's Movie Maker mo
 |---|---|
 | `--shot name,name` | film only these |
 | `--no-hud` | no HUD in any shot (a shot can also say `"hud": false`) |
+| `--no-music` | sounds only, so one music track can run under an edit |
 | `--out <dir>` | another output folder |
 | `--keep-raw` | keep Godot's large `.avi` files |
 | `--upload <release>` | upload `reveal.mp4` and the sheet as release assets |
