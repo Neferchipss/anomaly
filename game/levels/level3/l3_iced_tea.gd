@@ -73,14 +73,32 @@ class IcedTeaGlass extends StaticBody3D:
 		shattered.emit(self)
 
 
-## Takes the skip press before the comic player does (it only skips on a held key).
+## Takes the skip key before the comic player does (it only skips on a held key). It acts on the
+## release, so the game never sees the button still held after the unpause (#2383).
 class AnyKey extends Node:
 	signal pressed
 
+	## False while a press is too early to count.
+	var can_arm: Callable
+	## The key or button whose press counted; empty when none is down.
+	var _armed: String = ""
+
 	func _input(event: InputEvent) -> void:
-		if (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton) \
-				and event.is_pressed() and not event.is_echo():
-			get_viewport().set_input_as_handled()
+		var id: String = ""
+		if event is InputEventKey:
+			id = "key%d_%d" % [(event as InputEventKey).keycode, (event as InputEventKey).physical_keycode]
+		elif event is InputEventMouseButton:
+			id = "mouse%d" % (event as InputEventMouseButton).button_index
+		elif event is InputEventJoypadButton:
+			id = "pad%d_%d" % [event.device, (event as InputEventJoypadButton).button_index]
+		if id.is_empty() or event.is_echo():
+			return
+		get_viewport().set_input_as_handled()
+		if event.is_pressed():
+			if can_arm.call():
+				_armed = id
+		elif id == _armed:
+			_armed = ""
 			pressed.emit()
 
 
@@ -204,7 +222,8 @@ func order() -> void:
 	add_child(comic)
 	var keys := AnyKey.new()
 	comic.add_child(keys)
-	keys.pressed.connect(_on_any_key)
+	keys.can_arm = func() -> bool: return _age >= SKIP_GRACE_S
+	keys.pressed.connect(skip)
 	comic.finished.connect(_on_comic_finished)
 	comic.panel_started.connect(_on_panel_started)
 	_clip = _own_clip()
@@ -221,11 +240,6 @@ func skip() -> void:
 	if comic.playing:
 		comic.skip()
 	_serve()
-
-
-func _on_any_key() -> void:
-	if _age >= SKIP_GRACE_S:
-		skip()
 
 
 func _on_comic_finished() -> void:

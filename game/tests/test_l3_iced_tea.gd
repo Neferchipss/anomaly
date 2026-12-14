@@ -176,3 +176,80 @@ func test_props_are_low_sided_block_nothing_and_stand_on_the_street() -> void:
 	elif absf((hit["position"] as Vector3).y - tea.global_position.y) > 0.12:
 		fail("table floats or sinks: floor %f, table %f" % [(hit["position"] as Vector3).y, tea.global_position.y])
 	bazaar.free()
+
+
+func _send(tree: SceneTree, event: InputEvent, down: bool) -> void:
+	event.set(&"pressed", down)
+	Input.parse_input_event(event.duplicate())
+	Input.flush_buffered_events()
+	for i: int in 3:
+		await tree.physics_frame
+
+
+func _key(code: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	return event
+
+
+func _skip_inputs() -> Array[InputEvent]:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	return [click, _key(KEY_SPACE), _key(KEY_E), pad]
+
+
+func test_skip_acts_on_release_and_reaches_nothing_in_the_game() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	for event: InputEvent in _skip_inputs():
+		var label: String = event.as_text()
+		var bazaar: Node3D = await _bazaar(tree)
+		var tea := bazaar.get_node(^"IcedTea") as L3IcedTea
+		var player := bazaar.get_node(^"Player") as CharacterBody3D
+		for i: int in 30:
+			await tree.physics_frame
+		var shots: Array[int] = [0]
+		var count := func(_mode: StringName, _origin: Vector3, _direction: Vector3) -> void:
+			shots[0] += 1
+		var events: Node = tree.root.get_node(^"Events")
+		events.connect(&"weapon_fired", count)
+		tea.order()
+		tea._process(L3IcedTea.SKIP_GRACE_S + 0.1)
+		await _send(tree, event, true)
+		if not tea.is_ordering():
+			fail("%s: the comic closed on the press" % label)
+		await _send(tree, event, false)
+		if tea.is_ordering() or not tea.glasses()[0].visible:
+			fail("%s: the release did not serve the glasses" % label)
+		for i: int in 5:
+			await tree.physics_frame
+		if shots[0] != 0:
+			fail("%s: the skip fired the gun" % label)
+		if player.velocity.y > 1.0:
+			fail("%s: the skip made the player jump" % label)
+		events.disconnect(&"weapon_fired", count)
+		bazaar.free()
+		L3IcedTea.reset_run()
+
+
+func test_a_stray_release_or_an_early_press_does_not_skip() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var bazaar: Node3D = await _bazaar(tree)
+	var tea := bazaar.get_node(^"IcedTea") as L3IcedTea
+	tea.order()
+	tea.comic.auto_advance = false
+	tea._process(L3IcedTea.SKIP_GRACE_S + 0.1)
+	await _send(tree, _key(KEY_E), false)
+	if not tea.is_ordering():
+		fail("letting go of the ordering E skipped the comic")
+	tea._age = 0.0
+	await _send(tree, _key(KEY_SPACE), true)
+	tea._age = L3IcedTea.SKIP_GRACE_S + 0.1
+	await _send(tree, _key(KEY_SPACE), false)
+	if not tea.is_ordering():
+		fail("a press inside the grace time skipped the comic")
+	tea.skip()
+	bazaar.free()
+	L3IcedTea.reset_run()
