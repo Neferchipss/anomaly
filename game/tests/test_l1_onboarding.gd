@@ -42,6 +42,8 @@ func test_player_runs_from_spawn_through_the_exit_door() -> void:
 	if absf(box.size.y - 1.1) > 0.01:
 		fail("jump wall should be 1.1 m, is %.2f" % box.size.y)
 
+	# #2290: the parry gate is opened here (parried in test_tutorial_hall.gd)
+	scene.get_node("ParryTrainer").call(&"open_now")
 	player.global_position.x = WALK_X
 	var target_z: float = end.global_position.z - DOOR_PAST_END_M - 2.0
 	var lowest: float = 0.0
@@ -127,8 +129,14 @@ func test_reload_beat_then_claws_one_at_a_time() -> void:
 
 	if not scene.get_claws().is_empty():
 		fail("Claws exist before any target was shot")
-	for t: Node in shoot.get_children():
-		t.call(&"apply_damage", 10.0, scene)
+	# #2290: the gate with the held Claw is opened here (parried in test_tutorial_hall.gd)
+	scene.get_node("ParryTrainer").call(&"open_now")
+	# targets break on their second body hit
+	for _shot: int in 2:
+		for t: Node in shoot.get_children():
+			t.call(&"apply_damage", 10.0, scene)
+		await tree.physics_frame
+		await tree.physics_frame
 	for _i: int in range(4):
 		await tree.physics_frame
 	if not bool(scene.call(&"shoot_beat_done")):

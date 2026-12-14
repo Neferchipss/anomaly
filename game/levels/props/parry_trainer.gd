@@ -1,82 +1,189 @@
 extends Node3D
-## A scrap post with a swinging pipe arm for the parry lesson (#1955): a slow wind-up with the cyan
-## tell, then a swing that does no damage. A missed swing just repeats. Faces +Z (the player comes
-## from there). Only swings while `active` and the player stands within reach.
+## The parry lesson (#2290): a real Jackal Claw held behind a barred gate across the hall. It winds up
+## slowly with its cyan tell and swipes through the bars; the swipe never damages. The first time, time
+## nearly stops just before the hit and the prompt shows the button. `PARRIES_NEEDED` parries raise the
+## gate (the Claw dies); a player who keeps missing is let through after `MISSES_LET_THROUGH` swipes or
+## `ENGAGED_LET_THROUGH_S`. Faces +Z (the player comes from there). Only swings while `active` and the
+## player stands within reach.
 
+## The lesson is over: parried often enough, or let through.
 signal parried()
+## One good parry out of `PARRIES_NEEDED`.
+signal progressed(count: int, needed: int)
+## True while time is held for the first press.
+signal cue(on: bool)
 
 const AttackScript := preload("res://combat/parryable_attack.gd")
+const HurtboxScript := preload("res://combat/hurtbox.gd")
 const SHADER: Shader = preload("res://shaders/comic/spatial_comic_surface.gdshader")
-const CYAN := Color("35e0ff")
-const WOOD := Color(0.541, 0.439, 0.322)
-const STEEL := Color(0.314, 0.325, 0.345)
-const REACH_M := 4.0
+const CLAW_SCENE: PackedScene = preload("res://enemies/jackal_claw/jackal_claw.tscn")
+const IRON := Color(0.27, 0.24, 0.23)
+const RUST := Color(0.42, 0.29, 0.2)
+const REACH_M := 4.5
 const WIND_UP_S := 1.4
-const REST_S := 1.2
-## Yaw of the arm: at rest, wound back, and at the end of the swing (degrees).
-const REST_DEG := 0.0
-const WOUND_DEG := 110.0
-const HIT_DEG := -20.0
-## The last part of the wind-up, when a press is certain to parry.
-const PRESS_NOW_S := 0.1
+const REST_S := 1.6
+const STRIKE_S := 0.25
+## How long before the hit the game slows the first time. Inside the parry window, so a press then lands.
+const PRESS_NOW_S := 0.12
+const CUE_SCALE := 0.02
+const CUE_MAX_REAL_S := 4.0
+const PARRIES_NEEDED := 2
+const MISSES_LET_THROUGH := 5
+const ENGAGED_LET_THROUGH_S := 45.0
+const GATE_WIDTH_M := 12.0
+const GATE_HEIGHT_M := 3.0
+## The gate stands this far in front of the Claw (local +Z).
+const GATE_Z := 0.6
+const OPEN_LIFT_M := 3.4
+const OPEN_S := 0.9
 
 var active: bool = false
 
 var _t: float = -1.0
 var _rest_left: float = 0.0
+var _strike_left: float = 0.0
+var _parries: int = 0
+var _misses: int = 0
+var _engaged_s: float = 0.0
+var _open: bool = false
+var _cue_used: bool = false
+var _cue_since_ms: int = -1
 var _attack: AttackScript
-var _arm: Node3D
-var _tell: StandardMaterial3D
+var _claw: JackalClaw
+var _gate: Node3D
+var _gate_shape: CollisionShape3D
 
 
 func _ready() -> void:
-	_box(self, Vector3(0.3, 1.9, 0.3), Vector3(0.0, 0.95, 0.0), _paint(WOOD))
-	_box(self, Vector3(1.0, 0.15, 1.0), Vector3(0.0, 0.08, 0.0), _paint(STEEL))
-	_arm = Node3D.new()
-	_arm.position = Vector3(0.0, 1.55, 0.0)
-	add_child(_arm)
-	_box(_arm, Vector3(0.12, 0.12, 1.5), Vector3(0.0, 0.0, 0.85), _paint(STEEL))
-	_tell = StandardMaterial3D.new()
-	_tell.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_tell.albedo_color = STEEL
-	_box(_arm, Vector3(0.34, 0.34, 0.34), Vector3(0.0, 0.0, 1.65), _tell)
+	_build_gate()
+	_claw = CLAW_SCENE.instantiate() as JackalClaw
+	_claw.name = "HeldClaw"
+	_claw.ai_enabled = false
+	# the player may shoot it; it stays for the lesson
+	_claw.max_health = 1.0e9
+	_claw.rotation.y = PI
+	add_child(_claw)
 	_attack = AttackScript.new()
 	_attack.damage = 0.0
-	_attack.attacker = self
+	_attack.attacker = _claw
 	add_child(_attack)
-	_attack.parried.connect(func(_by: Node) -> void:
-		_stop()
-		parried.emit())
+	_attack.parried.connect(_on_parried)
+
+
+func _exit_tree() -> void:
+	_end_cue()
 
 
 func _physics_process(delta: float) -> void:
+	if _open:
+		return
+	if _strike_left > 0.0:
+		_strike_left -= delta
+		if _strike_left <= 0.0:
+			_pose(false, 0.0)
+	var player: Node3D = EnemyBase.find_player_cached(get_tree())
+	var near: bool = active and player != null and player.global_position.distance_to(global_position) <= REACH_M
+	if near:
+		_engaged_s += delta / maxf(Engine.time_scale, 0.001)
+		if _engaged_s >= ENGAGED_LET_THROUGH_S:
+			_pass()
+			return
 	if _rest_left > 0.0:
 		_rest_left -= delta
 		return
-	var player: Node3D = EnemyBase.find_player_cached(get_tree())
 	if _t < 0.0:
-		if active and player != null and player.global_position.distance_to(global_position) <= REACH_M:
+		if near and not _claw.is_staggered():
 			_t = 0.0
 			_attack.arm()
-			_tell.albedo_color = CYAN
+			_claw.start_parry_tell(WIND_UP_S, 0)
+			_claw.swipe_tell_started.emit(1, WIND_UP_S)
 		return
 	_t += delta
-	_arm.rotation.y = deg_to_rad(lerpf(REST_DEG, WOUND_DEG, minf(_t / WIND_UP_S, 1.0)))
+	if _t < WIND_UP_S:
+		_pose(true, _t / WIND_UP_S)
+	var parry: Node = player.get_node_or_null(^"Abilities/Parry") if player != null else null
+	_tick_cue(parry, player)
 	if _t < WIND_UP_S:
 		return
 	# Strike only into an open parry window: a miss then costs nothing, not even a damage flash.
-	var parry: Node = player.get_node_or_null(^"Abilities/Parry") if player != null else null
 	if parry != null and bool(parry.call(&"is_window_open")) and _faced_by(player):
-		_arm.rotation.y = deg_to_rad(HIT_DEG)
+		_swipe()
 		_attack.strike(player)
 	elif _t >= WIND_UP_S + Tune.data.parry_late_grace_s:
-		_arm.rotation.y = deg_to_rad(HIT_DEG)
+		_swipe()
 		_stop()
+		_misses += 1
+		if _misses >= MISSES_LET_THROUGH:
+			_pass()
 
 
 ## True in the moment a press is sure to parry.
 func is_about_to_hit() -> bool:
 	return _t >= WIND_UP_S - PRESS_NOW_S
+
+
+func is_closed() -> bool:
+	return not _open
+
+
+func get_claw() -> Node3D:
+	return _claw
+
+
+## No lesson to give (prompts off, already learned): the way is clear and nothing waits behind it.
+func open_now() -> void:
+	if _open:
+		return
+	_open = true
+	_end_cue()
+	_attack.disarm()
+	_gate_shape.set_deferred(&"disabled", true)
+	_gate.position.y = OPEN_LIFT_M
+	if is_instance_valid(_claw):
+		_claw.queue_free()
+
+
+func _pass() -> void:
+	if _open:
+		return
+	_open = true
+	_end_cue()
+	_stop()
+	_gate_shape.set_deferred(&"disabled", true)
+	create_tween().tween_property(_gate, "position:y", OPEN_LIFT_M, OPEN_S).set_trans(Tween.TRANS_QUAD)
+	_claw.apply_damage(1.0e12, self)
+	parried.emit()
+
+
+func _on_parried(_by: Node) -> void:
+	_end_cue()
+	_parries += 1
+	_stop()
+	progressed.emit(_parries, PARRIES_NEEDED)
+	if _parries >= PARRIES_NEEDED:
+		_pass()
+
+
+## The first swipe only: hold time just before the hit until the player presses.
+func _tick_cue(parry: Node, player: Node3D) -> void:
+	if _cue_since_ms >= 0:
+		var pressed: bool = parry != null and bool(parry.call(&"is_window_open"))
+		if pressed or Time.get_ticks_msec() - _cue_since_ms > int(CUE_MAX_REAL_S * 1000.0):
+			_end_cue()
+	elif not _cue_used and is_about_to_hit() and parry != null and _faced_by(player) \
+			and not bool(parry.call(&"is_window_open")):
+		_cue_used = true
+		_cue_since_ms = Time.get_ticks_msec()
+		HurtboxScript.begin_slow(CUE_SCALE)
+		cue.emit(true)
+
+
+func _end_cue() -> void:
+	if _cue_since_ms < 0:
+		return
+	_cue_since_ms = -1
+	HurtboxScript.end_slow()
+	cue.emit(false)
 
 
 func _faced_by(player: Node3D) -> bool:
@@ -87,12 +194,63 @@ func _faced_by(player: Node3D) -> bool:
 	return to.length_squared() < 0.01 or rad_to_deg(ahead.angle_to(to)) <= Tune.data.parry_arc_deg * 0.5
 
 
+func _swipe() -> void:
+	_claw.stop_parry_tell()
+	_strike_left = STRIKE_S
+	_pose(false, 0.0)
+	var look: Node = _claw.get_node_or_null(^"VisualRoot")
+	if look != null:
+		look.call(&"set_swipe_strike", true, 1, 1.0)
+
+
+func _pose(telling: bool, progress: float) -> void:
+	var look: Node = _claw.get_node_or_null(^"VisualRoot")
+	if look == null:
+		return
+	look.call(&"set_swipe_strike", false, 1, 0.0)
+	look.call(&"set_swipe_tell", telling, 1 if telling else 0, progress)
+
+
 func _stop() -> void:
 	_t = -1.0
 	_rest_left = REST_S
 	_attack.disarm()
-	_tell.albedo_color = STEEL
-	create_tween().tween_property(_arm, "rotation:y", deg_to_rad(REST_DEG), 0.4)
+	if is_instance_valid(_claw):
+		_claw.stop_parry_tell()
+
+
+func _build_gate() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Gate"
+	body.position.z = GATE_Z
+	add_child(body)
+	_gate_shape = CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	# taller than the bars: no jump clears it
+	box.size = Vector3(GATE_WIDTH_M, GATE_HEIGHT_M + 1.0, 0.2)
+	_gate_shape.shape = box
+	_gate_shape.position.y = box.size.y * 0.5
+	body.add_child(_gate_shape)
+	_gate = Node3D.new()
+	_gate.name = "Bars"
+	body.add_child(_gate)
+	var iron: ShaderMaterial = _paint(IRON)
+	var rust: ShaderMaterial = _paint(RUST)
+	var half: float = GATE_WIDTH_M * 0.5
+	var x: float = -half + 0.3
+	while x <= half - 0.25:
+		_box(_gate, Vector3(0.09, GATE_HEIGHT_M, 0.09), Vector3(x, GATE_HEIGHT_M * 0.5, 0.0), iron)
+		_box(_gate, Vector3(0.14, 0.18, 0.14), Vector3(x, GATE_HEIGHT_M + 0.02, 0.0), rust)
+		x += 0.52
+	for y: float in [0.22, GATE_HEIGHT_M - 0.3]:
+		_box(_gate, Vector3(GATE_WIDTH_M, 0.2, 0.16), Vector3(0.0, y, 0.0), rust)
+		var bolt: float = -half + 0.56
+		while bolt < half - 0.4:
+			_box(_gate, Vector3(0.08, 0.08, 0.04), Vector3(bolt, y, 0.1), iron)
+			bolt += 1.04
+	# fixed guide posts the gate slides up between
+	for side: float in [-1.0, 1.0]:
+		_box(body, Vector3(0.36, 4.2, 0.36), Vector3(side * (half - 0.18), 2.1, 0.0), iron)
 
 
 func _paint(color: Color) -> ShaderMaterial:

@@ -94,7 +94,8 @@ const LEDGER_SPOTS: Dictionary = {
 	# #1976: was inside the wrecked truck.
 	"Props/CulvertDrumBulkhead": Vector3(-5.3, 0.0, -31.0),
 	"Props/CulvertJarLedge": Vector3(5.0, 0.0, -52.0),
-	"Remnants/R1_RationTag": Vector3(5.0, 0.0, -31.0),
+	# #2290: behind the padlocked pocket, not inside it
+	"Remnants/R1_RationTag": Vector3(5.0, 0.0, -34.2),
 	"Remnants/R2_Boot": Vector3(-5.0, 0.0, -67.0),
 	"Remnants/R4_WorkCard": Vector3(5.0, 0.0, -96.0),
 	"Toys/VistaSign": Vector3(-5.2, 0.0, -40.0),
@@ -111,9 +112,20 @@ const OPEN_POCKET: Array[String] = [
 	"Secret/Pocket", "Secret/Padlock", "Secret/PadlockPost", "Secret/RemnantSpot",
 	"Props/PocketCrate", "Props/PocketJar",
 ]
-const OPEN_POCKET_NEW := Transform3D(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(3.0, 0.0, -24.0))
+## #2290: its door faces the player coming up the hall, the padlock on it.
+const OPEN_POCKET_NEW := Transform3D(Basis.IDENTITY, Vector3(4.5, 0.0, -29.0))
+## The padlock on the door (pocket local), drawn larger so it reads from the hall.
+const PADLOCK_ON_DOOR := Vector3(0.0, 1.25, 0.38)
+const PADLOCK_SCALE := 1.8
+const PADLOCK_GROUP := &"lesson_padlock"
+## What waits behind the door (pocket local), beside its crate and jar.
+const POCKET_STOCK: Array[Array] = [
+	[preload("res://pickups/health_large.tscn"), Vector3(0.0, 0.05, -1.9)],
+	[preload("res://pickups/ammo_rifle_pickup.tscn"), Vector3(-0.6, 0.05, -1.1)],
+	[preload("res://pickups/ammo_rifle_pickup.tscn"), Vector3(0.6, 0.05, -1.1)],
+]
 ## The grapple pocket (shut on a first run) sits on the onboarding path's west side.
-const TOOL_POCKET_NEW := Vector3(-3.0, 0.0, -12.0)
+const TOOL_POCKET_NEW := Vector3(-3.0, 0.0, -50.0)
 
 ## Level 2 Ledger items kept (Rigger's Gap; value = new gap-local position) and the Crusher Pit's jar
 ## (moved to the pit's entry alcove: at most 3 marked props stand inside arenas).
@@ -283,6 +295,76 @@ func _place_ledger(a1_shift: Vector3, pit: Node3D) -> void:
 			var item: Node3D = layer.get_node_or_null(NodePath(path)) as Node3D
 			if item != null:
 				item.transform = move * item.transform
+		_dress_open_pocket(layer, pocket)
+
+
+## #2290: the padlock hangs on the door with a chain across it (both fall when it is shot), and there is
+## something worth the shot inside.
+func _dress_open_pocket(layer: Node, pocket: Node3D) -> void:
+	var post: Node = layer.get_node_or_null(^"Secret/PadlockPost")
+	if post != null:
+		_remove(post)
+	var lock := layer.get_node_or_null(^"Secret/Padlock") as Node3D
+	var holder: Node = pocket.get_parent()
+	for row: Array in POCKET_STOCK:
+		var item := (row[0] as PackedScene).instantiate() as Node3D
+		item.position = pocket.transform * (row[1] as Vector3)
+		holder.add_child(item)
+	if lock == null:
+		return
+	lock.transform = pocket.transform * Transform3D(Basis.from_scale(Vector3.ONE * PADLOCK_SCALE), PADLOCK_ON_DOOR)
+	lock.add_to_group(PADLOCK_GROUP)
+	var chain := _door_chain()
+	chain.transform = pocket.transform
+	holder.add_child(chain)
+	pocket.connect(&"opened", _drop_lock.bind(lock, chain))
+
+
+func _door_chain() -> Node3D:
+	var chain := Node3D.new()
+	chain.name = "LockChain"
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.2, 0.18, 0.18)
+	iron.metallic = 0.5
+	iron.roughness = 0.55
+	var link := TorusMesh.new()
+	link.inner_radius = 0.055
+	link.outer_radius = 0.1
+	link.material = iron
+	# two runs from the door's edges down to the padlock's shackle
+	for side: float in [-1.0, 1.0]:
+		var from := Vector3(side * 1.2, 2.35, 0.36)
+		var to := Vector3(side * 0.14, 1.9, 0.36)
+		var along: Vector3 = to - from
+		var count: int = int(along.length() / 0.13)
+		for i: int in count + 1:
+			var mi := MeshInstance3D.new()
+			mi.mesh = link
+			mi.position = from + along * (float(i) / count)
+			var flat: float = PI * 0.5 if i % 2 == 0 else 0.25
+			mi.basis = Basis(Vector3.BACK, atan2(along.y, along.x)) * Basis(Vector3.RIGHT, flat) \
+					* Basis.from_scale(Vector3(1.35, 1.0, 1.0))
+			chain.add_child(mi)
+		# the eye each run is bolted to
+		var eye := MeshInstance3D.new()
+		var block := BoxMesh.new()
+		block.size = Vector3(0.22, 0.22, 0.14)
+		block.material = iron
+		eye.mesh = block
+		eye.position = from
+		chain.add_child(eye)
+	return chain
+
+
+func _drop_lock(lock: Node3D, chain: Node3D) -> void:
+	for part: Node in lock.get_children():
+		if part is CollisionObject3D:
+			(part as CollisionObject3D).set_deferred(&"collision_layer", 0)
+	chain.visible = false
+	var fall: Tween = lock.create_tween().set_parallel()
+	fall.tween_property(lock, "position", Vector3(lock.position.x, 0.18, lock.position.z + 0.55), 0.4) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_property(lock, "rotation:x", -PI * 0.5, 0.4)
 
 
 func _place_l2_ledger(gap: Node3D, pit: Node3D) -> void:

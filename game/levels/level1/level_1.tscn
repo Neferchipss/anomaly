@@ -71,6 +71,7 @@ size = Vector3(6, 4, 1.5)
 script = ExtResource("1_level")
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 
 [node name="Onboarding" parent="." instance=ExtResource("20_onboard")]
 
@@ -287,6 +288,7 @@ play_ambience_layer = false
 [node name="LandingDust" parent="." instance=ExtResource("99_landing_dust")]
 
 [node name="Player" parent="." instance=ExtResource("9_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 
 [node name="HUD" parent="." instance=ExtResource("10_hud")]
 
