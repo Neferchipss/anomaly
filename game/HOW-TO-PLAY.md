@@ -60,7 +60,7 @@ Rage fills as you hit weakpoints and parry. When the bar is full, press Activate
 - **Drayman:** break the feed drum on its shoulder to end the gatling; the rear tank bursts for big damage.
 - **Shrike:** shoot the lift core slung underneath, or parry its harpoon back.
 - **Tannoy:** break the horn crown to cut its cables for good. Cabled enemies take less damage except on weakpoints.
-- **The Deadpump:** break the arm joints, grapple up and crack the valves, then cut the cables.
+- **The Deadpump:** break the arm joints, grapple up and crack the valves, cut the cables, then hit the iris.
 
 ## Grapple
 
