@@ -127,7 +127,7 @@ static func shared() -> Settings:
 		# Headless runs (tests) must never touch the player's own file.
 		if headless and FileAccess.file_exists(HEADLESS_PATH):
 			DirAccess.remove_absolute(HEADLESS_PATH)
-		_shared = Settings.new(HEADLESS_PATH if headless else PATH)
+		_shared = new(HEADLESS_PATH if headless else PATH)
 		_shared.load_and_apply()
 	return _shared
 
