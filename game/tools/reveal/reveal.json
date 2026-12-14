@@ -1,6 +1,6 @@
 {"shots": [
   {"name": "grapple_in", "scene": "res://levels/level2/l2_a2_hanging_derrick.tscn", "arena": "l2_a2_hanging_derrick",
-   "seed": 21, "start_s": 0.0, "length_s": 6.0, "gaze": [0, 3, -16],
+   "seed": 21, "start_s": 0.0, "length_s": 5.6, "gaze": [0, 3, -16],
    "start": {"pos": [0, 3.5, 21], "look": [0, 9, 11], "mode": "pistol"},
    "enemies": [
      {"id": "a", "type": "jackal_claw", "pos": [-4, 0, -6]},
@@ -16,17 +16,18 @@
      {"t": 2.9, "do": "engage", "for": 3.6, "who": ["a", "b", "c"], "part": "weak", "tap_s": 0.45}
    ]},
   {"name": "three_kills", "scene": "res://levels/level1/l1_a2_windmill_basin.tscn", "arena": "l1_a2_windmill_basin",
-   "seed": 12, "start_s": 0.0, "length_s": 4.5, "gaze": [0, 3, -16],
+   "seed": 12, "start_s": 0.0, "length_s": 4.0, "gaze": [0, 3, -16],
    "start": {"pos": [0, 0.1, 10], "look": [-5, 1.5, -4], "mode": "pistol"},
    "enemies": [
      {"id": "a", "type": "jackal_claw", "pos": [-5, 0, -4]},
      {"id": "b", "type": "jackal_claw", "pos": [7, 0, -3], "at": 0.4},
-     {"id": "c", "type": "jackal_claw", "pos": [0, 0, -11], "at": 1.0}
+     {"id": "c", "type": "jackal_claw", "pos": [10, 0, -2], "at": 2.0}
    ],
    "player": [
      {"t": 0.5, "do": "engage", "for": 4.0, "who": ["a", "b", "c"], "part": "weak", "tap_s": 0.7},
-     {"t": 0.0, "do": "move", "for": 1.8, "dir": [-0.6, 0.5]},
-     {"t": 1.8, "do": "move", "for": 2.8, "dir": [0.7, 0.4]}
+     {"t": 0.0, "do": "move", "for": 0.6, "dir": [-0.6, 0.5]},
+     {"t": 0.6, "do": "move", "for": 0.9, "dir": [0.9, 0.15]},
+     {"t": 1.5, "do": "move", "for": 2.5, "dir": [0.1, 0.5]}
    ]},
   {"name": "parry", "scene": "res://levels/level3/l3_a1_slanted_bazaar.tscn", "arena": "l3_a1_slanted_bazaar",
    "seed": 33, "start_s": 0.0, "length_s": 4.0, "gaze": [0, 2, 0],
@@ -37,21 +38,22 @@
    "player": [
      {"t": 0.0, "do": "aim", "for": 0.6, "who": ["a"]},
      {"t": 0.6, "do": "parry", "for": 3.0, "who": ["a"]},
-     {"t": 1.5, "do": "engage", "for": 2.7, "who": ["a"], "part": "weak"}
+     {"t": 1.3, "do": "engage", "for": 2.7, "who": ["a"], "part": "weak"},
+     {"t": 1.9, "do": "move", "for": 2.3, "dir": [0.25, 1]}
    ]},
   {"name": "brute_weakpoint", "scene": "res://levels/level4/l4_a2_killing_yard.tscn", "arena": "l4_a2_killing_yard",
-   "seed": 44, "start_s": 0.2, "length_s": 5.0, "gaze": [0, 3, -15],
+   "seed": 44, "start_s": 0.2, "length_s": 4.2, "gaze": [0, 3, -15],
    "start": {"pos": [3, 0.1, 14], "look": [0, 2, 0], "mode": "rifle"},
    "enemies": [
      {"id": "brute", "type": "brute", "pos": [0, 0, -1], "health": 600}
    ],
    "player": [
-     {"t": 0.0, "do": "move", "for": 2.4, "dir": [-1, 0.2]},
+     {"t": 0.0, "do": "move", "for": 1.5, "dir": [-1, 0.2]},
      {"t": 0.3, "do": "engage", "for": 5.7, "who": ["brute"], "part": "weak", "node": "DrumHitbox"},
-     {"t": 2.4, "do": "move", "for": 3.6, "dir": [0.8, 0.5]}
+     {"t": 1.5, "do": "move", "for": 3.6, "dir": [0.8, 0.5]}
    ]},
   {"name": "rage", "scene": "res://levels/level5/l5_a1_furnace_foundry.tscn", "arena": "l5_a1_furnace_foundry",
-   "seed": 55, "start_s": 0.0, "length_s": 7.5, "gaze": [9, 2, -14],
+   "seed": 55, "start_s": 0.0, "length_s": 7.0, "gaze": [9, 2, -14],
    "tune": {"rage_duration_s": 6.0},
    "start": {"pos": [9, 0.1, 12], "look": [9, 1.5, 0], "mode": "pistol", "rage": 100},
    "enemies": [
@@ -67,22 +69,22 @@
      {"t": 0.5, "do": "rage"},
      {"t": 0.8, "do": "engage", "for": 6.7, "who": ["a", "c", "b", "d", "e", "g", "f"], "part": "weak", "tap_s": 0.55},
      {"t": 1.0, "do": "move", "for": 2.0, "dir": [-0.5, 0.8]},
-     {"t": 3.0, "do": "move", "for": 4.5, "dir": [0.7, 0.3]}
+     {"t": 3.0, "do": "move", "for": 2.3, "dir": [0.7, 0.3]}
    ]},
   {"name": "kite_down", "scene": "res://levels/level4/l4_a1_checkpoint_rampart.tscn", "arena": "l4_a1_checkpoint_rampart",
-   "seed": 66, "start_s": 0.0, "length_s": 5.0, "gaze": [0, 4, -10],
+   "seed": 66, "start_s": 0.0, "length_s": 4.3, "gaze": [0, 4, -10],
    "start": {"pos": [0, 0.1, -3], "look": [1, 8, -13], "mode": "rifle"},
    "enemies": [
      {"id": "kite", "type": "scrap_kite", "pos": [1, 9, -13], "flying": true, "health": 90}
    ],
    "player": [
-     {"t": 0.0, "do": "aim", "for": 0.9, "who": ["kite"]},
+     {"t": 0.0, "do": "aim", "for": 2.0, "who": ["kite"]},
      {"t": 0.2, "do": "strafe", "for": 5.8, "amp": 0.7, "period": 3.0},
      {"t": 2.0, "do": "engage", "for": 3.5, "who": ["kite"], "part": "weak", "spread_m": 0.5},
      {"t": 2.0, "do": "jump"}
    ]},
   {"name": "midair_switch", "scene": "res://levels/level2/l2_a1_crusher_pit.tscn", "arena": "l2_a1_crusher_pit",
-   "seed": 77, "start_s": 0.0, "length_s": 6.0, "gaze": [-4, 2, -8],
+   "seed": 77, "start_s": 0.0, "length_s": 5.3, "gaze": [-4, 2, -8],
    "start": {"pos": [3, 0.1, 11.5], "look": [12, 5, 9], "mode": "pistol"},
    "enemies": [
      {"id": "a", "type": "jackal_claw", "pos": [-3, 0, 8]},
@@ -99,7 +101,7 @@
      {"t": 2.0, "do": "move", "for": 3.5, "dir": [-0.3, 1]}
    ]},
   {"name": "slam_dodge", "scene": "res://levels/level5/l5_boss_heart.tscn", "arena": "l5_boss_heart",
-   "seed": 88, "start_s": 0.0, "length_s": 6.5, "gaze": [0, 6, 0],
+   "seed": 88, "start_s": 0.0, "length_s": 4.5, "gaze": [0, 6, 0],
    "start": {"pos": [0, 0.1, 14], "look": [0, 6, 0], "mode": "rifle"},
    "enemies": [],
    "player": [
