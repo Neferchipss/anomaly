@@ -29,6 +29,9 @@ const CAST: Array[Array] = [
 const KITES: Array[Array] = [[330.0, 120.0, 19.0], [520.0, 170.0, 26.0]]
 const KITE_SCENE := "res://enemies/scrap_kite/scrap_kite.tscn"
 const FLICKER_LETTER := 5
+const DUNE_DEPTH := 60.0
+const DUNE_WIDTH := 400.0
+const DUNE_POINTS := 80
 const DamageableScript := preload("res://combat/damageable.gd")
 
 var _elapsed := 0.0
@@ -149,7 +152,7 @@ func _layout() -> void:
 		_kites[i].position = Vector3(_edge_x(-float(KITES[i][0]), depth), y, CAM_POS.z - depth)
 		_kites[i].set_meta(&"base_y", y)
 	if _wreck != null:
-		_wreck.position = Vector3(_edge_x(-190.0, 92.0), -1.0, CAM_POS.z - 92.0)
+		_wreck.position = Vector3(_edge_x(-250.0, 92.0), -0.6, CAM_POS.z - 92.0)
 
 
 ## Puts the letters' lower edge at `SIGN_LETTERS_DESIGN_Y` by lifting them and stretching the scaffold under
@@ -177,25 +180,27 @@ func _build_world() -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "DesertFloor"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(600.0, 400.0)
+	plane.size = Vector2(6000.0, 4000.0)
 	var sand := StandardMaterial3D.new()
 	sand.albedo_color = Color(0.25, 0.13, 0.13)
 	sand.roughness = 1.0
 	sand.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	plane.material = sand
 	ground.mesh = plane
-	ground.position = Vector3(0.0, 0.0, -150.0)
+	ground.position = Vector3(0.0, 0.0, -1900.0)
 	_props_root.add_child(ground)
 
 	_wreck = Node3D.new()
 	_wreck.name = "ColossalWreck"
 	_wreck.set_script(WRECK_SCRIPT)
-	_wreck.set(&"scale_factor", 0.62)
+	_wreck.set(&"scale_factor", 0.66)
 	_wreck.set(&"view_distance_m", 92.0)
 	_wreck.set(&"view_fov_deg", 68.0)
 	var model: Node = WRECK_SCENE.instantiate()
 	_wreck.add_child(model)
 	_props_root.add_child(_wreck)
+	_hide_cables(_wreck)
+	_build_dune()
 
 	_sign = SIGN_SCENE.instantiate() as Node3D
 	_sign.name = "TitleSign"
@@ -214,6 +219,40 @@ func _build_world() -> void:
 		if kite != null:
 			kite.rotation_degrees.y = 200.0
 			_kites.append(kite)
+
+
+## The wreck's cables run towards a player; from the title's camera they are one black fan, so they are cut here.
+func _hide_cables(node: Node) -> void:
+	var mesh_node := node as MeshInstance3D
+	if mesh_node != null and mesh_node.mesh != null:
+		for i: int in mesh_node.mesh.get_surface_count():
+			var source: Material = mesh_node.mesh.surface_get_material(i)
+			var material := mesh_node.get_surface_override_material(i) as ShaderMaterial
+			if source != null and source.resource_name == "wreck_cable" and material != null:
+				material.set_shader_parameter(&"clip_front", -100000.0)
+	for child: Node in node.get_children():
+		_hide_cables(child)
+
+
+## A low line of dunes between the cast and the wreck: the wreck's feet stand behind it.
+func _build_dune() -> void:
+	var strip := SurfaceTool.new()
+	strip.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i: int in DUNE_POINTS + 1:
+		var x: float = (float(i) / DUNE_POINTS - 0.5) * DUNE_WIDTH
+		strip.add_vertex(Vector3(x, 4.0 + 1.1 * sin(x * 0.07) + 0.7 * sin(x * 0.19 + 1.3), 0.0))
+		strip.add_vertex(Vector3(x, -1.0, 0.0))
+	var rock := StandardMaterial3D.new()
+	rock.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rock.cull_mode = BaseMaterial3D.CULL_DISABLED
+	rock.albedo_color = Color("3d181f")
+	var dune := MeshInstance3D.new()
+	dune.name = "Dune"
+	dune.mesh = strip.commit()
+	dune.material_override = rock
+	dune.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dune.position.z = CAM_POS.z - DUNE_DEPTH
+	_props_root.add_child(dune)
 
 
 ## The width of the eight letters and the height of their lower edge, in the sign's own space.

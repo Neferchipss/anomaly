@@ -5,9 +5,9 @@ extends RefCounted
 const VIEWERS := [Vector3(0.0, 2.0, 0.0), Vector3(0.0, 30.0, -30.0), Vector3(115.0, -10.0, -334.0)]
 ## Level 1's wreck stands 75 m up (#1042), which is what the playtest saw floating.
 const LEVELS := {
-	"res://levels/level1/level_1.tscn": {"y": 75.0, "share": 0.35},
-	"res://levels/level2/level_2.tscn": {"y": 75.0, "share": 0.50},
-	"res://levels/level3/level_3.tscn": {"y": 130.0, "share": 0.65},
+	"res://levels/level1/level_1.tscn": {"y": 75.0, "share": 0.62},
+	"res://levels/level2/level_2.tscn": {"y": 75.0, "share": 0.80},
+	"res://levels/level3/level_3.tscn": {"y": 130.0, "share": 1.0},
 }
 
 var _failed: Array[String] = []
@@ -32,7 +32,7 @@ func test_ridge_hides_the_wreck_base_in_levels_1_to_3() -> void:
 
 func _check(path: String, wreck: Node3D) -> void:
 	var want: Dictionary = LEVELS[path]
-	# Size and direction in the sky are unchanged.
+	# Size and direction in the sky: one step bigger per level (2026-12-14).
 	if not is_equal_approx(wreck.position.y, want["y"]) or not is_equal_approx(wreck.get("scale_factor"), want["share"]):
 		fail("%s: the wreck moved or changed size" % path)
 	var ridge: MeshInstance3D = wreck.get_node_or_null("Ridge") as MeshInstance3D
