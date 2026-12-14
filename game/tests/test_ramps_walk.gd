@@ -45,6 +45,9 @@ func _walk_all(path: String, ramps: Array) -> void:
 		if node is Arena:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 	tree.root.add_child(scene)
+	for node: Node in scene.find_children("*", "Node3D", true, false):
+		if node is BossHeartStage:
+			node.set_process(false)  # same for the boss since #2331: its arms knock the walker about
 	for i: int in 4:
 		await tree.physics_frame
 	var player: CharacterBody3D = scene.find_child("Player", true, false) as CharacterBody3D
