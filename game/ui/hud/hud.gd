@@ -20,7 +20,7 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 ## Child layers drawn apart from the HUD root, hidden with it under a menu (#1834).
 const OVERLAY_PATHS: Array[NodePath] = [
 	^"DamageNumbers", ^"StoryCaptions", ^"LedgerToast", ^"ToolGetCard", ^"ParryFeedback",
-	^"Root/Crosshair",
+	^"Root/Crosshair", ^"ItemObtainedScreen",
 ]
 const MODE_NAMES: Dictionary[StringName, String] = {
 	&"pistol": "PISTOL",
@@ -96,8 +96,6 @@ func _ready() -> void:
 	if pause_menu != null and pause_menu.has_signal(&"pause_changed"):
 		pause_menu.connect(&"pause_changed", _on_pause_changed)
 	_input_device.changed.connect(_on_device_changed)
-	_item_screen.opened.connect(_update_menu_cover)
-	_item_screen.closed.connect(_update_menu_cover)
 	# An enemy's entrance is a cut away from the player's eyes: no HUD over it (#2019).
 	var intro: EnemyIntro = get_node_or_null(^"EnemyIntro") as EnemyIntro
 	if intro != null:
@@ -109,7 +107,9 @@ func _ready() -> void:
 	_hints.flash_source = _screen_edge_fx
 	_root.add_child(_hints)
 	_lessons = LessonPromptScript.new()
-	_lessons.card = _tool_get_card
+	# Tool lessons wait while a new-tool plate is up (#2299); the Rage bar is its own prompt.
+	_lessons.card = _item_screen
+	_item_screen.lessons = _lessons
 	_root.add_child(_lessons)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()

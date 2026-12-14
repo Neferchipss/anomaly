@@ -1,0 +1,13 @@
+{
+  "scene": "res://tests/task_2299_proof.tscn",
+  "output_dir": "res://proof_out",
+  "clip": {
+    "name": "task-2299-pickup",
+    "direct": true,
+    "duration_s": 7.0,
+    "fps": 12,
+    "width": 640,
+    "render_width": 1280,
+    "render_height": 720
+  }
+}
