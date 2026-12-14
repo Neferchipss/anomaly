@@ -44,6 +44,10 @@ SceneLoader="*res://core/scene_loader.gd"
 SaveSlots="*res://autoload/save_slots.gd"
 Splash="*res://ui/splash/splash_gate.gd"
 
+[gui]
+
+theme/custom_font="res://ui/kit/fonts/default_font.tres"
+
 [input]
 
 move_forward={
