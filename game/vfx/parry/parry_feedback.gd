@@ -22,6 +22,8 @@ const RING_S := 0.3
 const SLAM_S := 0.07
 const KNOCK_META := &"parry_knock"
 const PERFECT_TILT := -0.14
+## The word slams in from this size; it must never hide the enemy for more than a blink.
+const PERFECT_SLAM := 1.5
 
 var _flash: Control
 var _words: Control
@@ -92,10 +94,9 @@ func _ready() -> void:
 	Events.parry_succeeded.connect(_on_parry_succeeded)
 
 
-func _make_label(text: String, font_size: int) -> Label:
-	var label := Label.new()
+func _make_label(text: String, font_size: int) -> ComicWord:
+	var label := ComicWord.new()
 	label.text = text
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", BONE)
 	label.add_theme_color_override(&"font_outline_color", INK)
@@ -203,10 +204,12 @@ func _spawn_perfect(streak: int) -> void:
 		_perfect_label.queue_free()
 	var shown: int = maxi(streak, 1)
 	var text: String = "PERFECT" if shown == 1 else "PERFECT x%d" % shown
-	_perfect_label = _make_label(text, 88 + 24 * mini(shown - 1, 2))
+	_perfect_label = _make_label(text, 56 + 8 * mini(shown - 1, 2))
 	_perfect_label.name = "Perfect"
+	(_perfect_label as ComicWord).burst_fill = INK
+	(_perfect_label as ComicWord).burst_rim = CYAN
 	_perfect_label.add_theme_color_override(&"font_color", CYAN)
-	_perfect_label.add_theme_constant_override(&"outline_size", 22)
+	_perfect_label.add_theme_constant_override(&"outline_size", 14)
 	_perfect_label.add_theme_color_override(&"font_shadow_color", INK)
 	_perfect_label.add_theme_constant_override(&"shadow_offset_x", 9)
 	_perfect_label.add_theme_constant_override(&"shadow_offset_y", 9)
@@ -214,9 +217,9 @@ func _spawn_perfect(streak: int) -> void:
 	_words.add_child(_perfect_label)
 	var half: Vector2 = _perfect_label.get_minimum_size() * 0.5
 	_perfect_label.pivot_offset = half
-	_perfect_label.position = _contact - half + Vector2(0.0, -90.0)
+	_perfect_label.position = _contact - half + Vector2(0.0, -150.0)
 	_perfect_label.rotation = PERFECT_TILT
-	_perfect_label.scale = Vector2.ONE * 2.2
+	_perfect_label.scale = Vector2.ONE * PERFECT_SLAM
 	_perfect_age = 0.0
 
 
@@ -261,7 +264,9 @@ func _knock(attacker: Node, metres: float, perfect: bool) -> void:
 
 
 func _spawn_clang(attacker: Node) -> void:
-	var label: Label = _make_label("CLANG!", 72)
+	var label: ComicWord = _make_label("CLANG!", 72)
+	label.burst_fill = INK
+	label.burst_rim = CYAN
 	label.rotation = deg_to_rad(-8.0)
 	_words.add_child(label)
 	var pos: Vector2 = get_viewport().get_visible_rect().size * 0.5 + Vector2(-120.0, -150.0)
@@ -319,7 +324,7 @@ func _step_fx(delta: float) -> void:
 	if _perfect_label != null:
 		_perfect_age += delta
 		var life: float = Tune.data.parry_perfect_word_s
-		_perfect_label.scale = Vector2.ONE * lerpf(2.2, 1.0, clampf(_perfect_age / SLAM_S, 0.0, 1.0))
+		_perfect_label.scale = Vector2.ONE * lerpf(PERFECT_SLAM, 1.0, clampf(_perfect_age / SLAM_S, 0.0, 1.0))
 		_perfect_label.modulate.a = clampf((life - _perfect_age) / 0.12, 0.0, 1.0)
 		if _perfect_age >= life:
 			_perfect_label.queue_free()
