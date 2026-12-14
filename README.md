@@ -8,7 +8,7 @@ A fast, gory comic-book shooter through a scrap wasteland built around a colossa
 - **Rage:** fill the Rage meter, then unleash it to hit everything hard and dash.
 
 ## Play it
-There is no Windows build on the Releases page yet, so build it yourself (see Run from source). The steps for exporting a build are in [kb/guides/release.md](kb/guides/release.md).
+If you were given `DEADPUMP.exe`, copy it to your PC and run it. If Windows warns, choose **More info**, then **Run anyway**. It needs a graphics card with Vulkan. The full guide is [game/HOW-TO-PLAY.md](game/HOW-TO-PLAY.md). To build it yourself, see Run from source and [kb/guides/release.md](kb/guides/release.md).
 
 Keyboard and mouse come first; a gamepad also works. Every action can be rebound.
 

@@ -1,5 +1,22 @@
 # DEADPUMP: how to play
 
+## Start the game
+
+1. Copy `DEADPUMP.exe` to the PC. That one file is the whole game; nothing to install.
+2. Run it. If Windows warns "Windows protected your PC", choose **More info**, then **Run anyway**.
+3. It needs a graphics card with Vulkan support.
+
+## New Game
+
+**NEW GAME** on the title screen plays the opening, then drops you into Level 1. Hold any key or button to skip it. Once you have a save, the title screen also offers **CONTINUE**, and New Game asks before it starts over. You can replay the opening from Credits.
+
+## Levels
+
+1. **Outskirts to the Junkyard:** you start with the pistol and assault rifle. Rage unlocks in the Windmill Basin, and you pick up the grapple after it.
+2. **Junkyard to the Street:** you pick up the volley gun on the way into the Slanted Bazaar, and the satchel charge on the way out.
+3. **Outpost into the Factory**
+4. **The Deadpump:** the final boss.
+
 ## Controls
 
 Keyboard and mouse first. Every action can be rebound in the Options menu.
@@ -25,7 +42,7 @@ Pause: Escape, or Start on a gamepad.
 
 - **Pistol (1):** hits weakpoints at any range.
 - **Assault rifle (2):** sweeping fire that clears packs at mask height.
-- **Volley (3):** a close, wide burst for rear tanks.
+- **Volley (3):** a close, wide burst for rear tanks. You find it in Level 2.
 
 ## Rage
 
@@ -38,15 +55,16 @@ Rage fills as you hit weakpoints and parry. When the bar is full, press Activate
 
 ## Enemies
 
-- **Jackal Claw:** shoot the mask. Parry its two-swipe combo.
-- **Jackal Pouncer:** shoot the pressure bottles on its back while it crouches or leaps, or parry the leap.
-- **Brute:** break the feed drum on its shoulder to end the gatling; the rear tank bursts for big damage.
-- **Scrap Kite:** shoot the lift core slung underneath, or parry its harpoon back.
-- **Herald:** break the horn crown to cut its cables for good. Cabled enemies take less damage except on weakpoints.
+- **Muzzle:** shoot the mask. Parry its two-swipe combo.
+- **Springheel:** shoot the pressure bottles on its back while it crouches or leaps, or parry the leap.
+- **Drayman:** break the feed drum on its shoulder to end the gatling; the rear tank bursts for big damage.
+- **Shrike:** shoot the lift core slung underneath, or parry its harpoon back.
+- **Tannoy:** break the horn crown to cut its cables for good. Cabled enemies take less damage except on weakpoints.
+- **The Deadpump:** break the arm joints, grapple up and crack the valves, then cut the cables.
 
 ## Grapple
 
-The grapple is one press. Press Grapple while you look at a placed grapple point within 25 m that you can see, and it pulls you to it. Pressing `jump` during the pull lets go early and throws you upward, and you keep your speed. The same point locks for 2 seconds after you use it. You can shoot, reload and parry while you are pulled.
+The grapple is one press. Press Grapple while you look at a placed grapple point within 25 m that you can see, and it pulls you to it. Pressing Jump during the pull lets go early and throws you upward, and you keep your speed. The same point locks for 2 seconds after you use it. You can shoot, reload and parry while you are pulled.
 
 ## Satchel charge
 
