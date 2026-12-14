@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="31_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="32_hook"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
+[ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [ext_resource type="PackedScene" path="res://levels/pump_cables/level_1_cables.tscn" id="2138_cables"]
 
@@ -244,5 +245,9 @@ max_distance = 40.0
 script = ExtResource("891_emitter")
 sound_id = &"sfx_amb_windmill_loop"
 follow_path = NodePath("../A2WindmillBasin/Geometry/CentralTurbine/TurbineRotor")
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("2079_ambient")
+level_key = &"l1"
 
 [node name="PumpCables" parent="." instance=ExtResource("2138_cables")]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://levels/level4/level_4.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
 [ext_resource type="PackedScene" path="res://levels/level4/l4_dressing.tscn" id="16_dress"]
 [ext_resource type="PackedScene" path="res://levels/level4/l4_ledger_layer.tscn" id="17_ledger"]
+[ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(4, 4, 2)
@@ -313,3 +314,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -1)
 [node name="JackalClawAudio" parent="." instance=ExtResource("a2_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("a3_pouncer_audio")]
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("2079_ambient")
+level_key = &"l4"

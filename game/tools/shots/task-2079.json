@@ -1,0 +1,10 @@
+{
+  "scene": "res://levels/proof/ambient_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1284,
+  "height": 2180,
+  "initial_settle_frames": 900,
+  "shots": [
+    { "name": "task-2079-levels-a", "position": [0, 0, 5], "look_at": [0, 0, 0], "settle_frames": 30 }
+  ]
+}

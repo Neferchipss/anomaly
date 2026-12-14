@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/level_5.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_c5a_breach_intake.tscn" id="3_c5a"]
@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="a3_pouncer_audio"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 [ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
+[ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [sub_resource type="StandardMaterial3D" id="m_wall"]
 albedo_color = Color(0.24, 0.25, 0.27, 1)
@@ -146,3 +147,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
 [node name="JackalClawAudio" parent="." instance=ExtResource("a2_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("a3_pouncer_audio")]
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("2079_ambient")
+level_key = &"l5"
