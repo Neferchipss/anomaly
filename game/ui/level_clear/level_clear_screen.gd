@@ -8,6 +8,7 @@ signal closed()
 signal main_menu_requested()
 signal next_level_requested(scene_path: String)
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const GROUP_END_CARD := &"end_card"
 
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -46,8 +47,6 @@ var scene_exists: Callable = ResourceLoader.exists
 
 var _is_open: bool = false
 var _next_scene: String = ""
-var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
-var _has_saved_mouse_mode: bool = false
 ## Scene the Upgrades button opens (tests swap in a stand-in).
 var upgrades_scene_path: String = UPGRADES_SCENE_PATH
 ## Where the strip reads Marks from (tests swap in a private `Ledger`).
@@ -103,8 +102,7 @@ func _exit_tree() -> void:
 		return
 	_is_open = false
 	get_tree().paused = false
-	if _has_saved_mouse_mode:
-		Input.mouse_mode = _previous_mouse_mode
+	MouseOwnerScript.release(self, true)
 
 
 func _input(event: InputEvent) -> void:
@@ -156,10 +154,8 @@ func open(level_id: StringName, time_sec: float) -> void:
 	_is_open = true
 	UiSfx.play(&"level_clear_sting")
 	MenuMusic.level_clear()
-	_previous_mouse_mode = Input.mouse_mode
-	_has_saved_mouse_mode = true
 	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseOwnerScript.hold(self)
 
 	var best: float = Progress.shared().best_time(level_id)
 	_level_name.text = String(LEVEL_NAMES.get(level_id, String(level_id).capitalize())).to_upper()
@@ -316,8 +312,7 @@ func _fit_to_viewport() -> void:
 func _leave(scene_path: String) -> void:
 	_is_open = false
 	MenuMusic.fade_out()
-	# Do not restore a captured mouse when the old level is torn down.
-	_has_saved_mouse_mode = false
+	MouseOwnerScript.release(self, true)
 	_root.visible = false
 	get_tree().paused = false
 	closed.emit()

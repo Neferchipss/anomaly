@@ -9,6 +9,7 @@ extends Node3D
 signal opened()
 signal closed()
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
 const UPGRADES_SCENE_PATH := "res://ui/skills/upgrades_screen.tscn"
 const PLAYER_GROUP := &"player"
@@ -27,7 +28,6 @@ var upgrades_scene_path: String = UPGRADES_SCENE_PATH
 
 var _prompt: Label3D
 var _screen: Node
-var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _gamepad: bool = false
 
 
@@ -56,6 +56,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	InteractGate.unregister_prompt(self)
 	if is_instance_valid(_screen):
+		MouseOwnerScript.release(self, true)
 		_release()
 
 
@@ -107,8 +108,7 @@ func use() -> Node:
 		screen.set("skills", skills)
 	_screen = screen
 	add_child(screen)
-	_previous_mouse_mode = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseOwnerScript.hold(self)
 	get_tree().paused = true
 	if screen.has_signal(&"closed"):
 		screen.connect(&"closed", _on_screen_closed)
@@ -137,7 +137,7 @@ func _release() -> void:
 	_screen = null
 	if is_inside_tree():
 		get_tree().paused = false
-		Input.mouse_mode = _previous_mouse_mode
+		MouseOwnerScript.release(self)
 	if is_instance_valid(screen):
 		screen.queue_free()
 
