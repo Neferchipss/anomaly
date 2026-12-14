@@ -10,8 +10,10 @@ const PAGES: Array = [
 	[
 		["level1/level_1", Vector3(3, -9.5, -212), Vector3(4, -5.0, -208), Vector3(-1, -4.5, -220), 9.6, "L1 basin: sand, windmill, rags, cable ends", ""],
 		["level2/level_2", Vector3(0, 0.1, 9), Vector3(3, 5.0, 13), Vector3(0, 9.0, -5), 5.0, "L2 derrick: scraps, crane sparks, chains, birds after a shot", "shoot"],
-		["level2/level_2", Vector3(0, -4.4, -50), Vector3(1.0, -2.5, -50), Vector3(0, 1.0, -62), 5.0, "L2 street: laundry and scraps", ""],
-		["level3/level_3", Vector3(0, 5.1, -68), Vector3(3, 8.0, -66), Vector3(-5, 8.5, -86), 4.0, "L3 yard: awnings, washing line, paper", ""],
+		["level2/level_2", Vector3(0, -4.4, -40), Vector3(1.5, -1.0, -33), Vector3(0, 1.8, -52), 5.0, "L2 street: laundry and scraps", ""],
+		["level3/level_3", Vector3(0, 5.1, -68), Vector3(3, 8.0, -66), Vector3(-5, 8.5, -86), 4.0, "L3 yard: washing line, paper", ""],
+		["level3/level_3", Vector3(0, 12.1, -4), Vector3(4, 14.5, -8), Vector3(-8, 12.0, -34), 4.0, "L3 rampart: awnings and paper", ""],
+		["level1/level_1", Vector3(0, 0.1, -2), Vector3(0, 4.0, -2), Vector3(-14, 11.0, -80), 9.6, "L1 ridge: dust devil, sand, rags", ""],
 	],
 	[
 		["level3/level_3", Vector3(0, 12.1, -4), Vector3(0, 27, -6), Vector3(18, 75, -300), 4.0, "L3 sky: lightning behind the wreck (second frame)", "bolt"],
