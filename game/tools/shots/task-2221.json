@@ -1,0 +1,8 @@
+{
+  "scene": "res://levels/level1/l1_a1_dry_cistern.tscn",
+  "output_dir": "res://proof_out",
+  "plain": true,
+  "shots": [
+    { "name": "task-2221-closet", "position": [-9.6, 1.75, -0.4], "look_at": [-12.6, 1.2, -1.4] }
+  ]
+}
