@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/level_5.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://levels/level5/l5_c5a_breach_intake.tscn" id="3_c5a"]
@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="a3_pouncer_audio"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 [ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
+
+[ext_resource type="Script" path="res://art/env/level5/l5_dress_joins.gd" id="40_joins"]
 
 [sub_resource type="StandardMaterial3D" id="m_wall"]
 albedo_color = Color(0.24, 0.25, 0.27, 1)
@@ -121,6 +123,9 @@ material = SubResource("m_wall")
 [node name="StubOpening" type="CSGBox3D" parent="CatwalkPatch/BackWall"]
 operation = 2
 size = Vector3(5.2, 8, 1.4)
+
+[node name="JoinDressing" type="Node3D" parent="."]
+script = ExtResource("40_joins")
 
 [node name="TraversalAmbience" parent="." instance=ExtResource("90_ambience")]
 bed = &"wreck_interior"

@@ -5,6 +5,8 @@
 
 [node name="HeroShot" type="Node3D"]
 script = ExtResource("1_hero")
+metadata/shift_deg = 19.0
+metadata/card_back_m = 1.0
 metadata/plate_at = 2.55
 
 [node name="Kite" type="Node3D" parent="."]

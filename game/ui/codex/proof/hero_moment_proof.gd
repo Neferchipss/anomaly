@@ -36,6 +36,8 @@ func _process(_delta: float) -> void:
 		_enemy.queue_free()
 	rig_camera.make_current()
 	var id: StringName = &"brute" if state == 3 else &"jackal_claw"
+	if state >= 10: # #2116: states 10..14 = the card of each enemy, over its own hero shot
+		id = [&"jackal_claw", &"jackal_pouncer", &"scrap_kite", &"brute", &"herald"][state - 10]
 	_enemy = (load(CodexEntries.find(id)["scene"]) as PackedScene).instantiate()
 	_enemy.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(_enemy)
@@ -55,3 +57,43 @@ func _process(_delta: float) -> void:
 		t += 0.05
 	if intro.is_card_shown():
 		intro._process(0.6) # the key hint
+	if state >= 10:
+		_measure(intro, id)
+
+
+## #2116: mean luminance of the enemy (where the lit pass has pixels) against everything else, from what
+## the window shows. Printed as `LIT_BRIGHTNESS <id> enemy=.. background=.. ratio=..`.
+func _measure(intro: EnemyIntro, id: StringName) -> void:
+	for _i: int in 12:
+		await RenderingServer.frame_post_draw
+	if intro._lit == null:
+		return
+	var mask: Image = intro._lit.texture.get_image()
+	var screen: Image = get_viewport().get_texture().get_image()
+	if mask == null or screen == null:
+		return
+	screen.resize(mask.get_width(), mask.get_height())
+	var enemy := 0.0
+	var other := 0.0
+	var n_enemy := 0
+	var n_other := 0
+	for y: int in range(0, mask.get_height(), 2):
+		for x: int in range(0, mask.get_width(), 2):
+			var c: Color = screen.get_pixel(x, y)
+			var luma: float = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+			if mask.get_pixel(x, y).a > 0.5:
+				enemy += luma
+				n_enemy += 1
+			elif x > mask.get_width() * 0.45: # the free right side, clear of the plates
+				other += luma
+				n_other += 1
+	if n_enemy == 0 or n_other == 0:
+		print("LIT_BRIGHTNESS %s no enemy pixels" % id)
+		return
+	var line := "LIT_BRIGHTNESS %s enemy=%.3f background=%.3f ratio=%.2f" % [id, enemy / n_enemy, other / n_other,
+			(enemy / n_enemy) / maxf(other / n_other, 0.0001)]
+	print(line)
+	var file := FileAccess.open(ProjectSettings.globalize_path("res://proof_out/lit_brightness_%s.txt" % id),
+			FileAccess.WRITE)
+	if file != null:
+		file.store_line(line)

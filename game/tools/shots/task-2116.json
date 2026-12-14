@@ -1,0 +1,15 @@
+{
+  "scene": "res://tools/shots/task_2116_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 600,
+  "default_settle_frames": 600,
+  "shots": [
+    { "name": "task-2116-1-claw", "position": [0, 1.7, 0], "look_at": [0, 1.2, -7], "fov": 68 },
+    { "name": "task-2116-2-pouncer", "position": [2, 1.7, 0], "look_at": [2, 1.2, -7], "fov": 68 },
+    { "name": "task-2116-3-kite", "position": [4, 1.7, 0], "look_at": [4, 1.2, -7], "fov": 68 },
+    { "name": "task-2116-4-brute", "position": [6, 1.7, 0], "look_at": [6, 1.2, -7], "fov": 68 },
+    { "name": "task-2116-5-herald", "position": [8, 1.7, 0], "look_at": [8, 1.2, -7], "fov": 68 }
+  ]
+}
