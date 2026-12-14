@@ -32,6 +32,7 @@ const MISSES_LET_THROUGH := 5
 const ENGAGED_LET_THROUGH_S := 45.0
 const GATE_WIDTH_M := 12.0
 const GATE_HEIGHT_M := 3.0
+const FRAME_HEIGHT_M := 6.6
 ## The gate stands this far in front of the Claw (local +Z).
 const GATE_Z := 0.6
 const OPEN_LIFT_M := 3.4
@@ -248,9 +249,10 @@ func _build_gate() -> void:
 		while bolt < half - 0.4:
 			_box(_gate, Vector3(0.08, 0.08, 0.04), Vector3(bolt, y, 0.1), iron)
 			bolt += 1.04
-	# fixed guide posts the gate slides up between
+	# the frame the gate slides up in: two guide posts and the beam that carries it
 	for side: float in [-1.0, 1.0]:
-		_box(body, Vector3(0.36, 4.2, 0.36), Vector3(side * (half - 0.18), 2.1, 0.0), iron)
+		_box(body, Vector3(0.36, FRAME_HEIGHT_M, 0.36), Vector3(side * (half - 0.18), FRAME_HEIGHT_M * 0.5, 0.22), iron)
+	_box(body, Vector3(GATE_WIDTH_M, 0.4, 0.4), Vector3(0.0, FRAME_HEIGHT_M, 0.22), rust)
 
 
 func _paint(color: Color) -> ShaderMaterial:

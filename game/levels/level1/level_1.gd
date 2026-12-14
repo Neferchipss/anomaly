@@ -92,10 +92,9 @@ const LEDGER_SPOTS: Dictionary = {
 	# #1976: stood in mid-air; rests on the floor by the wall.
 	"Props/CulvertLampCable": Vector3(-5.5, 1.11, -55.0),
 	# #1976: was inside the wrecked truck.
-	"Props/CulvertDrumBulkhead": Vector3(-5.3, 0.0, -31.0),
+	"Props/CulvertDrumBulkhead": Vector3(-5.3, 0.0, -34.2), # #2290: behind the padlocked pocket
 	"Props/CulvertJarLedge": Vector3(5.0, 0.0, -52.0),
-	# #2290: behind the padlocked pocket, not inside it
-	"Remnants/R1_RationTag": Vector3(5.0, 0.0, -34.2),
+	"Remnants/R1_RationTag": Vector3(5.0, 0.0, -31.0),
 	"Remnants/R2_Boot": Vector3(-5.0, 0.0, -67.0),
 	"Remnants/R4_WorkCard": Vector3(5.0, 0.0, -96.0),
 	"Toys/VistaSign": Vector3(-5.2, 0.0, -40.0),
@@ -112,8 +111,9 @@ const OPEN_POCKET: Array[String] = [
 	"Secret/Pocket", "Secret/Padlock", "Secret/PadlockPost", "Secret/RemnantSpot",
 	"Props/PocketCrate", "Props/PocketJar",
 ]
-## #2290: its door faces the player coming up the hall, the padlock on it.
-const OPEN_POCKET_NEW := Transform3D(Basis.IDENTITY, Vector3(4.5, 0.0, -29.0))
+## #2290: on the west side (the pump cable runs up the east), its door facing the player coming up the
+## hall, the padlock on it.
+const OPEN_POCKET_NEW := Transform3D(Basis.IDENTITY, Vector3(-4.5, 0.0, -29.0))
 ## The padlock on the door (pocket local), drawn larger so it reads from the hall.
 const PADLOCK_ON_DOOR := Vector3(0.0, 1.25, 0.38)
 const PADLOCK_SCALE := 1.8
