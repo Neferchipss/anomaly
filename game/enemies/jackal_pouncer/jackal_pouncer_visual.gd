@@ -14,6 +14,7 @@ const BOTTLE_LEFT := &"bottle_left"
 const BOTTLE_RIGHT := &"bottle_right"
 const BOTTLE_BONE := &"spine_03"
 const HEAD_BONE := &"head"
+const TELL_AT_REST := Vector3(0.0, 1.56, -0.5)
 const CORKSCREW_SPIN_RAD := 22.0
 
 const ANIM_IDLE := &"idle"
@@ -404,7 +405,8 @@ func _build_tell() -> void:
 	var tell := ParryTell.new()
 	tell.name = "ParryTell"
 	var rest: Transform3D = _skeleton.get_bone_global_rest(bone)
-	tell.position = rest.affine_inverse() * Vector3(0.0, 0.3, -0.25)
+	# Between the eyes, in the rest pose: the head bone is 1.46 m up, the snout points to -Z.
+	tell.position = rest.affine_inverse() * TELL_AT_REST
 	tell.glint_size_m = 0.45
 	tell.light_energy = 1.0
 	var meshes: Array[MeshInstance3D] = [_body_mesh]

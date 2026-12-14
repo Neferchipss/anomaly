@@ -81,10 +81,21 @@ func _ready() -> void:
 	UiSfx.hook(self)
 	get_viewport().size_changed.connect(_fit_to_viewport)
 	_fit_to_viewport()
+	visibility_changed.connect(_sync_music)
+	tree_exiting.connect(MenuMusic.stop_track.bind(MenuMusic.CREDITS))
+
+
+## The credits theme follows the page, however it is shown or hidden.
+func _sync_music() -> void:
+	if is_visible_in_tree():
+		MenuMusic.credits()
+	else:
+		MenuMusic.stop_track(MenuMusic.CREDITS)
 
 
 func open() -> void:
 	visible = true
+	_sync_music()
 	_scroll.scroll_vertical = 0
 	_back_button.grab_focus()
 

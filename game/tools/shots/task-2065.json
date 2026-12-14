@@ -1,0 +1,23 @@
+{
+ "scene": "res://levels/proof/wreck_horizon_l2.tscn",
+ "output_dir": "res://proof_out",
+ "width": 960,
+ "height": 540,
+ "shots": [
+  {
+   "name": "task-2065-l2-grapple",
+   "position": [
+    -7,
+    9.5,
+    -37
+   ],
+   "look_at": [
+    -7,
+    139.5,
+    -737
+   ],
+   "fov": 68,
+   "settle_frames": 45
+  }
+ ]
+}

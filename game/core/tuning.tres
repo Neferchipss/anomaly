@@ -423,6 +423,7 @@ grapple_arrival_speed_ratio = 0.6
 grapple_exit_speed_scale = 0.8
 grapple_exit_speed_min_mps = 13.0
 grapple_exit_hop_mps = 4.0
+grapple_hop_window_s = 0.15
 grapple_early_release_min_s = 0.15
 grapple_early_release_lift_mps = 5.0
 grapple_cooldown_s = 0.0
