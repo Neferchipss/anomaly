@@ -14,14 +14,16 @@ const PALE := Color("#e9e4ff")
 ## Shoulder of a back arm (x mirrored), and where its blade points, in model space, when built.
 const ARM_PIVOT := Vector3(0.30, 1.24, 0.07)
 ## World direction from the shoulder to the blade once it is forward (x mirrored).
-const ARM_AIM := Vector3(0.55, 0.55, -0.45)
+const ARM_AIM := Vector3(0.45, 0.4, -0.8)
+## World direction the pale blades hook toward once forward (x mirrored): ahead, in toward the head.
+const BLADE_AIM := Vector3(-0.5, -0.4, -0.77)
 const JAW_PIVOT := Vector3(0.0, 1.38, -0.22)
 const JAW_OPEN_RAD := 0.5
-const CURL_RAD := 1.9
+const CURL_RAD := 0.9
 const KNUCKLE_M := 0.06
 
 var _skeleton: Skeleton3D
-var _arms: Array = [] # [pivot Node3D, frame Node3D, built direction, aim]
+var _arms: Array = [] # [pivot Node3D, frame Node3D, built direction, aim, wrist Node3D, blade axis, blade aim]
 var _jaw: Node3D
 var _teeth: Array[Node3D] = []
 
@@ -41,7 +43,10 @@ func apply(claws_forward: float, jaw_open: float) -> void:
 		var aim: Vector3 = (frame.global_basis.orthonormalized().inverse() * (arm[3] as Vector3)).normalized()
 		var turn := Quaternion((arm[2] as Vector3), aim)
 		(arm[0] as Node3D).quaternion = Quaternion.IDENTITY.slerp(turn, clampf(claws_forward, 0.0, 1.0))
-		(arm[0] as Node3D).scale = Vector3.ONE
+		var wrist: Node3D = arm[4]
+		var held: Basis = frame.global_basis.orthonormalized() * (arm[0] as Node3D).basis
+		var bend := Quaternion((arm[5] as Vector3), (held.inverse() * (arm[6] as Vector3)).normalized())
+		wrist.quaternion = Quaternion.IDENTITY.slerp(bend, clampf(claws_forward, 0.0, 1.0))
 	if _jaw != null:
 		_jaw.rotation.x = -JAW_OPEN_RAD * jaw_open
 	for tooth: Node3D in _teeth:
@@ -97,7 +102,7 @@ func _rebuild(body: MeshInstance3D) -> void:
 		var back_claw := true
 		for v: int in tri:
 			var p: Vector3 = verts[v]
-			back_claw = back_claw and absf(p.x) > 0.31 and p.y > 0.55 and p.y < 1.25 and colours[v].b > colours[v].r
+			back_claw = back_claw and absf(p.x) > 0.31 and p.y > 0.55 and p.y < 1.36 and colours[v].b > colours[v].r
 		if back_claw:
 			claws[0 if verts[tri[0]].x < 0.0 else 1].append_array(tri)
 		elif jaw_verts.has(tri[0]):
@@ -131,7 +136,8 @@ func _rebuild(body: MeshInstance3D) -> void:
 			var tri: PackedInt32Array = (claws[side] as PackedInt32Array).slice(t * 3, t * 3 + 3)
 			if colours[tri[0]].b > 0.75:
 				pale.append_array(tri)
-			else:
+			# (The slate struts the arms hung from are dropped: swung forward they float loose.)
+			elif colours[tri[0]].s > 0.2:
 				rest.append_array(tri)
 		var part := MeshInstance3D.new()
 		part.name = "BackClaw_%s" % ("L" if side == 0 else "R")
@@ -139,22 +145,41 @@ func _rebuild(body: MeshInstance3D) -> void:
 		var tip := Vector3.ZERO
 		for v: int in pale:
 			tip += verts[v] / float(pale.size())
-		for group: PackedInt32Array in [rest, pale]:
-			if group.is_empty():
-				continue
-			_add_static(part_mesh, verts, normals, uvs, group)
-			var paint := material
-			if group == pale:
-				paint = material.duplicate() as ShaderMaterial
-				paint.set_shader_parameter(&"emissive_enabled", true)
-				paint.set_shader_parameter(&"emissive_color", PALE)
-				paint.set_shader_parameter(&"emissive_energy", 0.55)
-				paint.set_shader_parameter(&"emissive_lighting_weight", 0.6)
-			part_mesh.surface_set_material(part_mesh.get_surface_count() - 1, paint)
+		# The claw head bends at its end nearest the shoulder; its axis runs out to the blade points.
+		var by_reach: Array = Array(pale)
+		by_reach.sort_custom(func(a: int, b: int) -> bool:
+			return verts[a].distance_squared_to(pivot_at) < verts[b].distance_squared_to(pivot_at))
+		var tenth: int = maxi(1, by_reach.size() / 10)
+		var wrist_at := Vector3.ZERO
+		var points := Vector3.ZERO
+		for i: int in tenth:
+			wrist_at += verts[by_reach[i]] / float(tenth)
+			points += verts[by_reach[by_reach.size() - 1 - i]] / float(tenth)
+		var wrist := Node3D.new()
+		wrist.name = "Wrist_%s" % ("L" if side == 0 else "R")
+		wrist.position = wrist_at - pivot_at
+		pivot.add_child(wrist)
+		if not rest.is_empty():
+			_add_static(part_mesh, verts, normals, uvs, rest)
+			part_mesh.surface_set_material(0, material)
 		part.mesh = part_mesh
 		part.position = -pivot_at
 		pivot.add_child(part)
-		_arms.append([pivot, frame, (tip - pivot_at).normalized(), (ARM_AIM * mirror).normalized()])
+		var glint := material.duplicate() as ShaderMaterial
+		glint.set_shader_parameter(&"emissive_enabled", true)
+		glint.set_shader_parameter(&"emissive_color", PALE)
+		glint.set_shader_parameter(&"emissive_energy", 0.55)
+		glint.set_shader_parameter(&"emissive_lighting_weight", 0.6)
+		var head_mesh := ArrayMesh.new()
+		_add_static(head_mesh, verts, normals, uvs, pale)
+		head_mesh.surface_set_material(0, glint)
+		var blade := MeshInstance3D.new()
+		blade.name = "Blade_%s" % ("L" if side == 0 else "R")
+		blade.mesh = head_mesh
+		blade.position = -wrist_at
+		wrist.add_child(blade)
+		_arms.append([pivot, frame, (tip - pivot_at).normalized(), (ARM_AIM * mirror).normalized(),
+			wrist, (points - wrist_at).normalized(), (BLADE_AIM * mirror).normalized()])
 
 	var head: Node3D = _model_frame("head")
 	_jaw = Node3D.new()

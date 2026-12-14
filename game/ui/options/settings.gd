@@ -11,6 +11,7 @@ signal settings_changed(key: StringName)
 const PATH := "user://settings.cfg"
 const HEADLESS_PATH := "user://settings_headless.cfg"
 const BINDINGS_KEY := &"bindings"
+const AutoQualityScript := preload("res://ui/options/auto_quality.gd")
 ## Our sections are prefixed: the file may hold other sections, which save() keeps.
 const SECTION_PREFIX := "options."
 const KBM := &"kbm"
@@ -113,6 +114,12 @@ const ACTIONS: Array[StringName] = [
 static var _shared: Settings
 
 var path: String
+## True when `load_and_apply` found no file: the very first launch (#2140).
+var first_run: bool = false
+## Keys whose saved value the game picked, not the player.
+var _auto := PackedStringArray()
+## Render scale lowered during play, for this session only; 0 = not lowered.
+var _session_scale: int = 0
 var _values: Dictionary = {}
 var _tune_defaults: Dictionary = {}
 ## Last values handed to the engine (tests read these where headless ignores the call).
@@ -127,8 +134,10 @@ static func shared() -> Settings:
 		# Headless runs (tests) must never touch the player's own file.
 		if headless and FileAccess.file_exists(HEADLESS_PATH):
 			DirAccess.remove_absolute(HEADLESS_PATH)
-		_shared = Settings.new(HEADLESS_PATH if headless else PATH)
+		_shared = new(HEADLESS_PATH if headless else PATH)
 		_shared.load_and_apply()
+		if not headless:
+			AutoQualityScript.attach(_shared)
 	return _shared
 
 
@@ -164,6 +173,8 @@ func get_default(key: StringName) -> Variant:
 
 
 func get_value(key: StringName) -> Variant:
+	if key == &"render_scale" and _session_scale > 0:
+		return _session_scale
 	if _values.has(key):
 		return _values[key]
 	# Unsaved look/FOV values follow Tune, which stays the source gameplay reads.
@@ -176,16 +187,50 @@ func set_value(key: StringName, value: Variant) -> void:
 	if not DEFAULTS.has(key):
 		push_error("Settings: unknown key %s" % key)
 		return
+	_forget_auto(key)
 	_values[key] = _sanitize(key, value)
 	_apply(key)
 	save()
 	settings_changed.emit(key)
 
 
+## True when the player chose this value themselves (#2140).
+func is_manual(key: StringName) -> bool:
+	return _values.has(key) and not _auto.has(String(key))
+
+
+## Saves a value the game picked. Refused (false) when the player has chosen this setting by hand.
+func set_auto(key: StringName, value: Variant) -> bool:
+	if is_manual(key):
+		return false
+	set_value(key, value)
+	_auto.append(String(key))
+	save()
+	return true
+
+
+## Lowers the render scale for this session, unsaved. A hand-picked preset or scale is left alone.
+func lower_render_scale(percent: int) -> void:
+	if is_manual(&"render_scale") or is_manual(&"quality"):
+		return
+	_session_scale = percent
+	_apply_video(&"render_scale", percent)
+	settings_changed.emit(&"render_scale")
+
+
+func _forget_auto(key: StringName) -> void:
+	var at: int = _auto.find(String(key))
+	if at >= 0:
+		_auto.remove_at(at)
+	if key == &"render_scale":
+		_session_scale = 0
+
+
 func reset_section(section: String) -> void:
 	for key: StringName in DEFAULTS:
 		if DEFAULTS[key][0] != section:
 			continue
+		_forget_auto(key)
 		_values.erase(key)
 		if VOLUME_BUSES.has(key):
 			_apply_volume(key, DEFAULTS[key][1])
@@ -206,6 +251,9 @@ func load_and_apply() -> void:
 	# At game start only Master exists; saved volumes need their buses first.
 	AudioBuses.ensure_loaded()
 	_values.clear()
+	_auto.clear()
+	_session_scale = 0
+	first_run = not FileAccess.file_exists(path)
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
 		return
@@ -215,6 +263,9 @@ func load_and_apply() -> void:
 			var raw: Variant = cfg.get_value(section, key)
 			_values[key] = _sanitize(key, raw) if _is_valid(key, raw) else get_default(key)
 			_apply(key)
+	var auto: Variant = cfg.get_value(SECTION_PREFIX + "auto", "keys", PackedStringArray())
+	if auto is PackedStringArray:
+		_auto = auto
 	for action: StringName in ACTIONS:
 		for device: StringName in [KBM, PAD]:
 			var entry := "%s/%s" % [action, device]
@@ -234,6 +285,8 @@ func save() -> Error:
 			cfg.erase_section(section)
 	for key: StringName in _values:
 		cfg.set_value(SECTION_PREFIX + DEFAULTS[key][0], key, _values[key])
+	if not _auto.is_empty():
+		cfg.set_value(SECTION_PREFIX + "auto", "keys", _auto)
 	# Only bindings that differ from the project defaults, so new defaults reach players.
 	for action: StringName in ACTIONS:
 		for device: StringName in [KBM, PAD]:
@@ -584,6 +637,10 @@ func _apply_video(key: StringName, value: Variant) -> void:
 			var tree := Engine.get_main_loop() as SceneTree
 			if tree != null and tree.root != null:
 				tree.root.scaling_3d_scale = float(value) / 100.0
+				# FSR keeps the ink lines crisp when upscaling; bilinear smears them (#2140).
+				if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+					tree.root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if float(value) < 100.0 \
+							else Viewport.SCALING_3D_MODE_BILINEAR
 		&"vsync":
 			applied_vsync_mode = DisplayServer.VSYNC_ENABLED if bool(value) else DisplayServer.VSYNC_DISABLED
 			if not OS.has_feature("web"):
