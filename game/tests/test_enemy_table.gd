@@ -74,11 +74,11 @@ func test_scrap_kite_table() -> void:
 
 
 func test_herald_table() -> void:
-	_expect("herald_max_health", 220.0)
+	_expect("herald_max_health", 480.0)
 	_expect("herald_max_cables", 3)
-	_expect("herald_cable_range_m", 15.0)
+	_expect("herald_cable_range_m", 20.0)
 	_expect("herald_cabled_body_scale", 0.25)
-	_expect("herald_crown_break_damage", 150.0)
+	_expect("herald_crown_break_damage", 375.0)
 	_expect("herald_blast_trigger_m", 4.0)
 	_expect("herald_blast_tell_s", 0.9)
 

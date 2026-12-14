@@ -61,10 +61,10 @@ const ENTRIES: Array[Dictionary] = [
 	{
 		"id": &"herald", "name": "TANNOY", "intro": true,
 		"scene": "res://enemies/herald/herald.tscn", "health": &"herald_max_health",
-		"line": "Stands back on stilts, drives the pack on and blasts you if you get close.",
+		"line": "Cables the pack: they are shielded from body shots and come at you faster.",
 		"weakpoints": {&"horn_crown": "The horn crown"},
-		"beat": "Kill it first. Shoot the horns from range, or grapple in and finish it.",
-		"weak_note": ["SHOOT THE HORNS", "Kill it first"],
+		"beat": "Shoot the horns to cut every cable and stagger the pack. Then finish it.",
+		"weak_note": ["SHOOT THE HORNS", "Cuts his shields"],
 		"parry_note": [],
 		"parry": {},
 		"voice_line": "Used to run the morning briefing. Still likes everyone connected. Break it first.",
