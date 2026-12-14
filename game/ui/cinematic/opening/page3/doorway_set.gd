@@ -11,6 +11,8 @@ const FAR_BEAT_S := 2.6
 const CLOSED_S := 4.3
 const CLICK_OFF_S := 5.74
 const FOV := 50.0
+## The tank's glow at full breath: bright enough to read as Amber, low enough to stay amber.
+const TANK_GLOW := 0.95
 const CUP_AT := Vector3(0.21, SEAT_Y, -0.06)
 const GUN_AT := Vector3(-0.02, SEAT_Y + 0.028, 0.08)
 ## Wrist position and heading (degrees, 0 = away from the camera, 90 = to the left).
@@ -194,11 +196,12 @@ func _build_man() -> void:
 				Vector3(s * 0.38, 0.24, 0.24)], [0.11, 0.07, 0.025], coat)
 	_build_recorder(Vector3(0.0, 0.71, 0.23), Vector3(38.0, 0.0, 0.0), 0.46)
 	_head = Kit.pivot(self, Vector3(0.0, 1.17, -0.11))
-	Kit.tube(_head, [Vector3.ZERO, Vector3(0.0, 0.09, 0.01)], [0.065, 0.055], coat)
-	Kit.ball(_head, 0.105, coat, Vector3(0.0, 0.17, 0.02), Vector3(0.92, 1.12, 1.0))
+	_build_head(coat)
 
-	# The tank on his back, high enough to show past his shoulder.
-	_tank = Kit.glow(1.6)
+	# The tank on his back, high enough to show past his shoulder. Amber, not overexposed to lemon: a dark
+	# body that only glows.
+	_tank = Kit.glow(TANK_GLOW)
+	_tank.set_shader_parameter("albedo_color", Kit.AMBER.darkened(0.55))
 	var iron := Kit.mat(Color("2a2024"), Color(0.06, 0.04, 0.06), false)
 	var tank := Kit.pivot(self, Vector3(0.31, 1.24, -0.26), Vector3(0.0, 0.0, -13.0))
 	Kit.cyl(tank, 0.095, 0.34, _tank, Vector3(0.0, 0.06, 0.0))
@@ -216,13 +219,45 @@ func _build_man() -> void:
 	add_child(_tank_light)
 
 
+## A tired old head in black: skull, jaw, ears, thin messy hair and the rim of his glasses. Never a face.
+func _build_head(coat: Material) -> void:
+	Kit.tube(_head, [Vector3.ZERO, Vector3(0.0, 0.09, 0.01)], [0.065, 0.055], coat)
+	Kit.ball(_head, 0.1, coat, Vector3(0.0, 0.185, 0.0), Vector3(0.92, 1.0, 1.05))
+	# The jaw: narrower than the skull, forward and down, with the chin a little dropped.
+	Kit.ball(_head, 0.07, coat, Vector3(0.0, 0.1, 0.045), Vector3(1.05, 0.8, 1.0))
+	Kit.ball(_head, 0.04, coat, Vector3(0.0, 0.075, 0.1), Vector3(1.1, 0.9, 0.9))
+	for s: float in [-1.0, 1.0]:
+		# Ears stand off the sides, the first thing that makes the egg a head.
+		Kit.ball(_head, 0.032, coat, Vector3(s * 0.093, 0.17, 0.0), Vector3(0.45, 1.0, 0.7))
+		# The glasses: a thin rim in front of each eye and the arm back to the ear.
+		var rim := TorusMesh.new()
+		rim.inner_radius = 0.026
+		rim.outer_radius = 0.031
+		rim.rings = 16
+		rim.ring_segments = 6
+		Kit.add(_head, rim, coat, Vector3(s * 0.037, 0.185, 0.098), Vector3(90.0, 0.0, 0.0))
+		Kit.tube(_head, [Vector3(s * 0.066, 0.188, 0.094), Vector3(s * 0.092, 0.19, 0.05), Vector3(s * 0.095, 0.185, 0.0)],
+				[0.004, 0.004, 0.004], coat, 5)
+	# Thin, uncombed hair: a few strands lifting off the crown and over the ears.
+	for strand: Array in [[Vector3(-0.03, 0.28, -0.01), Vector3(-0.07, 0.315, -0.03), Vector3(-0.1, 0.3, -0.06)],
+			[Vector3(0.02, 0.285, 0.0), Vector3(0.05, 0.33, -0.02), Vector3(0.09, 0.325, -0.05)],
+			[Vector3(0.0, 0.282, -0.04), Vector3(-0.01, 0.325, -0.08), Vector3(-0.04, 0.31, -0.12)],
+			[Vector3(-0.08, 0.24, -0.04), Vector3(-0.115, 0.25, -0.06), Vector3(-0.125, 0.22, -0.09)],
+			[Vector3(0.085, 0.24, -0.03), Vector3(0.12, 0.26, -0.05), Vector3(0.13, 0.23, -0.07)],
+			[Vector3(0.05, 0.27, 0.04), Vector3(0.07, 0.3, 0.07), Vector3(0.1, 0.29, 0.07)]]:
+		Kit.tube(_head, strand, [0.007, 0.005, 0.002], coat, 5)
+
+
 func _pose(t: float) -> void:
 	if man_present:
-		# On the far beat the tank flares and the frame kicks.
+		# The tank dims a little with each breath; on the far beat it flares and the frame kicks. When his
+		# breath stops after "too", it sinks to its lowest.
 		var hit: float = _hit(t, FAR_BEAT_S)
-		var flicker: float = 1.0 - 0.45 * maxf(0.0, sin(t * 23.0) * sin(t * 7.3)) * (1.0 - hit)
-		_tank.set_shader_parameter("emissive_energy", 1.6 * flicker + 3.0 * hit)
-		_tank_light.light_energy = 1.1 * flicker + 2.6 * hit
+		var alive: float = 1.0 - Kit.ramp(t, 4.4, 4.9)
+		var breath: float = 0.5 + 0.5 * sin(t * 2.6)
+		var glow: float = TANK_GLOW * (1.0 - 0.22 * breath * alive - 0.3 * (1.0 - alive))
+		_tank.set_shader_parameter("emissive_energy", glow + 1.1 * hit)
+		_tank_light.light_energy = 0.8 * glow / TANK_GLOW + 1.6 * hit
 		shot.fov = FOV - 1.4 * hit
 		# His head sinks; the breathing stops after "too".
 		_head.rotation_degrees.x = 10.0 + 30.0 * Kit.ramp(t, 1.0, 5.6)
