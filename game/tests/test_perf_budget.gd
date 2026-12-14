@@ -481,6 +481,10 @@ static func _walk(node: Node, m: Dictionary) -> void:
 	# #779: a streamed-off piece (hidden and disabled) costs no draw and no update.
 	if node is Node3D and not (node as Node3D).visible and node.process_mode == Node.PROCESS_MODE_DISABLED:
 		return
+	# A switched-off view with its own 3D world (the pause screen's gun) draws nothing and lights nothing here.
+	if node is SubViewport and (node as SubViewport).own_world_3d \
+			and (node as SubViewport).render_target_update_mode == SubViewport.UPDATE_DISABLED:
+		return
 	if node is CSGShape3D:
 		m["csg_nodes"] += 1
 		var csg := node as CSGShape3D

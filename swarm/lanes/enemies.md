@@ -44,6 +44,7 @@ The Level 5 boss is the heart's machinery (Core, 4 Piston Arms, Siphon Cables), 
 - **References first** (NEFER's quality standard): before building, check `kb/references/` or research games that do this really well, write the breakdown, match its quality in our style, compare side by side (`kb/guides/references.md`). The PR's References section is checked.
 - Only change `game/enemies/**`, `game/spawning/**`.
 - **Every attack has a tell** the player can see and hear before it lands, and says whether it's parryable (DESIGN → Mechanics). An attack without a tell is a bug.
+- **Warning steps (D-008 c):** fast cyan 0.55 s, committed cyan 0.75 s, heavy no-cyan 0.9 to 1.2 s; add a new attack to `enemies/base/tell_ladder.gd`. Cyan means contact is that close: a longer wind-up stays uncoloured (lash, leap, harpoon). Persistent tells call `ParryTell.start_crescendo()` 0.2 s before contact.
 - **Weakpoints are marked visibly** and register through the `weakpoint` contract (Rage depends on it).
 - Numbers (health, damage, timings) come from the tuning resource.
 - Navigation: NavigationAgent3D on the level's navmesh (`lane:levels`); never hand-placed paths.

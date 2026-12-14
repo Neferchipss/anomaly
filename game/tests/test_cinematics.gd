@@ -118,9 +118,9 @@ func test_skipping_lands_where_watching_does_and_controls_work() -> void:
 	await _ticks(2)
 	var skipped: Dictionary = _state(level)
 	for key: String in before:
-		if str(watched[key]) != str(before[key]):
+		if not _same(watched[key], before[key]):
 			fail("after watching, %s is %s, was %s" % [key, watched[key], before[key]])
-		if str(skipped[key]) != str(watched[key]):
+		if not _same(skipped[key], watched[key]):
 			fail("skipping leaves %s %s, watching %s" % [key, skipped[key], watched[key]])
 
 	Input.action_press(&"move_forward")
@@ -243,6 +243,13 @@ func _check_path(root: Node3D, pose: Callable, from_s: float, to_s: float, label
 			fail("%s at %.2f s goes through %s at %s" % [label, t, (hit["collider"] as Node).get_path(), hit["position"]])
 			return
 		last = at
+
+
+## The gun never hangs still: its idle breathing moves it a few millimetres (#2045).
+func _same(a: Variant, b: Variant) -> bool:
+	if a is Vector3 and b is Vector3:
+		return (a as Vector3).distance_to(b as Vector3) < 0.01
+	return str(a) == str(b)
 
 
 func _state(level: Node3D) -> Dictionary:
