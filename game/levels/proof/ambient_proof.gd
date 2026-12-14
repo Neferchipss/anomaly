@@ -20,6 +20,7 @@ const PAGES: Array = [
 		["level3/level_3", Vector3(-6, 0.1, -120), Vector3(-6, 6, -118), Vector3(-14, 8, -144), 4.8, "Foundry: steam on the beat, drips, cables, dust after a blast", "boom"],
 		["boss/boss_stage", Vector3(0, 0.1, 22), Vector3(2, 7, 25), Vector3(-10, 11, -8), 4.8, "Boss hall: steam, drips, cables, ceiling dust", "boom"],
 		["level4/level_4", Vector3(0, 0.4, -283), Vector3(0, 3.5, -280), Vector3(-3, 4.5, -300), 4.8, "L4 armory: steam, drips, cables", "boom"],
+		["level5/level_5", Vector3(0, -21.9, -245.4), Vector3(0, -16, -243.4), Vector3(-8, -14, -269.4), 4.8, "L5 foundry: steam, drips, cables, dust after a blast", "boom"],
 	],
 ]
 

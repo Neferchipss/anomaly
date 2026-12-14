@@ -465,7 +465,7 @@ func _dust_devil(parent: Node3D, base: Vector3) -> void:
 	mesh.cap_top = false
 	mesh.cap_bottom = false
 	node.mesh = mesh
-	node.material_override = _material(DEVIL, Color(SAND.darkened(0.12), 0.7))
+	node.material_override = _material(DEVIL, Color(SAND.darkened(0.35), 0.9))
 	node.extra_cull_margin = 12.0
 	_add(&"dust_devil", parent, node, base + Vector3.UP * 22.0)
 
