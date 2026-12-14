@@ -23,7 +23,6 @@ func _dress() -> void:
 	_calm_shell()
 	_light_heart()
 	_dress_hooks()
-	_shaft()
 
 
 func _calm_shell() -> void:
@@ -61,32 +60,6 @@ func _light_heart() -> void:
 		fill.distance_fade_begin = 47.0
 		fill.distance_fade_length = 10.0
 		add_child(fill)
-
-
-## A soft warm-white shaft from the roof onto the Heart. The Heart's materials are unshaded, so lights alone
-## cannot lift it; the shaft frames it from every side of the hall in all three phases.
-func _shaft() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	# only the far side draws: a backdrop behind the Heart, never a veil over it
-	mat.cull_mode = BaseMaterial3D.CULL_FRONT
-	mat.albedo_color = Color(KEY_WHITE.r, KEY_WHITE.g, KEY_WHITE.b, 0.09)
-	for r: float in [4.6]:
-		var cone := CylinderMesh.new()
-		cone.top_radius = r * 0.35
-		cone.bottom_radius = r
-		cone.height = KEY_HEIGHT - 1.5
-		cone.radial_segments = 20
-		cone.cap_top = false
-		cone.cap_bottom = false
-		var mi := MeshInstance3D.new()
-		mi.mesh = cone
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.position = Vector3(0.0, (KEY_HEIGHT + 1.5) * 0.5, 0.0)
-		add_child(mi)
 
 
 func _dress_hooks() -> void:
