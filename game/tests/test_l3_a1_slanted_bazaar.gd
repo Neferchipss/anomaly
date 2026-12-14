@@ -41,15 +41,15 @@ func test_scene_layout_doors_pickups_props() -> void:
 			fail("EntranceDoor should start open")
 		if not bool(exit_door.call("is_locked")):
 			fail("ExitDoor should start locked")
-	# 2-3 diagonal bus hulls, 2.2 m
+	# two bus hulls, 2.2 m, lying along the street (#2256: the diagonal ones closed the space in)
 	var hulls: Node = scene.get_node_or_null("Geometry/BusHulls")
-	if hulls == null or hulls.get_child_count() < 2 or hulls.get_child_count() > 3:
-		fail("expected 2-3 bus hulls")
+	if hulls == null or hulls.get_child_count() != 2:
+		fail("expected 2 bus hulls")
 	else:
 		for h: Node in hulls.get_children():
 			var yaw: float = absf(rad_to_deg((h as Node3D).rotation.y))
-			if yaw < 20.0 or yaw > 70.0:
-				fail("%s should sit diagonal across the street, yaw %.1f" % [h.name, yaw])
+			if yaw > 5.0:
+				fail("%s should lie along the street, yaw %.1f" % [h.name, yaw])
 	# bridges across the street (long enough to span x -5..5)
 	var bridges: int = 0
 	for b: Node in scene.get_node("Geometry/Bridges").get_children():
