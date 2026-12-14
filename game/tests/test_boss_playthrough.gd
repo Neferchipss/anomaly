@@ -315,10 +315,13 @@ func _check_clean_retry(stage: Node, boss: BossController, player: Node3D, phase
 		if ammo[mode].x + ammo[mode].y <= 0:
 			fail(where + "no %s ammo" % mode)
 	var satchel: Node = player.get_node(^"Abilities/Satchel")
-	if phase >= 2 and int(satchel.call(&"get_satchel_count")) < 1:
+	# The bot may throw a new charge in the very frame the fight is back: that one counts as the satchel it was
+	# given, and only the old one must be gone.
+	var live_charge: int = _live_charge_id(player)
+	var thrown_since: int = 1 if live_charge != 0 and live_charge != charge_at_death else 0
+	if phase >= 2 and int(satchel.call(&"get_satchel_count")) + thrown_since < 1:
 		fail(where + "no satchel")
-	# The bot may throw a new charge in the very frame the fight is back: only the old one must be gone.
-	if charge_at_death != 0 and (_live_charge_id(player) == charge_at_death or is_instance_id_valid(charge_at_death)):
+	if charge_at_death != 0 and (live_charge == charge_at_death or is_instance_id_valid(charge_at_death)):
 		fail(where + "a satchel charge from before the death is still out")
 	var music: Node = hall.get_node(^"BossMusic")
 	var layers: Array[StringName] = music.call(&"get_active_layers")
