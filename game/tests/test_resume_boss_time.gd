@@ -89,7 +89,7 @@ func _resume_and_finish(tree: SceneTree, slots: Node, data: Dictionary, seconds:
 	_times.clear()
 	Events.level_completed.connect(_on_level_completed)
 	Events.boss_defeated.emit()
-	await tree.create_timer(Tune.data.boss_end_silence_s + 1.0, true, false, true).timeout
+	await tree.create_timer(BossStage.DEATH_S + 1.0, true, false, true).timeout
 	Events.level_completed.disconnect(_on_level_completed)
 	await _drop_stage(tree, stage)
 	return _times[0] if not _times.is_empty() else -2.0

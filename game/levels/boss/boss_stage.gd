@@ -6,6 +6,8 @@ extends Node3D
 ## Killing the Heart emits `Events.level_completed(&"boss", t)` once, after the silence.
 ## A loaded save sets the clock back (`SaveSlots.apply_resume`); without one in the save, `t` is -1 (#2127).
 
+## Seconds from the kill to `level_completed`.
+const DEATH_S := BossDeathSequence.DURATION_S
 const START_TOOLS: Array[StringName] = [&"grapple", &"volley", &"satchel"]
 
 ## Level id sent to `Events.level_completed`.
@@ -55,7 +57,7 @@ func _process(delta: float) -> void:
 		elapsed_s += delta
 
 
-## The Heart is dead: silence, then the stage ends (D-004). The wait stops while paused; a death inside it
+## The Heart is dead: it dies on screen (`BossDeathSequence`, `DEATH_S`), then the stage ends (D-004). The wait stops while paused; a death inside it
 ## cancels the ending.
 func _on_boss_defeated() -> void:
 	if _boss_dead or _completed:
@@ -66,7 +68,12 @@ func _on_boss_defeated() -> void:
 	var health: Node = get_node_or_null(^"BossHall/Player/Health")
 	if health != null:
 		health.set(&"damage_immune", true)
-	await get_tree().create_timer(Tune.data.boss_end_silence_s, false, false, true).timeout
+	# #2297: the Heart dies on screen (the player only watches), then the ending follows
+	var death := BossDeathSequence.new()
+	death.name = "BossDeathSequence"
+	add_child(death)
+	death.begin(self)
+	await death.finished
 	if not is_inside_tree() or _player_died:
 		_boss_dead = false
 		return
