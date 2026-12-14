@@ -26,7 +26,7 @@ func test_all_pockets_swing_open_and_hold_supplies() -> void:
 			if not is_instance_valid(pocket):
 				fail("L%d: a pocket was freed while the level was loaded" % level)
 				continue
-			await _check(tree, "L%d %s" % [level, str(lvl.get_path_to(pocket))], pocket)
+			await _check(tree, "L%d %s" % [level, str(lvl.get_path_to(pocket))], pocket, lvl)
 		tree.root.remove_child(lvl)
 		lvl.free()
 		await _ticks(tree, 2)
@@ -38,7 +38,7 @@ func test_all_pockets_swing_open_and_hold_supplies() -> void:
 const KNOWN_BLOCKED := "L2Ledger/Secrets/OpenSecret"
 
 
-func _check(tree: SceneTree, label: String, pocket: SecretPocket) -> void:
+func _check(tree: SceneTree, label: String, pocket: SecretPocket, level_root: Node) -> void:
 	var door: Node3D = pocket.get_node("Door")
 	var before: Vector3 = door.global_transform.basis * Vector3(1, 0, 0)
 	pocket.open()
@@ -79,14 +79,29 @@ func _check(tree: SceneTree, label: String, pocket: SecretPocket) -> void:
 		fail("%s: a ray through the opening ends at local z=%.2f on %s, not the lining at z=%.1f" % [label, hit_z, hit.get("collider", "nothing"), -s.z])
 	if pocket.get_node_or_null("Lining") == null:
 		fail("%s: no dark lining" % label)
-	for pick_name: String in ["SupplyHealth", "SupplyAmmo"]:
-		var pick: Node3D = pocket.get_node_or_null(pick_name) as Node3D
-		if pick == null:
-			fail("%s: %s missing" % [label, pick_name])
-			continue
-		var local: Vector3 = pick.position
-		if absf(local.x) > s.x / 2.0 or local.z > 0.0 or local.z < -s.z:
-			fail("%s: %s is outside the pocket at %s" % [label, pick_name, local])
+	_check_stock(label, pocket, level_root, s)
+
+
+## One health and one ammo source at least, and never the pocket's own on top of the level's (#2303).
+func _check_stock(label: String, pocket: SecretPocket, level_root: Node, s: Vector3) -> void:
+	for kind: String in ["Health", "Ammo"]:
+		var own: int = 0
+		var placed: int = 0
+		for node: Node in level_root.find_children("*", "Area3D", true, false):
+			var fits: bool = node is HealthPickup if kind == "Health" else node is AmmoPickup
+			if not fits:
+				continue
+			var local: Vector3 = pocket.to_local((node as Node3D).global_position)
+			if absf(local.x) > s.x / 2.0 or local.z > 0.0 or local.z < -s.z or local.y < -0.5 or local.y > s.y:
+				continue
+			if node.name == "Supply" + kind:
+				own += 1
+			else:
+				placed += 1
+		if own + placed == 0:
+			fail("%s: no %s pickup inside" % [label, kind.to_lower()])
+		if own > 0 and placed > 0:
+			fail("%s: a second set of %s: the level already placed %d" % [label, kind.to_lower(), placed])
 
 
 func _ticks(tree: SceneTree, count: int) -> void:
