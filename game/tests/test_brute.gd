@@ -1,5 +1,5 @@
 extends RefCounted
-## Headless tests for the Brute, part 1 (Task #375): ~1200 HP from tuning, feed drum breaks at ~400
+## Headless tests for the Brute, part 1 (Task #375): ~900 HP from tuning, feed drum breaks at 375
 ## weakpoint damage and the gatling never fires again, the gatling respects the ranged attack token,
 ## and a ~1 s white-hot spin-up precedes every sweep.
 
@@ -39,14 +39,14 @@ func test_hp_from_tuning() -> void:
 	await _frames(2)
 	if not is_equal_approx(float(brute.get("max_health")), Tune.data.brute_max_health):
 		fail("expected max_health %s, got %s" % [Tune.data.brute_max_health, brute.get("max_health")])
-	if Tune.data.brute_max_health < 1000.0 or Tune.data.brute_max_health > 1400.0:
-		fail("Brute HP should be ~1200, tuning says %s" % Tune.data.brute_max_health)
+	if Tune.data.brute_max_health < 800.0 or Tune.data.brute_max_health > 1000.0:
+		fail("Brute HP should be ~900, tuning says %s" % Tune.data.brute_max_health)
 	if bool(brute.call(&"is_parryable")):
 		fail("the gatling must not be parryable")
 	_cleanup(root)
 
 
-func test_drum_breaks_at_500_and_gatling_never_fires_again() -> void:
+func test_drum_breaks_at_375_and_gatling_never_fires_again() -> void:
 	var root := _make_arena_root()
 	var target := _add_target(root)
 	var brute: Node3D = BruteScene.instantiate()
@@ -60,7 +60,7 @@ func test_drum_breaks_at_500_and_gatling_never_fires_again() -> void:
 	var drum: Node = brute.call(&"get_drum_hitbox")
 	if not bool(drum.get(&"is_weakpoint")):
 		fail("drum must be a weakpoint")
-	# Raw 60 -> 150 weakpoint damage per hit (x2.5): 300 after two hits, 450 after three, 500 with a final 50.
+	# Raw 60 -> 150 weakpoint damage per hit (x2.5): 300 after two hits, 350, then 375.
 	var d1: float = float(drum.call(&"hit", 60.0, null))
 	await _real_seconds(0.08)
 	var d2: float = float(drum.call(&"hit", 60.0, null))
@@ -69,14 +69,14 @@ func test_drum_breaks_at_500_and_gatling_never_fires_again() -> void:
 		fail("expected x2.5 weakpoint hits of 150, got %s and %s" % [d1, d2])
 	if bool(brute.call(&"is_drum_broken")) or broken_count[0] != 0:
 		fail("drum broke early at %s weakpoint damage" % drum.get(&"weakpoint_damage_taken"))
-	drum.call(&"hit", 60.0, null)
-	await _real_seconds(0.08)
-	if bool(brute.call(&"is_drum_broken")):
-		fail("drum broke early at 450 weakpoint damage")
 	drum.call(&"hit", 20.0, null)
 	await _real_seconds(0.08)
+	if bool(brute.call(&"is_drum_broken")):
+		fail("drum broke early at 350 weakpoint damage")
+	drum.call(&"hit", 10.0, null)
+	await _real_seconds(0.08)
 	if not bool(brute.call(&"is_drum_broken")) or broken_count[0] != 1:
-		fail("drum should break after 500 weakpoint damage (taken %s, signals %s)" % [
+		fail("drum should break after 375 weakpoint damage (taken %s, signals %s)" % [
 			drum.get(&"weakpoint_damage_taken"), broken_count[0]
 		])
 	if not bool(drum.get(&"is_weakpoint")):
