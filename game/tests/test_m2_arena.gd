@@ -201,7 +201,7 @@ func test_three_waves_named_markers_lockin_and_clear() -> void:
 		if int(arena.call("get_current_wave")) != 2:
 			fail("Wave 2 did not start at 1/5 (20%%) remaining; wave=%d" % int(arena.call("get_current_wave")))
 
-	# Clear Wave 2 + Wave 1 straggler -> Wave 3 starts.
+	# Clear Wave 2 + Wave 1 straggler -> Wave 3 starts (#2041: the straggler counts toward the live threat).
 	var w1_straggler: Node = w1[4] if w1.size() == 5 else null
 	var w2: Array[Node] = []
 	for child: Node in _living_children(enemies_container):
@@ -212,6 +212,8 @@ func test_three_waves_named_markers_lockin_and_clear() -> void:
 	else:
 		for i: int in range(5):
 			Events.hit_landed.emit(w2[i], Vector3.ZERO, Vector3.UP, Tune.data.arena_standin_enemy_health, false, false)
+		if w1_straggler != null:
+			Events.hit_landed.emit(w1_straggler, Vector3.ZERO, Vector3.UP, Tune.data.arena_standin_enemy_health, false, false)
 		await _ticks(tree, 3)
 		if int(arena.call("get_current_wave")) != 3:
 			fail("Wave 3 did not start at 1/6 remaining; wave=%d" % int(arena.call("get_current_wave")))
