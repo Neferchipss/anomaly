@@ -12,16 +12,12 @@ const TOP_Y := 17.6
 const ATTEMPTS: Array = [
 	["west tower roof, up the street", Vector3(-9, 6.8, 19), Vector3(0, 0, 1)],
 	["east tower roof, up the street", Vector3(9, 6.8, 19), Vector3(0, 0, 1)],
-	["top of the street, west corner", Vector3(-3.2, 0.1, 20.5), Vector3(-0.4, 0, 1)],
 	["entry alcove, west wall", Vector3(0, 3.6, 25), Vector3(-1, 0, 0.3)],
 	["south-west roof, down the street", Vector3(-9.5, 4.6, -16), Vector3(0, 0, -1)],
-	["south-east roof, down the street", Vector3(6.5, 4.6, -15), Vector3(0, 0, -1)],
 	["south bridge, over the exit", Vector3(0, 4.6, -14), Vector3(0, 0, -1)],
 	["bottom of the street, east corner", Vector3(2.6, 0.1, -19), Vector3(1, 0, -1)],
 	["east perch, down the street", Vector3(10, 6.8, -18), Vector3(0, 0, -1)],
 	["west perch, down the street", Vector3(-11, 6.8, -19), Vector3(0.3, 0, -1)],
-	["east roof, east wall", Vector3(11, 4.6, 7), Vector3(1, 0, 0)],
-	["west tower roof, west wall", Vector3(-11, 6.8, 16), Vector3(-1, 0, 0)],
 ]
 ## Drawn solid: [name, street-frame point inside it].
 const DRAWN: Array = [

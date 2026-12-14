@@ -267,8 +267,11 @@ size = Vector3(0.65, 1.9, 1.853)
 [sub_resource type="BoxShape3D" id="blk6"]
 size = Vector3(0.55, 1.9, 0.412)
 
-[sub_resource type="BoxShape3D" id="blk7"]
-size = Vector3(0.9, 1.7, 3.559)
+[sub_resource type="ConvexPolygonShape3D" id="blk7"]
+points = PackedVector3Array(-0.45, -0.85, -1.7795, -0.45, -0.85, 1.7795, 0.45, -0.85, -1.7795, 0.45, -0.85, 1.7795, -0.45, 0.85, -1.7795, -0.45, 0.85, 1.7795, 0.45, 1.93, -1.7795, 0.45, 1.93, 1.7795)
+
+[sub_resource type="ConvexPolygonShape3D" id="blk7w"]
+points = PackedVector3Array(-0.45, -0.85, -1.7795, -0.45, -0.85, 1.7795, 0.45, -0.85, -1.7795, 0.45, -0.85, 1.7795, -0.45, 1.93, -1.7795, -0.45, 1.93, 1.7795, 0.45, 0.85, -1.7795, 0.45, 0.85, 1.7795)
 
 [sub_resource type="BoxShape3D" id="blk8"]
 size = Vector3(0.25, 2, 0.216)
@@ -291,8 +294,8 @@ size = Vector3(0.65, 1.5, 1.654)
 [sub_resource type="BoxShape3D" id="blk14"]
 size = Vector3(0.65, 1.5, 1.838)
 
-[sub_resource type="BoxShape3D" id="blk15"]
-size = Vector3(0.9, 1.7, 4.853)
+[sub_resource type="ConvexPolygonShape3D" id="blk15"]
+points = PackedVector3Array(-0.45, -0.85, -2.4265, -0.45, -0.85, 2.4265, 0.45, -0.85, -2.4265, 0.45, -0.85, 2.4265, -0.45, 0.85, -2.4265, -0.45, 0.85, 2.4265, 0.45, 1.93, -2.4265, 0.45, 1.93, 2.4265)
 
 [sub_resource type="BoxShape3D" id="blk16"]
 size = Vector3(0.25, 2, 0.294)
@@ -1500,7 +1503,7 @@ shape = SubResource("blk6")
 
 [node name="Front_WT0_0" type="CollisionShape3D" parent="WallFixtures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.55, 0.85, 12.725)
-shape = SubResource("blk7")
+shape = SubResource("blk7w")
 
 [node name="Front_WT0_1" type="CollisionShape3D" parent="WallFixtures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.475, 1, 14.666)
@@ -1516,7 +1519,7 @@ shape = SubResource("blk9")
 
 [node name="Front_WT2_0" type="CollisionShape3D" parent="WallFixtures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.55, 0.85, 20.059)
-shape = SubResource("blk7")
+shape = SubResource("blk7w")
 
 [node name="Front_WT2_1" type="CollisionShape3D" parent="WallFixtures"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.475, 1, 22)
