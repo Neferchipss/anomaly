@@ -13,7 +13,7 @@ extends RefCounted
 
 const ENTRIES: Array[Dictionary] = [
 	{
-		"id": &"jackal_claw", "name": "JACKAL CLAW", "intro": true,
+		"id": &"jackal_claw", "name": "MUZZLE", "intro": true,
 		"scene": "res://enemies/jackal_claw/jackal_claw.tscn", "health": &"jackal_claw_max_health",
 		"line": "Pack fighter that runs straight at you and swipes twice.",
 		"weakpoints": {&"mask": "The amber mask"},
@@ -25,7 +25,7 @@ const ENTRIES: Array[Dictionary] = [
 		"voice_line": "The masks were so we wouldn't recognise them. Some of them are staff now.",
 	},
 	{
-		"id": &"jackal_pouncer", "name": "JACKAL POUNCER", "intro": true,
+		"id": &"jackal_pouncer", "name": "SPRINGHEEL", "intro": true,
 		"scene": "res://enemies/jackal_pouncer/jackal_pouncer.tscn", "health": &"pouncer_health",
 		"line": "Crouches, flashes cyan and leaps at where you are.",
 		"weakpoints": {&"bottle_left": "The two pressure bottles on its back", &"bottle_right": ""},
@@ -36,7 +36,7 @@ const ENTRIES: Array[Dictionary] = [
 		"voice_line": "One bottle got him walking. Somebody upstairs asked what two would do.",
 	},
 	{
-		"id": &"scrap_kite", "name": "SCRAP KITE", "intro": true,
+		"id": &"scrap_kite", "name": "SHRIKE", "intro": true,
 		"scene": "res://enemies/scrap_kite/scrap_kite.tscn", "health": &"kite_health",
 		"line": "Flies circles overhead and fires a harpoon.",
 		"weakpoints": {&"lift_core": "The amber lift core"},
@@ -47,7 +47,7 @@ const ENTRIES: Array[Dictionary] = [
 		"voice_line": "We never tested on birds. They ate what we threw out.",
 	},
 	{
-		"id": &"brute", "name": "BRUTE", "intro": true,
+		"id": &"brute", "name": "DRAYMAN", "intro": true,
 		"scene": "res://enemies/brute/brute.tscn", "health": &"brute_max_health",
 		"line": "Heavy walking gun: gatling fire, charges, backhands and stomps.",
 		"weakpoints": {&"feed_drum": "The shoulder feed drum", &"rear_tank": "The rear fuel tank"},
@@ -59,7 +59,7 @@ const ENTRIES: Array[Dictionary] = [
 		"voice_line": "Half man, half horse, one drum between them. Only one half complained.",
 	},
 	{
-		"id": &"herald", "name": "HERALD", "intro": true,
+		"id": &"herald", "name": "TANNOY", "intro": true,
 		"scene": "res://enemies/herald/herald.tscn", "health": &"herald_max_health",
 		"line": "Stands back on stilts, drives the pack on and blasts you if you get close.",
 		"weakpoints": {&"horn_crown": "The horn crown"},
@@ -70,7 +70,7 @@ const ENTRIES: Array[Dictionary] = [
 		"voice_line": "Used to run the morning briefing. Still likes everyone connected. Break it first.",
 	},
 	{
-		"id": &"boss_heart", "name": "THE HEART OF THE WRECK", "intro": false,
+		"id": &"boss_heart", "name": "THE DEADPUMP", "intro": false,
 		"scene": "res://art/enemies/boss/boss_core_rigged_runtime.glb", "health": &"boss_iris_hp",
 		"line": "The wreck's engine: piston arms, cables and a core behind armour.",
 		"weakpoints": {&"valve": "The three valves, then the iris"},
