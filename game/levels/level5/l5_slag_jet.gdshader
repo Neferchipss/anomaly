@@ -9,6 +9,7 @@ uniform vec3 core_color : source_color = vec3(1.0, 0.82, 0.7);
 uniform vec3 hot_color : source_color = vec3(0.94, 0.46, 0.27);
 uniform vec3 slag_color : source_color = vec3(0.76, 0.27, 0.15);
 uniform vec3 crust_color : source_color = vec3(0.3, 0.1, 0.1);
+uniform vec3 ink_color : source_color = vec3(0.078, 0.063, 0.071);
 
 // Direction out from the axis (x, z) and metres above the crack (y).
 varying vec3 tube;
@@ -28,5 +29,13 @@ void fragment() {
 	col = mix(col, slag_color, step(0.36, heat));
 	col = mix(col, hot_color, step(0.52, heat));
 	col = mix(col, core_color, step(0.74, heat));
+	if (cone > 0.5) {
+		// The breath is licks of flame with gaps between them, so a player caught in it still sees out.
+		float lick = n - 0.33 - 0.24 * tube.y / height_m;
+		if (lick < 0.0) {
+			discard;
+		}
+		col = mix(ink_color, col, step(0.035, lick));
+	}
 	ALBEDO = col;
 }

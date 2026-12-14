@@ -74,18 +74,9 @@ func _build_visuals() -> void:
 	_jet_mats = [jet, ink]
 	_set_jet(&"radius_m", column_radius_m)
 	_set_jet(&"height_m", column_height_m)
-	# A unit tube; the shader gives it the column's size and shape.
-	var pillar := CylinderMesh.new()
-	pillar.top_radius = 1.0
-	pillar.bottom_radius = 1.0
-	pillar.height = 1.0
-	pillar.radial_segments = 42
-	pillar.rings = 26
-	pillar.cap_top = false
-	pillar.cap_bottom = false
 	_column = MeshInstance3D.new()
 	_column.name = &"Column"
-	_column.mesh = _standing(pillar)
+	_column.mesh = jet_mesh()
 	_column.material_override = jet
 	# The shader moves the vertices, so the mesh's own box is too small to cull by.
 	_column.custom_aabb = AABB(Vector3(-column_radius_m * 2.0, 0.0, -column_radius_m * 2.0),
@@ -94,8 +85,16 @@ func _build_visuals() -> void:
 	add_child(_column)
 
 
-## The tube moved up so y runs 0..1 from the crack to the top.
-static func _standing(tube: CylinderMesh) -> ArrayMesh:
+## A unit tube with y running 0..1 from the crack to the top; the jet shader gives it its size and shape.
+static func jet_mesh() -> ArrayMesh:
+	var tube := CylinderMesh.new()
+	tube.top_radius = 1.0
+	tube.bottom_radius = 1.0
+	tube.height = 1.0
+	tube.radial_segments = 42
+	tube.rings = 26
+	tube.cap_top = false
+	tube.cap_bottom = false
 	var arrays: Array = tube.get_mesh_arrays()
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in points.size():

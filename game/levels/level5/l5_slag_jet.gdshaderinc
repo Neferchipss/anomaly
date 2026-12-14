@@ -9,6 +9,8 @@ uniform float rise : hint_range(0.0, 1.0) = 1.0;
 uniform float thin : hint_range(0.0, 1.0) = 0.0;
 uniform float flow_mps = 13.0;
 uniform float ink_m = 0.0;
+// 0 = a column, 1 = a cone that opens from a point: the Heart's flame breath.
+uniform float cone : hint_range(0.0, 1.0) = 0.0;
 
 float hash3(vec3 p) {
 	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
@@ -47,7 +49,7 @@ vec3 jet_vertex(vec3 v) {
 	// Wide splash at the crack, then a narrow throat.
 	float wide = 0.5 + 0.62 * pow(1.0 - h, 5.0) + 0.5 * crown * crown;
 	float n = lumps(dir, y_m);
-	float r = radius_m * wide * (0.62 + 0.75 * n) * (1.0 - thin);
+	float r = radius_m * mix(wide * (0.62 + 0.75 * n), h * (0.8 + 0.35 * n), cone) * (1.0 - thin);
 	r += ink_m;
 	return vec3(dir.x * r, y_m + ink_m * crown * 2.0, dir.z * r);
 }
