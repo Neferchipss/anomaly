@@ -71,6 +71,13 @@ size = Vector3(24.8, 33, 1.2)
 [sub_resource type="BoxShape3D" id="box_16_33_1p2"]
 size = Vector3(16, 33, 1.2)
 
+[sub_resource type="StandardMaterial3D" id="m_pad"]
+albedo_color = Color(0.62, 0.56, 0.47, 1)
+emission_enabled = true
+emission = Color(1, 0.957, 0.878, 1)
+emission_energy_multiplier = 0.12
+roughness = 1.0
+
 [node name="Level2" type="Node3D"]
 script = ExtResource("1_level")
 
@@ -179,7 +186,7 @@ shape = SubResource("pad_shape")
 [node name="PadGlow" type="CSGBox3D" parent="Loopback/ReleasePad"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47, 0)
 size = Vector3(1.4, 0.06, 1.4)
-material = SubResource("m_warm")
+material = SubResource("m_pad")
 
 [node name="OpenLight" type="OmniLight3D" parent="Loopback"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -1, -118.6)
@@ -227,6 +234,20 @@ material = SubResource("m_wall")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2.6, -584.9)
 size = Vector3(3.6, 5.4, 0.2)
 material = SubResource("m_warm")
+
+[node name="GateDoor" type="CSGBox3D" parent="ExitCorridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -3.57, -584.75)
+size = Vector3(3, 3.6, 0.1)
+material = SubResource("m_wall")
+
+[node name="HallLight" type="OmniLight3D" parent="ExitCorridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2, -576)
+light_color = Color(1, 0.956, 0.878, 1)
+light_energy = 1.1
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 25.0
+distance_fade_length = 10.0
 
 [node name="GateLight" type="OmniLight3D" parent="ExitCorridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2.5, -582)

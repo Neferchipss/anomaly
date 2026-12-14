@@ -39,7 +39,10 @@ const JOIN_PAINT: Dictionary = {
 	"Joins/BazaarWest": BAZAAR_WALL, "Joins/BazaarEast": BAZAAR_WALL,
 	"ExitCorridor/WallW": PLAZA_WALL, "ExitCorridor/WallE": PLAZA_WALL, "ExitCorridor/Ceiling": PLAZA_WALL,
 	"ExitCorridor/End": PLAZA_WALL, "ExitCorridor/Floor": PLAZA_FLOOR,
+	"ExitCorridor/GateDoor": DERRICK_WALL,
 }
+## #2155: stand-in text, floating lamps (see `l2_reveal.gd`).
+const REVEAL := preload("res://levels/level2/l2_reveal.gd")
 const DERRICK_WALL := "A2HangingDerrick/Geometry/Walls/ExitWallWest"
 const PLAZA_WALL := "A2OverpassPlaza/BakedMeshes/BakedMesh_7_m_wall_lower"
 const PLAZA_FLOOR := "A2OverpassPlaza/BakedMeshes/BakedMesh_0_m_asphalt"
@@ -243,6 +246,7 @@ func _ready() -> void:
 	_wreck = get_node_or_null(wreck_path) as Node3D
 	_drop_flat_shadows(self)
 	_setup_loopback()
+	REVEAL.apply(self)
 	var unlocks: Node = get_node_or_null(^"Player/ToolUnlocks")
 	if unlocks != null:
 		# A replay adds every tool earned since (#1074).

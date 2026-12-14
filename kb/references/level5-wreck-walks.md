@@ -52,3 +52,7 @@ Compared by eye against my memory of the games and the written descriptions abov
 - Ember is mood only: grating gaps glow at 0.18 (intake) and 0.5 (spine); the warm-white exit frames stay the brightest shape in view. No amber, cyan, red or acid green.
 - `kit_base08` pieces were not used: each is a `StaticBody3D` with collision, which would change what the walks' tests walk through. The look came from the shader and visual-only meshes instead.
 - Known limit: the overlook rail (1.9 m solid, collision unchanged) hides the lower foundry glow from the deck, so a second raised ember vent sits on the far wall where the whole descent can see it.
+
+## Reveal walk (#2158)
+
+A picture every 9 m along the route, checked against refs 1, 6 and 7: the next goal should be a bright framed shape (the boss door now has a warm-white frame), and the core should be the thing the room points at (a far-side-only additive cone behind the Heart; its materials are unshaded, so lights cannot lift it). Still behind: the amber pods by the hall walls outshine the Heart. No side-by-side with the games themselves was made.
