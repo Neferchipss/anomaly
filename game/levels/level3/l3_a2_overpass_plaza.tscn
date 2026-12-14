@@ -39,6 +39,7 @@
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="37_ytv30"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_tin_wood.png" id="38_s60rj"]
 [ext_resource type="Sky" path="res://levels/sky/sky_l2.tres" id="sky_painted"]
+[ext_resource type="Script" path="res://art/env/level3/l3_silhouettes.gd" id="silh_2293"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
@@ -3789,3 +3790,7 @@ shape = SubResource("bus_mound")
 [node name="BusWest" type="CollisionShape3D" parent="PropSolids"]
 transform = Transform3D(0.27564, 0, 0.96126, 0, 1, 0, -0.96126, 0, 0.27564, -4.4, 0, -16.2)
 shape = SubResource("bus_mound")
+
+[node name="Silhouettes" type="Node3D" parent="."]
+script = ExtResource("silh_2293")
+piece = "plaza"
