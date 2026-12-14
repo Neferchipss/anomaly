@@ -244,6 +244,9 @@ func _finalize_spawn(scene: PackedScene, target_parent: Node) -> Node3D:
 		# a flyer starts in the gate itself: it has no floor to stand on and nothing to squeeze past
 		if inst is EnemyBase and not (inst as EnemyBase).apply_gravity:
 			out = upright((_spawn_origin if _spawn_origin != null else self).global_transform)
+			# ...but its body hangs below its origin: at floor height physics pushed it out through the floor and it
+			# flew on under the arena, where nothing can hit it (#2260).
+			out.origin.y += EnemyBase.FLYER_LIFT_M
 		node_3d.global_transform = out
 	spawned.emit(node_3d)
 	return node_3d
