@@ -1,0 +1,54 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/levels/level_select.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/kit/plate_label.gd" id="2_plate"]
+[ext_resource type="Script" path="res://ui/kit/metal_plate.gd" id="3_button"]
+
+[sub_resource type="StyleBoxFlat" id="panel_box"]
+bg_color = Color(0.086, 0.047, 0.063, 0.9)
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+
+[node name="LevelsPanel" type="PanelContainer"]
+offset_right = 676.0
+offset_bottom = 582.0
+theme_override_styles/panel = SubResource("panel_box")
+script = ExtResource("1_script")
+
+[node name="LevelsBody" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LevelsTitleLabel" type="Label" parent="LevelsBody"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 28
+text = "LEVEL SELECT"
+script = ExtResource("2_plate")
+kind = "enamel"
+seed = 5
+
+[node name="LevelsMargin" type="MarginContainer" parent="LevelsBody"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="LevelsList" type="VBoxContainer" parent="LevelsBody/LevelsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LevelsFooter" type="HBoxContainer" parent="LevelsBody"]
+layout_mode = 2
+alignment = 2
+
+[node name="LevelsBackButton" type="Button" parent="LevelsBody/LevelsFooter"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "BACK"
+script = ExtResource("3_button")
+kind = "steel"
+seed = 9

@@ -6,12 +6,16 @@ const MAX_SATCHELS := 3
 
 var _count: int = 0
 var _announced: bool = false
+var _gamepad: bool = false
 
 @onready var _pips: Control = %SatchelPips
 @onready var _count_label: Label = %SatchelCountLabel
+@onready var _key_label: Label = %SatchelKeyLabel
 
 
 func _ready() -> void:
+	HudPlate.behind(self, &"rust", Vector4(24, 4, 24, 4), false, 4)
+	_refresh_key()
 	visible = false
 	Events.tool_unlocked.connect(_on_tool_unlocked)
 
@@ -22,6 +26,15 @@ func set_count(count: int) -> void:
 	_pips.call("set_filled", _count, MAX_SATCHELS)
 	_announced = true
 	_refresh_visibility()
+
+
+func set_gamepad(gamepad: bool) -> void:
+	_gamepad = gamepad
+	_refresh_key()
+
+
+func _refresh_key() -> void:
+	_key_label.text = InputGlyphs.get_action_label(&"satchel", _gamepad)
 
 
 func get_count() -> int:

@@ -29,6 +29,7 @@ var _volley_unlocked: bool = true
 
 
 func _ready() -> void:
+	HudPlate.behind(self, &"steel", Vector4(24, 10, 24, 10), true, 1)
 	_volley_unlocked = ToolUnlocks.allows(self, ToolUnlocks.VOLLEY)
 	Events.tool_unlocked.connect(_on_tool_unlocked)
 	_apply()

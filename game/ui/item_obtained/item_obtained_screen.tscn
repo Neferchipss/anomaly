@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/item_obtained/item_obtained_screen.gd" id="1_script"]
-[ext_resource type="Theme" path="res://ui/tutorials/tutorials_theme.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://ui/kit/deadpump_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://ui/tutorials/demo_player.tscn" id="3_demo"]
+[ext_resource type="Script" path="res://ui/kit/plate_label.gd" id="4_plate"]
+[ext_resource type="Texture2D" path="res://ui/kit/textures/glow.png" id="5_glow"]
 
 [node name="ItemObtainedScreen" type="CanvasLayer"]
 process_mode = 3
@@ -25,61 +27,99 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.078, 0.063, 0.071, 0.92)
+color = Color(0.1, 0.055, 0.075, 0.95)
 
-[node name="Center" type="CenterContainer" parent="Root"]
+[node name="Margin" type="MarginContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+theme_override_constants/margin_left = 56
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 56
+theme_override_constants/margin_bottom = 48
 
-[node name="Panel" type="PanelContainer" parent="Root/Center"]
-custom_minimum_size = Vector2(800, 0)
+[node name="Panel" type="HBoxContainer" parent="Root/Margin"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 40
 
-[node name="Page" type="VBoxContainer" parent="Root/Center/Panel"]
+[node name="Page" type="VBoxContainer" parent="Root/Margin/Panel"]
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
-theme_override_constants/separation = 8
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
 
-[node name="Header" type="Label" parent="Root/Center/Panel/Page"]
+[node name="NameLabel" type="Label" parent="Root/Margin/Panel/Page"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 44
+text = "ITEM"
+autowrap_mode = 3
+script = ExtResource("4_plate")
+kind = "enamel"
+seed = 4
+
+[node name="Header" type="Label" parent="Root/Margin/Panel/Page"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 24
 text = "ITEM OBTAINED"
-horizontal_alignment = 1
+script = ExtResource("4_plate")
+kind = "rust"
+seed = 8
 
-[node name="NameLabel" type="Label" parent="Root/Center/Panel/Page"]
+[node name="TextLabel" type="Label" parent="Root/Margin/Panel/Page"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 46)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-horizontal_alignment = 1
-
-[node name="Demo" parent="Root/Center/Panel/Page" instance=ExtResource("3_demo")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(704, 396)
-layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="TextLabel" type="Label" parent="Root/Center/Panel/Page"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(704, 46)
-layout_mode = 2
-size_flags_horizontal = 4
-horizontal_alignment = 1
+theme_type_variation = &"Body"
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 
-[node name="KeysLabel" type="Label" parent="Root/Center/Panel/Page"]
+[node name="KeysLabel" type="Label" parent="Root/Margin/Panel/Page"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 22
-horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="HintLabel" type="Label" parent="Root/Center/Panel/Page"]
+[node name="HintLabel" type="Label" parent="Root/Margin/Panel/Page"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 22)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.824, 0.733, 0.553, 1)
-theme_override_font_sizes/font_size = 14
-text = "PRESS ANY KEY"
-horizontal_alignment = 1
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 24
+text = "CLAMP IT ON"
+script = ExtResource("4_plate")
+kind = "powered"
+seed = 2
+
+[node name="Stage" type="Control" parent="Root/Margin/Panel"]
+custom_minimum_size = Vector2(704, 396)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Root/Margin/Panel/Stage"]
+modulate = Color(0.835, 0.345, 0.475, 0.85)
+layout_mode = 1
+anchors_preset = 15
+anchor_left = -0.12
+anchor_top = -0.22
+anchor_right = 1.12
+anchor_bottom = 1.22
+mouse_filter = 2
+texture = ExtResource("5_glow")
+expand_mode = 1
+
+[node name="Demo" parent="Root/Margin/Panel/Stage" instance=ExtResource("3_demo")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(704, 396)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
