@@ -9,6 +9,8 @@ extends Node
 ##
 ## D-014: the full-screen film (`FILM_PATH`) plays instead once every one of its shots is in the game; until then the
 ## comic does. The film has its own flight to the machine and ends in Nine's eyes, so the flyover is skipped after it.
+## Its shots and then the level load behind the loading screen before it starts (#2235): the level coming up froze the
+## picture for four seconds, and the shots took ten seconds of black.
 
 ## Once, when the run is over: in the level (NEW GAME) or back on the title (a replay).
 signal done
@@ -23,6 +25,8 @@ const LAYER := 110
 const LAUNCH_AT_PANEL := 9
 ## The film's shot (0-based) that does the same: s11, the flight along the cable, 17 s before the end.
 const LAUNCH_AT_SHOT := 14
+## The part of the loading bar that the film's shots fill; the level fills the rest.
+const SHOTS_SHARE := 0.6
 ## The last picture fades off the flyover's first frame.
 const FADE_S := 0.45
 
@@ -53,6 +57,11 @@ var _handed_over: bool = false
 ## The level came up while the comic still plays: the tree stays paused (flyover, music, enemies) until it ends.
 var _holding_level: bool = false
 var _waited_s: float = 0.0
+## The loading screen over the film while its shots and the level load. Null once the film starts.
+var _cover: LoadingScreen
+var _cover_s: float = 0.0
+## The level under the film is not drawn: the film needs the graphics card.
+var _level_hidden: bool = false
 
 
 ## Plays the opening for NEW GAME: `launch_level` starts the level, `level_path` is preloaded meanwhile.
@@ -107,6 +116,9 @@ func start() -> void:
 		film_player.shot_started.connect(_on_panel_started)
 		film_player.handover.connect(func(_view: Transform3D, _fov: float) -> void: _handed_over = true)
 		film_player.finished.connect(_on_comic_finished)
+		if _preload_wanted:
+			film_player.hold_start = true
+			_show_cover()
 		film_player.play(film)
 		return
 	var comic_player := PLAYER_SCENE.instantiate() as ComicPlayer
@@ -134,6 +146,41 @@ func _launch_at() -> int:
 
 func _player_loading() -> bool:
 	return (player as FilmPlayer).is_preparing() if plays_film else (player as ComicPlayer).is_loading()
+
+
+## The loading screen for the level that comes after the film.
+func _show_cover() -> void:
+	_cover = (load(LoadingScreen.SCENE_PATH_LOADING) as PackedScene).instantiate() as LoadingScreen
+	_cover.layer = LAYER + 1
+	add_child(_cover)
+	var loader: Node = get_tree().root.get_node_or_null(^"SceneLoader")
+	_cover.show_level(loader.get_script().call(&"level_title", _level_path) if loader != null else {})
+	_cover.start_tips(LoadingTips.owned_tools(Progress.shared()), InputGlyphs.using_gamepad(get_tree()))
+	_cover.set_active(true)
+	_cover.set_progress(0.0)
+
+
+## The shots fill the first part of the bar, the level the rest. Then the film starts, with nothing left to load.
+func _update_cover(delta: float) -> void:
+	var film_player := player as FilmPlayer
+	if not film_player.is_waiting():
+		_cover.set_progress(film_player.prepared_share() * SHOTS_SHARE)
+		return
+	var loader: Node = get_tree().root.get_node_or_null(^"SceneLoader")
+	var panel: Node = loader.get(&"panel") if loader != null else null
+	if panel != null and is_instance_valid(panel):
+		_cover.set_progress(lerpf(SHOTS_SHARE, 1.0, (panel.get_node(^"%Progress") as Range).ratio))
+	_cover_s += minf(delta, 0.1)
+	if launched and (_holding_level or _level_path.is_empty()) or _cover_s >= max_wait_s:
+		_cover.queue_free()
+		_cover = null
+		film_player.hold_start = false
+
+
+func _hide_level(hide: bool) -> void:
+	if _level_hidden != hide:
+		_level_hidden = hide
+		get_tree().root.disable_3d = hide
 
 
 func _player_index() -> int:
@@ -189,8 +236,10 @@ func _process(delta: float) -> void:
 		get_parent().move_child.call_deferred(self, -1)
 	if _preload_wanted:
 		_preload_done()
-	if launch.is_valid() and not launched and (_comic_over or _player_index() >= _launch_at()):
+	if launch.is_valid() and not launched and (_comic_over or _cover != null or _player_index() >= _launch_at()):
 		_launch()
+	if _cover != null:
+		_update_cover(delta)
 	if _comic_over and _fading < 0.0:
 		_waited_s += minf(delta, 0.1)
 		if launched and (_level_path.is_empty() or _waited_s >= max_wait_s):
@@ -202,6 +251,7 @@ func _process(delta: float) -> void:
 		else:
 			_holding_level = true
 			get_tree().paused = true
+			_hide_level(plays_film)
 	if _fading >= 0.0:
 		_fading += minf(delta, 0.1)
 		var k: float = clampf(_fading / FADE_S, 0.0, 1.0)
@@ -222,6 +272,7 @@ func _level_ready() -> bool:
 
 ## A skip goes past the flyover too, to the gun coming up; so does the film, which flew there itself.
 func _take_over_flyover() -> void:
+	_hide_level(false)
 	if _holding_level:
 		_holding_level = false
 		get_tree().paused = false
@@ -252,6 +303,7 @@ func _input(event: InputEvent) -> void:
 
 func _end() -> void:
 	_finished = true
+	_hide_level(false)
 	if _holding_level:
 		get_tree().paused = false
 	if player != null:
@@ -259,3 +311,7 @@ func _end() -> void:
 		player = null
 	done.emit()
 	queue_free()
+
+
+func _exit_tree() -> void:
+	_hide_level(false)

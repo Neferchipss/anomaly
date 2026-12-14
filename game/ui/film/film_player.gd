@@ -40,6 +40,8 @@ var clock_source: Callable = _music_position
 var time: float = 0.0
 var index: int = -1
 var playing: bool = false
+## On: once every shot is loaded the film waits, black, until this goes off (a level loading behind it).
+var hold_start: bool = false
 ## One entry per missing shot or sound.
 var warnings: PackedStringArray = PackedStringArray()
 
@@ -48,6 +50,7 @@ var _shots: Array[Node] = []
 ## The next shot to load, or -1 once the film runs.
 var _preparing: int = -1
 var _warm: Node
+var _waiting: bool = false
 var _on_screen: Node
 var _anim: AnimationPlayer
 var _anim_at: float = 0.0
@@ -100,6 +103,18 @@ func is_preparing() -> bool:
 	return _preparing >= 0
 
 
+## The shots are loaded and `hold_start` keeps the film from starting.
+func is_waiting() -> bool:
+	return _waiting
+
+
+## 0 to 1: how many of the shots are loaded.
+func prepared_share() -> float:
+	if film == null or film.shots.is_empty() or not is_preparing():
+		return 1.0
+	return float(_preparing) / film.shots.size()
+
+
 ## Ends the film now. `finished` comes out once, however often this is called.
 func skip() -> void:
 	if playing:
@@ -108,7 +123,7 @@ func skip() -> void:
 
 ## Moves the film on. `delta` counts only while the music gives no new position.
 func advance(delta: float) -> void:
-	if not playing or is_preparing():
+	if not playing or is_preparing() or _waiting:
 		return
 	var at: float = float(clock_source.call())
 	if at > time:
@@ -202,6 +217,11 @@ func _process(delta: float) -> void:
 	if is_preparing():
 		_prepare_step()
 		return
+	if _waiting:
+		if not hold_start:
+			_waiting = false
+			_begin()
+		return
 	var step: float = minf(delta, MAX_STEP_S)
 	_update_hold(step)
 	if playing and auto_advance:
@@ -215,7 +235,10 @@ func _prepare_step() -> void:
 		_warm = null
 	if _preparing >= film.shots.size():
 		_preparing = -1
-		_begin()
+		if hold_start:
+			_waiting = true
+		else:
+			_begin()
 		return
 	var shot: Node = _load_shot(film.shots[_preparing].scene_path)
 	_shots[_preparing] = shot
@@ -424,6 +447,7 @@ func _update_hold(delta: float) -> void:
 func _finish(played_out: bool) -> void:
 	playing = false
 	_preparing = -1
+	_waiting = false
 	_held.clear()
 	_pending.clear()
 	_ring.progress = 0.0
