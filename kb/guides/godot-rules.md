@@ -73,5 +73,8 @@ A `BoneAttachment3D` only catches up with its bone at the end of the frame. To p
 ## Giving the player a tool in a test
 `ToolUnlocks.unlock()` emits `Events.tool_unlocked`, which opens the ITEM OBTAINED card and pauses the tree until a key is pressed: the player then stands still and every check reads as "nothing happened". Use `start_with()`, which emits nothing.
 
+## Meshes built in code
+Godot's front faces are **clockwise** seen from outside. A code-built tube wound the other way still lights plausibly but shows only its far inside (rings around it look like empty hoops).
+
 ## Thin glowing parts and the ink outline
 The comic outline compositor runs after the opaque pass, so a tube or wire only a few pixels wide is inked solid black, emissive or not. Draw it in the transparent pass (an unshaded shader that writes `ALPHA`), as `art/props/title_sign/title_arc.gdshader` does.

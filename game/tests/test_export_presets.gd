@@ -69,14 +69,14 @@ func test_windows_preset() -> void:
 		_failed.append("no Windows Desktop preset")
 		return
 	_expect(cfg, section, "platform", "Windows Desktop")
-	_expect(cfg, section, "export_path", "../build/windows/Anomaly.exe")
+	_expect(cfg, section, "export_path", "../build/windows/DEADPUMP.exe")
 	var options := section + ".options"
 	_expect(cfg, options, "binary_format/architecture", "x86_64")
 	_expect(cfg, options, "binary_format/embed_pck", true)
 	_expect(cfg, options, "vram_texture_compression/for_desktop", true)
 	_expect(cfg, options, "texture_format/s3tc_bptc", true)
 	_expect(cfg, options, "codesign/enable", false)
-	_expect(cfg, options, "application/product_name", "Anomaly")
+	_expect(cfg, options, "application/product_name", "DEADPUMP")
 	_expect(cfg, options, "application/icon", "res://icon.svg")
 
 

@@ -1,0 +1,14 @@
+{
+  "scene": "res://ui/codex/proof/hero_moment_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 90,
+  "default_settle_frames": 40,
+  "shots": [
+    { "name": "task-2019-1-entrance", "position": [0, 1.7, 0], "look_at": [0, 1.2, -7], "fov": 68 },
+    { "name": "task-2019-2-name-slam", "position": [2, 1.7, 0], "look_at": [2, 1.2, -7], "fov": 68 },
+    { "name": "task-2019-3-card", "position": [4, 1.7, 0], "look_at": [4, 1.2, -7], "fov": 68 },
+    { "name": "task-2019-4-card-no-shot", "position": [6, 1.7, 0], "look_at": [6, 1.2, -7], "fov": 68 }
+  ]
+}

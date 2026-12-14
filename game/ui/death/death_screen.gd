@@ -1,6 +1,6 @@
 class_name DeathScreen
 extends CanvasLayer
-## Comic-styled defeat overlay wired to contract `restart` (#5):
+## "Lights out" defeat overlay on the UI kit, wired to contract `restart` (#5):
 ## opens on `Events.player_died`, releases mouse capture and pauses the tree,
 ## emits `Events.restart_requested` on Restart arena, closes cleanly on
 ## `Events.player_respawned`, or returns to `res://ui/menu/main_menu.tscn`.
@@ -26,15 +26,10 @@ var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _has_saved_mouse_mode: bool = false
 var _open_tween: Tween = null
 
-var _primary_normal: StyleBoxFlat
-var _primary_focused: StyleBoxFlat
-var _secondary_normal: StyleBoxFlat
-var _secondary_focused: StyleBoxFlat
-
 @onready var _root: Control = %Root
 @onready var _hint_label: Label = %HintLabel
 @onready var _backdrop: ColorRect = %Backdrop
-@onready var _card: PanelContainer = %Card
+@onready var _card: Control = %Card
 @onready var _restart_button: Button = %RestartButton
 @onready var _main_menu_button: Button = %MainMenuButton
 
@@ -44,7 +39,6 @@ func _ready() -> void:
 	if not is_in_group(GROUP_DEATH_SCREEN):
 		add_to_group(GROUP_DEATH_SCREEN)
 
-	_cache_button_styles()
 	InputGlyphs.watch(self, refresh_hint)
 	refresh_hint()
 	_connect_signals()
@@ -149,7 +143,6 @@ func open() -> void:
 	_play_open_animation()
 	if _restart_button != null and is_inside_tree():
 		_restart_button.grab_focus()
-	_refresh_button_styles()
 
 	opened.emit()
 
@@ -214,8 +207,6 @@ func _connect_signals() -> void:
 	_main_menu_button.pressed.connect(_on_main_menu_pressed)
 
 	for btn: Button in [_restart_button, _main_menu_button]:
-		btn.focus_entered.connect(_on_button_focus_changed)
-		btn.focus_exited.connect(_on_button_focus_changed)
 		btn.mouse_entered.connect(_on_button_mouse_entered.bind(btn))
 
 
@@ -225,45 +216,17 @@ func _setup_focus_chain() -> void:
 
 	_restart_button.focus_neighbor_top = to_menu
 	_restart_button.focus_neighbor_bottom = to_menu
-	_restart_button.focus_neighbor_left = NodePath(".")
-	_restart_button.focus_neighbor_right = NodePath(".")
+	_restart_button.focus_neighbor_left = to_menu
+	_restart_button.focus_neighbor_right = to_menu
 	_restart_button.focus_next = to_menu
 	_restart_button.focus_previous = to_menu
 
 	_main_menu_button.focus_neighbor_top = to_restart
 	_main_menu_button.focus_neighbor_bottom = to_restart
-	_main_menu_button.focus_neighbor_left = NodePath(".")
-	_main_menu_button.focus_neighbor_right = NodePath(".")
+	_main_menu_button.focus_neighbor_left = to_restart
+	_main_menu_button.focus_neighbor_right = to_restart
 	_main_menu_button.focus_next = to_restart
 	_main_menu_button.focus_previous = to_restart
-
-
-func _cache_button_styles() -> void:
-	_primary_normal = (_restart_button.get_theme_stylebox(&"normal") as StyleBoxFlat).duplicate() as StyleBoxFlat
-	_primary_focused = (_restart_button.get_theme_stylebox(&"hover") as StyleBoxFlat).duplicate() as StyleBoxFlat
-	_primary_focused.border_width_left = 10
-
-	_secondary_normal = (_main_menu_button.get_theme_stylebox(&"normal") as StyleBoxFlat).duplicate() as StyleBoxFlat
-	_secondary_focused = (_main_menu_button.get_theme_stylebox(&"hover") as StyleBoxFlat).duplicate() as StyleBoxFlat
-	_secondary_focused.border_width_left = 10
-
-	# Godot 4 draws the "focus" stylebox on top of button text; keep it empty and swap "normal".
-	_restart_button.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
-	_main_menu_button.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
-	_refresh_button_styles()
-
-
-func _refresh_button_styles() -> void:
-	if _restart_button != null and _primary_normal != null and _primary_focused != null:
-		_restart_button.add_theme_stylebox_override(
-			&"normal",
-			_primary_focused if _restart_button.has_focus() else _primary_normal,
-		)
-	if _main_menu_button != null and _secondary_normal != null and _secondary_focused != null:
-		_main_menu_button.add_theme_stylebox_override(
-			&"normal",
-			_secondary_focused if _main_menu_button.has_focus() else _secondary_normal,
-		)
 
 
 func apply_viewport_size(view: Vector2) -> void:
@@ -360,10 +323,6 @@ func _on_restart_pressed() -> void:
 
 func _on_main_menu_pressed() -> void:
 	go_to_main_menu()
-
-
-func _on_button_focus_changed() -> void:
-	_refresh_button_styles()
 
 
 func _on_button_mouse_entered(btn: Button) -> void:
