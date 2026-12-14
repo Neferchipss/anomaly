@@ -60,6 +60,10 @@ func _ready() -> void:
 	var key := Kit.spot(self, Vector3(1.62, 1.95, 0.25), Vector3(1.30, 0.75, 0.22), Color("fff0d8"), 1.7, 30.0)
 	key.light_cull_mask = 1
 	Kit.spot(self, Vector3(1.3, 2.4, -1.6), Vector3(-0.6, 0.7, -0.2), Color("8fb4bc"), 0.75, 34.0)
+	Kit.fill(self, Vector3(-38.0, 60.0, 0.0), Color("6f97a6"), 0.3)
+	# What he works with: a trolley by the beds, a tank of the stuff, his notes.
+	Kit.prop(self, "drum_table", Vector3(-0.25, 0.0, -1.75))
+	Kit.prop(self, "tank", Vector3(0.75, 0.0, -2.1))
 	Kit.shot_animation($AnimationPlayer, LENGTH_S)
 	_apply()
 

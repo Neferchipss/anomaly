@@ -4,6 +4,13 @@ extends "res://levels/cinematics/film/s05_shot.gd"
 const BURST_S := 0.95
 const RUN_MPS := 3.6
 const SLIDE_M := 1.3
+## The road behind the charge: [prop, x, z, yaw, size, tilt].
+const YARD: Array = [
+	["wreck_bus", -8.5, -14.0, 1.35, 1.2, 0.06], ["dead_tree", 4.6, -13.0, 1.0, 1.5], ["wreck_truck", 10.5, -16.0, 0.7, 1.2, -0.08],
+	["fuel_pump", 1.4, -11.0, 0.2, 1.2, 0.14], ["scrap_pile", -2.6, -10.5, 0.6, 1.1], ["dead_tree", -15.0, -21.0, 2.6, 1.9],
+	["water_tank", 17.0, -27.0, 0.4, 2.2], ["tyre_stack", 3.0, -6.5, 0.0, 0.7], ["rubble_pile", 7.5, -9.0, 2.0, 1.0],
+	["road_barrier", -4.6, -5.6, 0.25, 0.9, 0.05],
+]
 
 var _jackal: Node3D
 var _shards: Array[MeshInstance3D] = []
@@ -32,6 +39,11 @@ func _build() -> void:
 		for found: Node in prop.find_children("*", "MeshInstance3D", true, false):
 			(found as MeshInstance3D).material_override = black
 	Kit.ground(self, Color("7a4c36"))
+	Kit.Desert.place(self, YARD, func(_x: float, _z: float) -> float: return 0.0)
+	var feet := PackedVector3Array()
+	for i: int in 10:
+		feet.append(Vector3(-36.0 + i * 8.0, 0.0, -20.0 - 1.4 * i))
+	Kit.Desert.telegraph(self, feet, 6.5, Kit.comic(Color("1c1015")), 21)
 	Kit.sun(self, Vector3(-22.0, 40.0, 0.0), Color("ffc48a"), 1.3)
 	Kit.sun(self, Vector3(-20.0, 180.0, 0.0), Color("8f86ff"), 0.6, false)
 	_jackal = Kit.pouncer(self)

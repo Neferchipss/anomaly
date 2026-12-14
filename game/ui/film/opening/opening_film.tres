@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="FilmScript" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="FilmScript" load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://ui/film/film_script.gd" id="1"]
 [ext_resource type="Script" path="res://ui/film/film_shot.gd" id="2"]
 [ext_resource type="Script" path="res://ui/film/film_subtitle.gd" id="3"]
+[ext_resource type="Script" path="res://ui/film/film_line.gd" id="4"]
 
 [sub_resource type="Resource" id="s01"]
 script = ExtResource("2")
@@ -216,8 +217,84 @@ text = "Get up."
 start = 61.0
 length = 1.8
 
+[sub_resource type="Resource" id="line01"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_01.ogg"
+start = 0.90
+
+[sub_resource type="Resource" id="line02"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_02.ogg"
+start = 5.10
+
+[sub_resource type="Resource" id="line03"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_03.ogg"
+start = 10.50
+
+[sub_resource type="Resource" id="line04"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_04.ogg"
+start = 15.40
+
+[sub_resource type="Resource" id="line05"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_05.ogg"
+start = 20.30
+
+[sub_resource type="Resource" id="line06"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_06.ogg"
+start = 26.00
+
+[sub_resource type="Resource" id="line07"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_07.ogg"
+start = 28.90
+
+[sub_resource type="Resource" id="line08"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_08.ogg"
+start = 32.40
+
+[sub_resource type="Resource" id="line09"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_09.ogg"
+start = 36.30
+
+[sub_resource type="Resource" id="line10"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_10.ogg"
+start = 39.30
+
+[sub_resource type="Resource" id="line11"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_11.ogg"
+start = 48.40
+
+[sub_resource type="Resource" id="line12"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_12.ogg"
+start = 51.00
+
+[sub_resource type="Resource" id="line13"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_13.ogg"
+start = 55.00
+
+[sub_resource type="Resource" id="line14"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_14.ogg"
+start = 57.80
+
+[sub_resource type="Resource" id="line15"]
+script = ExtResource("4")
+voice_path = "res://audio/cinematic/film/voice/line_15.ogg"
+start = 61.10
+
 [resource]
 script = ExtResource("1")
 shots = Array[ExtResource("2")]([SubResource("s01"), SubResource("s02"), SubResource("s03"), SubResource("s04"), SubResource("s05a"), SubResource("s05b"), SubResource("s06"), SubResource("s07"), SubResource("s08a"), SubResource("s08b"), SubResource("s09a"), SubResource("s09b"), SubResource("s09c"), SubResource("s10"), SubResource("s11"), SubResource("s13"), SubResource("s14")])
 music_path = "res://audio/cinematic/film/opening_score.ogg"
+lines = Array[ExtResource("4")]([SubResource("line01"), SubResource("line02"), SubResource("line03"), SubResource("line04"), SubResource("line05"), SubResource("line06"), SubResource("line07"), SubResource("line08"), SubResource("line09"), SubResource("line10"), SubResource("line11"), SubResource("line12"), SubResource("line13"), SubResource("line14"), SubResource("line15")])
 subtitles = Array[ExtResource("3")]([SubResource("sub01"), SubResource("sub02"), SubResource("sub03"), SubResource("sub04"), SubResource("sub05"), SubResource("sub06"), SubResource("sub07"), SubResource("sub08"), SubResource("sub09"), SubResource("sub10"), SubResource("sub11"), SubResource("sub12"), SubResource("sub13"), SubResource("sub14"), SubResource("sub15")])

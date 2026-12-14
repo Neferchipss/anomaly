@@ -32,6 +32,12 @@ func _ready() -> void:
 	_glare = Kit.glare(self, LAMP + Vector3(-0.09, -0.05, 0.0), 0.8, Color(1.0, 0.94, 0.8))
 	Kit.spot(self, LAMP + Vector3(-0.10, -0.06, 0.05), MARK, Color("fff0d8"), 1.35, 40.0)
 	Kit.spot(self, Vector3(0.9, 1.5, -0.9), Vector3(0.1, 0.75, 0.0), Color("8fb4bc"), 0.7, 34.0)
+	Kit.fill(self, Vector3(-42.0, -70.0, 0.0), Color("6f97a6"), 0.3)
+	# The next beds along, and the trolley at the foot of this one.
+	for i: int in 2:
+		Kit.prop(self, "bed_covered", Vector3(0.1, 0.0, 1.5 + 1.35 * i))
+		Kit.prop(self, "bed_covered", Vector3(0.1, 0.0, -1.4 - 1.35 * i))
+	Kit.prop(self, "tank", Vector3(1.75, 0.0, 0.75), -90.0)
 	_build_hand()
 	Kit.shot_animation($AnimationPlayer, LENGTH_S)
 	_apply()

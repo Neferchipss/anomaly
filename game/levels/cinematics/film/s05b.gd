@@ -14,6 +14,13 @@ const PACK: Array = [
 	[Vector3(-4.6, 0.0, -2.0), PI - 0.6, true], [Vector3(5.6, 0.0, -7.0), PI + 0.55, true],
 ]
 const PILE_AT := Vector3(2.6, 0.0, -11.0)
+## [prop, x, z, yaw, size, tilt].
+const YARD: Array = [
+	["wreck_bus", -12.0, -15.0, 0.9, 1.2, 0.08], ["dead_tree", -8.0, -19.0, 1.0, 1.7], ["wreck_truck", 11.5, -15.0, 2.1, 1.1],
+	["dead_tree", 14.0, -24.0, 3.4, 2.0], ["scrap_pile", 7.6, -13.0, 0.4, 1.3], ["water_tank", -19.0, -30.0, 0.0, 2.4],
+	["scrap_pile", -6.4, -9.5, 2.0, 1.0], ["tyre_stack", 4.6, -0.6, 0.3, 0.7],
+	["rubble_pile", -5.8, -4.0, 0.0, 0.7], ["wreck_truck", 19.0, -33.0, 0.4, 1.3],
+]
 const STRIKE_S := 1.35
 const HORIZON := Color("8a4a45")
 
@@ -33,6 +40,12 @@ func _build() -> void:
 	_sky = Kit.storm(_env)
 	_env.sky_rotation = Vector3(deg_to_rad(-2.0), 0.0, 0.0)
 	Kit.ground(self, Color("4a2c28"), false)
+	# The yard they came out of, dark behind them.
+	Kit.Desert.place(self, YARD, func(_x: float, _z: float) -> float: return 0.0)
+	var feet := PackedVector3Array()
+	for i: int in 9:
+		feet.append(Vector3(-34.0 + i * 8.0, 0.0, -24.0 - 3.0 * absf(i - 4.0)))
+	Kit.Desert.telegraph(self, feet, 7.0, Kit.comic(Color("140e13")), 8)
 	# Low light from behind and one side: the pack reads as shapes with a bright edge.
 	_lights = [Kit.sun(self, Vector3(-18.0, 148.0, 0.0), Color("ffa070"), 1.6),
 			Kit.sun(self, Vector3(-24.0, 40.0, 0.0), Color("b4a6e8"), 0.45, false)]
