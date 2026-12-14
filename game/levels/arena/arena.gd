@@ -17,6 +17,9 @@ const SpawnChuteScript := preload("res://levels/props/spawn_chute.gd")
 const PREWARM_MAX_WAIT_S := 1.0
 const PREWARM_DEPTH := -200.0
 const THRESHOLD_EPSILON := 0.0001
+## Two chutes never open in the same instant: building an enemy costs most of a frame, so each
+## chute spawn starts this far apart from the others (3 physics ticks, #2165).
+const CHUTE_GAP_S := 0.05
 const ENEMY_PROJECTILE_GROUP := &"enemy_projectile"
 const PARRYABLE_ATTACK_GROUP := &"parryable_attack"
 const PICKUP_GROUP := &"pickup"
@@ -393,7 +396,7 @@ func _start_wave(wave_index: int) -> void:
 					pending.chute = chute
 					pending.marker = marker
 					pending.slot = slot
-					pending.delay_s = float(n) * stagger_s
+					pending.delay_s = _free_delay(float(n) * stagger_s)
 					pending.wave_index = wave_index
 					pending.threat = threat
 					_pending_spawns.append(pending)
@@ -415,6 +418,14 @@ func _start_wave(wave_index: int) -> void:
 	set_physics_process(not _pending_spawns.is_empty() or not _spawn_queue.is_empty())
 	Events.wave_started.emit(resolved_arena_id(), wave_index + 1)
 	_evaluate_wave_progress()
+
+
+## `delay_s`, moved later until no waiting chute spawn is within `CHUTE_GAP_S` of it.
+func _free_delay(delay_s: float) -> float:
+	for pending: PendingSpawn in _pending_spawns:
+		if absf(pending.delay_s - delay_s) < CHUTE_GAP_S - THRESHOLD_EPSILON:
+			return _free_delay(pending.delay_s + CHUTE_GAP_S)
+	return delay_s
 
 
 ## Instantiates up to `Tune.data.arena_spawns_per_frame` queued enemies, in queue order.

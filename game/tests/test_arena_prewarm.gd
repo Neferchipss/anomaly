@@ -17,12 +17,12 @@ func fail(msg: String) -> void:
 	_failed.append(msg)
 
 
-func test_tuning_default_is_two_per_frame() -> void:
-	if Tune.data.arena_spawns_per_frame != 2:
-		fail("arena_spawns_per_frame should default to 2, got %d" % Tune.data.arena_spawns_per_frame)
+func test_tuning_default_is_one_per_frame() -> void:
+	if Tune.data.arena_spawns_per_frame != 1:
+		fail("arena_spawns_per_frame should default to 1, got %d" % Tune.data.arena_spawns_per_frame)
 
 
-func test_seven_enemy_wave_spawns_two_per_frame_and_all_by_frame_4() -> void:
+func test_seven_enemy_wave_spawns_one_per_frame_and_all_by_frame_7() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var rig: Dictionary = _build([[STANDIN_SCENE, 7]])
 	var arena: Node = rig["arena"]
@@ -33,16 +33,16 @@ func test_seven_enemy_wave_spawns_two_per_frame_and_all_by_frame_4() -> void:
 	var counts: Array[int] = [enemies.get_child_count()]
 	if int(arena.call("get_alive_enemy_count")) != 7:
 		fail("alive count must include queued enemies at once: expected 7, got %d" % int(arena.call("get_alive_enemy_count")))
-	for i: int in range(4):
+	for i: int in range(7):
 		await tree.physics_frame
 		counts.append(enemies.get_child_count())
 	for i: int in range(1, counts.size()):
-		if counts[i] - counts[i - 1] > 2:
-			fail("more than 2 enemies spawned in one frame: %s" % [counts])
-	if counts[0] < 1 or counts[0] > 2:
-		fail("the wave should start with its first batch (1-2), got %d" % counts[0])
+		if counts[i] - counts[i - 1] > 1:
+			fail("more than 1 enemy spawned in one frame: %s" % [counts])
+	if counts[0] != 1:
+		fail("the wave should start with its first enemy, got %d" % counts[0])
 	if counts[counts.size() - 1] != 7:
-		fail("all 7 enemies should be in by frame 4: %s" % [counts])
+		fail("all 7 enemies should be in by frame 7: %s" % [counts])
 	if int(arena.call("get_alive_enemy_count")) != 7:
 		fail("alive count should stay 7 after the spawns, got %d" % int(arena.call("get_alive_enemy_count")))
 	_cleanup(tree, rig)

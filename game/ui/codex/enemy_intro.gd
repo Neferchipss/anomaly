@@ -63,6 +63,8 @@ var _hold_left := 0.0
 ## [{ "node": Node, "mode": ProcessMode, "bodies": [[CollisionObject3D, DisableMode]] }]
 var _held: Array[Dictionary] = []
 var _view: EnemyModelView
+## Entrances built when their wave started, waiting hidden for the cut (#2165).
+var _prebuilt: Dictionary[StringName, Node3D] = {}
 
 @onready var _root: Control = %Root
 @onready var _hero_view: TextureRect = %HeroView
@@ -93,6 +95,7 @@ func _ready() -> void:
 	Events.grapple_ended.connect(func() -> void: _grappling = false)
 	Events.player_died.connect(func() -> void: _dead = true)
 	Events.player_respawned.connect(_on_respawned)
+	Events.wave_started.connect(_on_wave_started)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -105,6 +108,11 @@ func _exit_tree() -> void:
 
 func is_open() -> bool:
 	return _phase != Phase.NONE
+
+
+## The entrance built ahead for `id` and not yet shown, or null.
+func prebuilt_shot(id: StringName) -> Node3D:
+	return _prebuilt.get(id)
 
 
 ## True on the full card, false while the entrance plays.
@@ -312,24 +320,67 @@ func _slam() -> void:
 	name_slammed.emit(_id)
 
 
-## Puts the enemy's hero shot where the enemy stands. False = no usable shot.
-func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
+## Deferred: the wave is still being set up while the signal runs.
+func _on_wave_started(arena_id: StringName, wave: int) -> void:
+	_prebuild_wave.call_deferred(arena_id, wave)
+
+
+## Building an entrance takes 100-200 ms, so each unmet enemy of the wave gets its own built now, while
+## the chutes play their tell, not on the frame the camera cuts to it (#2165).
+func _prebuild_wave(arena_id: StringName, wave: int) -> void:
+	if DisplayServer.get_name() == "headless" and not bool(codex.get(&"intros_in_headless")):
+		return
+	if not bool(SettingsScript.shared().get_value(&"enemy_intros")):
+		return
+	for node: Node in get_tree().get_nodes_in_group(&"arena_checkpoint_source"):
+		var arena := node as Arena
+		if arena == null or arena.resolved_arena_id() != arena_id or wave > arena.waves.size() \
+				or arena.waves[wave - 1] == null:
+			continue
+		for spawn: Resource in arena.waves[wave - 1].spawns:
+			if spawn == null or not spawn.call(&"is_valid"):
+				continue
+			var scene: PackedScene = spawn.get(&"enemy_scene")
+			var id: StringName = CodexEntries.id_for_scene(scene.resource_path)
+			if id == &"" or id == _id or _prebuilt.has(id) or bool(codex.call(&"has_seen", id)):
+				continue
+			var shot: Node3D = _build_shot(id, CodexEntries.find(id))
+			if shot != null:
+				shot.visible = false
+				shot.process_mode = Node.PROCESS_MODE_DISABLED
+				_prebuilt[id] = shot
+
+
+## The entrance of `id` as a child of this node, or null if it has none.
+func _build_shot(id: StringName, entry: Dictionary) -> Node3D:
 	var path: String = shot_paths.get(id, String(entry["scene"]).get_base_dir() + "/hero_shot.tscn")
 	if not ResourceLoader.exists(path):
-		return false
+		return null
 	var shot := (load(path) as PackedScene).instantiate() as Node3D
+	if shot != null:
+		add_child(shot)
+	return shot
+
+
+## Puts the enemy's hero shot where the enemy stands. False = no usable shot.
+func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
+	_previous_camera = get_viewport().get_camera_3d()
+	# In the tree before the check: a shot may build its animation in `_ready` (the Kite's does).
+	var shot: Node3D = _prebuilt.get(id)
+	_prebuilt.erase(id)
+	if shot == null:
+		shot = _build_shot(id, entry)
 	if shot == null:
 		return false
 	shot.transform = enemy.global_transform.orthonormalized()
 	shot.position.y = _floor_under(enemy)
-	_previous_camera = get_viewport().get_camera_3d()
-	# In the tree before the check: a shot may build its animation in `_ready` (the Kite's does).
-	add_child(shot)
+	shot.visible = true
+	shot.process_mode = Node.PROCESS_MODE_INHERIT
 	var camera := shot.get_node_or_null(^"Shot") as Camera3D
 	var players: Array[Node] = shot.find_children("*", "AnimationPlayer", false, false)
 	var anim: AnimationPlayer = players[0] as AnimationPlayer if not players.is_empty() else null
 	if camera == null or anim == null or not anim.has_animation(&"hero"):
-		push_warning("EnemyIntro: %s does not follow the hero shot contract" % path)
+		push_warning("EnemyIntro: %s does not follow the hero shot contract" % shot.scene_file_path)
 		remove_child(shot)
 		shot.free()
 		return false
