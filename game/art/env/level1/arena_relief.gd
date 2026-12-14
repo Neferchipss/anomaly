@@ -16,8 +16,6 @@ const WRECK_HAULER := "res://art/env/level1/wreck_hauler.glb"
 const WRECK_PICKUP := "res://art/env/level1/wreck_pickup.glb"
 const MILL_TOWER := "res://art/env/level1/wb_mill_tower.glb"
 const MAST := "res://art/env/level2/dd_mast.glb"
-const CONTAINER_RUST := "res://art/env/level2/cp_container_rust.glb"
-const CONTAINER_TEAL := "res://art/env/level2/cp_container_teal.glb"
 const SCRAP_A := "res://art/env/level2/cp_scrap_pile_a.glb"
 
 const COLLIDER_BODY := "WallRelief"
@@ -613,11 +611,11 @@ func _ruins(prints: Array, centre: Vector3, to_local: Transform3D) -> void:
 	var stone: StringName = &"stone" if _mats.has(&"stone") else &"wall"
 	var sheet: StringName = &"tin" if _mats.has(&"tin") else (&"hi" if _mats.has(&"hi") else &"rust" if _mats.has(&"rust") else &"stone2")
 	var placed: int = 0
-	for attempt: int in 90:
-		if placed >= (10 if layout == &"gap" else 18):
+	for attempt: int in 160:
+		if placed >= (8 if layout == &"gap" else 34):
 			return
 		var angle: float = attempt * 2.39996
-		var far: float = _rng.randf_range(24.0, 62.0)
+		var far: float = _rng.randf_range(22.0, 54.0)
 		var x: float = centre.x + cos(angle) * far
 		var z: float = centre.z + sin(angle) * far
 		var clear: bool = true
@@ -632,7 +630,7 @@ func _ruins(prints: Array, centre: Vector3, to_local: Transform3D) -> void:
 				var run: float = -5.0
 				for i: int in 5:
 					var w: float = _rng.randf_range(1.6, 2.6)
-					var h: float = _rng.randf_range(1.5, 7.5)
+					var h: float = _rng.randf_range(2.5, 10.0)
 					_block(stone if i % 2 == 0 else sheet, _local(at, run + w * 0.5, h * 0.5, 0.0), Vector3(w, h, 0.8),
 							Vector2(_rng.randf_range(0.4, 1.0), 1.0))
 					run += w
@@ -660,18 +658,18 @@ func _wrecks(prints: Array) -> void:
 			spots = [
 				[WRECK_HAULER, CisternProp, -34.0, -4.0, 1.1, 1.8, 0.6], [MAST, CrusherProp, -28.0, -30.0, 0.3, 2.2, 0.5],
 				[WRECK_PICKUP, CisternProp, 31.0, 10.0, -0.8, 1.8, 0.4], [MILL_TOWER, BasinProp, 33.0, -20.0, 0.0, 1.2, 0.5],
-				[CONTAINER_RUST, CrusherProp, -27.0, 24.0, 0.7, 1.6, 1.0], [SCRAP_A, CrusherProp, 27.0, 29.0, 2.0, 2.0, 0.4],
+				[WRECK_PICKUP, CisternProp, -27.0, 24.0, 0.7, 2.2, 0.5], [SCRAP_A, CrusherProp, 27.0, 29.0, 2.0, 2.0, 0.4],
 			]
 		&"basin":
 			spots = [
 				[WRECK_HAULER, CisternProp, 34.0, 8.0, 2.3, 1.9, 0.6], [MILL_TOWER, BasinProp, -30.0, -12.0, 0.6, 1.3, 0.5],
-				[MAST, CrusherProp, -28.0, 26.0, 0.0, 2.0, 0.5], [CONTAINER_TEAL, CrusherProp, -34.0, 6.0, 1.2, 1.7, 1.2],
+				[MAST, CrusherProp, -28.0, 26.0, 0.0, 2.0, 0.5], [WRECK_HAULER, CisternProp, -34.0, 6.0, 1.2, 1.6, 0.8],
 				[WRECK_PICKUP, CisternProp, 30.0, 30.0, 0.4, 1.8, 0.3], [SCRAP_A, CrusherProp, 4.0, 34.0, 1.0, 2.4, 0.5],
 			]
 		&"pit":
 			spots = [
 				[WRECK_HAULER, CisternProp, -32.0, -12.0, 0.8, 2.0, 0.6], [MAST, CrusherProp, 28.0, -26.0, 0.2, 2.6, 0.5],
-				[CONTAINER_RUST, CrusherProp, 29.0, 6.0, 1.9, 2.0, 1.2], [CONTAINER_TEAL, CrusherProp, 30.0, 14.0, 0.3, 2.0, 1.6],
+				[WRECK_HAULER, CisternProp, 29.0, 6.0, 1.9, 2.0, 0.9], [SCRAP_A, CrusherProp, 30.0, 18.0, 0.3, 2.6, 0.5],
 				[MILL_TOWER, BasinProp, -30.0, 24.0, 0.0, 1.4, 0.5], [WRECK_PICKUP, CisternProp, 8.0, -36.0, -0.4, 2.0, 0.4],
 			]
 		&"gap":
