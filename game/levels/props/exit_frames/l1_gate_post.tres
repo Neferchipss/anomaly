@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_painted_metal.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/env/level1/textures/trim_metal.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_color = Color(0.26, 0.26, 0.26, 1)
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/band_uv = Vector2(0.005859, 0.244141)
+shader_parameter/sheet_width_m = 4.6545
+shader_parameter/band_height_m = 1.1091
+shader_parameter/paint_gain = 1.0
+shader_parameter/shadow_tint = Color(0.75, 0.78, 0.85, 1)
+shader_parameter/shadow_albedo_retention = 1.0
+shader_parameter/boxes_enabled = true
+shader_parameter/box_origin = Vector3(0, 0, 0)
+shader_parameter/box_yaw = 0.0000000
+shader_parameter/box_a_center = Vector3(0, 0, 0)
+shader_parameter/box_a_half = Vector3(0.15, 2.05, 0.1)

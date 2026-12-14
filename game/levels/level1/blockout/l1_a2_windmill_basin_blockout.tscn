@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://systems/breakable/cover_crate.tscn" id="24_cover"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter_scene"]
 [ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/basin_exit_frame.tres" id="m2271_frame"]
 
 [sub_resource type="ShaderMaterial" id="sand_floor_mat"]
 shader = ExtResource("20_surface")
@@ -99,13 +100,6 @@ shader_parameter/accent_color = Color(0.4157, 0.3529, 0.2824, 1)
 shader_parameter/roughness_value = 0.95
 shader_parameter/specular_strength = 0.0
 shader_parameter/halftone_enabled = true
-
-[sub_resource type="StandardMaterial3D" id="exit_warm_mat"]
-albedo_color = Color(0.95, 0.91, 0.82, 1)
-roughness = 0.85
-emission_enabled = true
-emission = Color(1, 0.9569, 0.8784, 1)
-emission_energy_multiplier = 0.25
 
 [sub_resource type="StandardMaterial3D" id="cable_mat"]
 albedo_color = Color(0.1137, 0.1059, 0.1137, 1)
@@ -435,17 +429,17 @@ material = SubResource("wall_upper_mat")
 [node name="ExitPortalWarmLintel" type="CSGBox3D" parent="Geometry/Walls/NEExitWall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0.08)
 size = Vector3(4.8, 0.55, 0.25)
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_frame")
 
 [node name="ExitPortalWarmPillarL" type="CSGBox3D" parent="Geometry/Walls/NEExitWall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.05, 0.08)
 size = Vector3(0.35, 4.1, 0.25)
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_frame")
 
 [node name="ExitPortalWarmPillarR" type="CSGBox3D" parent="Geometry/Walls/NEExitWall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.05, 0.08)
 size = Vector3(0.35, 4.1, 0.25)
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_frame")
 
 [node name="ExitTerraceFloor" type="CSGBox3D" parent="Geometry/Walls/NEExitWall"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -4.6)

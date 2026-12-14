@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://levels/pump_cables/level_1_cables.tscn" id="2138_cables"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="50_chevron"]
 [ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="51_steel"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/l1_gate_lintel.tres" id="m2271_lintel"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/l1_gate_post.tres" id="m2271_post"]
 
 [sub_resource type="StandardMaterial3D" id="m_gate_steel"]
 albedo_color = Color(0.62, 0.6, 0.62, 1)
@@ -61,12 +63,6 @@ size = Vector3(3.6, 0.2, 0.2)
 
 [sub_resource type="BoxMesh" id="gate_side"]
 size = Vector3(0.3, 4.1, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="m_warm"]
-albedo_color = Color(1, 0.957, 0.878, 1)
-emission_enabled = true
-emission = Color(1, 0.957, 0.878, 1)
-emission_energy_multiplier = 1.5
 
 [sub_resource type="BoxShape3D" id="exit_shape"]
 size = Vector3(6, 4, 1.5)
@@ -241,17 +237,17 @@ surface_material_override/0 = SubResource("m_gate_chevron")
 [node name="GateTop" type="MeshInstance3D" parent="ExitGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -21.85)
 mesh = SubResource("gate_top")
-surface_material_override/0 = SubResource("m_warm")
+surface_material_override/0 = ExtResource("m2271_lintel")
 
 [node name="GateLeft" type="MeshInstance3D" parent="ExitGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.05, -21.85)
 mesh = SubResource("gate_side")
-surface_material_override/0 = SubResource("m_warm")
+surface_material_override/0 = ExtResource("m2271_post")
 
 [node name="GateRight" type="MeshInstance3D" parent="ExitGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 2.05, -21.85)
 mesh = SubResource("gate_side")
-surface_material_override/0 = SubResource("m_warm")
+surface_material_override/0 = ExtResource("m2271_post")
 
 [node name="GateLight" type="OmniLight3D" parent="ExitGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -19.5)

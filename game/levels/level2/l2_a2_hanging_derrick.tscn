@@ -35,6 +35,8 @@
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_10.png" id="l2_dec_10"]
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_11.png" id="l2_dec_11"]
 [ext_resource type="Texture2D" path="res://art/env/level2/decals/l2_decal_15.png" id="l2_dec_15"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/l2_exit_post.tres" id="m2271_post"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/l2_exit_lintel.tres" id="m2271_lintel"]
 
 [sub_resource type="ShaderMaterial" id="m_floor"]
 shader = ExtResource("30_surface")
@@ -219,23 +221,16 @@ albedo_color = Color(0.2275, 0.1255, 0.1137, 1)
 roughness = 0.95
 disable_fog = true
 
-[sub_resource type="StandardMaterial3D" id="exit_warm_mat"]
-albedo_color = Color(0.95, 0.91, 0.82, 1)
-roughness = 0.85
-emission_enabled = true
-emission = Color(1, 0.9569, 0.8784, 1)
-emission_energy_multiplier = 0.25
-
 [sub_resource type="BoxMesh" id="exit_box_pillarl"]
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_post")
 size = Vector3(0.36, 3.5, 0.14)
 
 [sub_resource type="BoxMesh" id="exit_box_pillarr"]
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_post")
 size = Vector3(0.36, 3.5, 0.14)
 
 [sub_resource type="BoxMesh" id="exit_box_lintel"]
-material = SubResource("exit_warm_mat")
+material = ExtResource("m2271_lintel")
 size = Vector3(4.1, 0.34, 0.14)
 
 [sub_resource type="BoxShape3D" id="trigger_shape"]

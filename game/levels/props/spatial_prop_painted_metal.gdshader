@@ -61,10 +61,49 @@ uniform float emissive_energy : hint_range(0.0, 5.0, 0.05) = 1.8;
 uniform float emissive_lighting_weight : hint_range(0.0, 1.0, 0.01) = 0.0;
 uniform sampler2D emissive_mask : hint_default_white, filter_nearest;
 
+// #2271: flat boxes painted by hand (exit frames, the gap's tally board). Up to three boxes in the mesh's own
+// metres, turned `box_yaw` round `box_origin`; an inked edge is drawn round each, and box A may carry one thin
+// warm lamp strip (the exit's beacon) or chalk tally strokes. Zero half sizes switch a box off.
+group_uniforms boxes;
+uniform bool boxes_enabled = false;
+uniform vec3 box_origin = vec3(0.0);
+uniform float box_yaw = 0.0;
+uniform vec3 box_a_center = vec3(0.0);
+uniform vec3 box_a_half = vec3(0.0);
+uniform vec3 box_b_center = vec3(0.0);
+uniform vec3 box_b_half = vec3(0.0);
+uniform vec3 box_c_center = vec3(0.0);
+uniform vec3 box_c_half = vec3(0.0);
+uniform float ink_width_m = 0.035;
+uniform float lamp_half_length = 0.0;
+uniform float lamp_half_height = 0.035;
+uniform vec3 lamp_color : source_color = vec3(1.0, 0.957, 0.878);
+uniform float lamp_energy = 1.6;
+uniform bool tally_marks = false;
+
 varying float v_view_dist;
 varying float v_emissive_factor;
 varying vec3 v_part_pos;
 varying vec3 v_part_normal;
+
+vec3 to_box_space(vec3 p) {
+	float c = cos(box_yaw);
+	float s = sin(box_yaw);
+	vec3 q = p - box_origin;
+	return vec3(c * q.x + s * q.z, q.y, -s * q.x + c * q.z);
+}
+
+// x: how far the point is from this box's surface; y: how far from the nearest edge of the face it is on.
+vec2 box_probe(vec3 p, vec3 center, vec3 half_size) {
+	if (half_size.x <= 0.0) {
+		return vec2(1000.0, 1000.0);
+	}
+	vec3 q = half_size - abs(p - center);
+	float off = length(min(q, vec3(0.0))) + abs(min(q.x, min(q.y, q.z)));
+	float lo = min(q.x, min(q.y, q.z));
+	float hi = max(q.x, max(q.y, q.z));
+	return vec2(off, q.x + q.y + q.z - lo - hi);
+}
 
 void vertex() {
 	vec3 scale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
@@ -100,6 +139,36 @@ void fragment() {
 		EMISSION = emissive_color * emissive_energy * mask_val;
 	} else {
 		v_emissive_factor = 0.0;
+	}
+	if (boxes_enabled) {
+		vec3 p = to_box_space(v_part_pos);
+		vec2 a = box_probe(p, box_a_center, box_a_half);
+		vec2 b = box_probe(p, box_b_center, box_b_half);
+		vec2 c = box_probe(p, box_c_center, box_c_half);
+		vec2 near = a.x <= min(b.x, c.x) ? a : (b.x <= c.x ? b : c);
+		vec3 rel = p - box_a_center;
+		float lit_y = abs(rel.y);
+		float side = abs(v_part_normal.y);
+		if (tally_marks && abs(v_part_normal.x) > 0.5) {
+			// Chalk strokes in bunches of four with a fifth struck through, two rows.
+			vec2 m = vec2(rel.z + box_a_half.z - 0.35, rel.y + 0.75);
+			float cell = mod(m.x, 1.15);
+			float row = mod(m.y, 0.8);
+			if (m.x > 0.0 && m.x < box_a_half.z * 2.0 - 0.9 && m.y > 0.0 && m.y < 1.5 && row < 0.5 && cell < 0.82) {
+				float stroke = step(abs(mod(cell, 0.2) - 0.1 - (row - 0.25) * 0.08), 0.018);
+				float strike = step(abs(row - 0.08 - cell * 0.42), 0.022);
+				ALBEDO = mix(ALBEDO, vec3(0.3, 0.28, 0.23), max(stroke, strike));
+			}
+		}
+		if (near.y < ink_width_m) {
+			ALBEDO = halftone_dot_color * 0.4;
+		}
+		if (lamp_half_length > 0.0 && side < 0.5 && a.x < 0.02 && lit_y < lamp_half_height
+				&& abs(rel.x) < lamp_half_length) {
+			v_emissive_factor = 1.0;
+			EMISSION = lamp_color * lamp_energy;
+			ALBEDO = lamp_color * 0.3;
+		}
 	}
 	ALBEDO = world_mute(ALBEDO);
 }

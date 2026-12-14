@@ -76,3 +76,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
 
 [node name="ammo_volley" parent="Visual/Model" index="0"]
 material_override = SubResource("pickup_mat")
+
+[editable path="Visual/Model"]

@@ -34,6 +34,7 @@
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_11.png" id="l4_dec_11"]
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_14.png" id="l4_dec_14"]
 [ext_resource type="Texture2D" path="res://art/env/level4/decals/l4_decal_15.png" id="l4_dec_15"]
+[ext_resource type="Material" path="res://levels/props/exit_frames/yard_exit_frame.tres" id="m2271_frame"]
 
 [sub_resource type="ShaderMaterial" id="m_asphalt"]
 shader = ExtResource("21_b08")
@@ -269,13 +270,6 @@ shader_parameter/rust_amount = 0.18
 shader_parameter/grime_amount = 0.32
 shader_parameter/rust_height_m = 2.0
 
-[sub_resource type="StandardMaterial3D" id="m_exit_warm"]
-albedo_color = Color(0.98, 0.94, 0.85, 1)
-roughness = 0.85
-emission_enabled = true
-emission = Color(1, 0.9569, 0.8784, 1)
-emission_energy_multiplier = 0.32
-
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(16, 3, 4.5)
 
@@ -491,17 +485,17 @@ material = SubResource("m_wall_upper")
 [node name="ExitPortalWarmLintel" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.65, -23.92)
 size = Vector3(3.8, 0.42, 0.24)
-material = SubResource("m_exit_warm")
+material = ExtResource("m2271_frame")
 
 [node name="ExitPortalWarmPillarL" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 1.85, -23.92)
 size = Vector3(0.3, 3.7, 0.24)
-material = SubResource("m_exit_warm")
+material = ExtResource("m2271_frame")
 
 [node name="ExitPortalWarmPillarR" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 1.85, -23.92)
 size = Vector3(0.3, 3.7, 0.24)
-material = SubResource("m_exit_warm")
+material = ExtResource("m2271_frame")
 
 [node name="ExitStubWallW" type="CSGBox3D" parent="Geometry/Walls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 4, -27.6)
