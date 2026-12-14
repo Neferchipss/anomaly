@@ -76,10 +76,10 @@ func test_killing_the_heart_completes_the_stage_once_after_the_silence() -> void
 	Events.level_completed.connect(cb)
 	Events.boss_defeated.emit()
 	Events.boss_defeated.emit()
-	await _wait(tree, Tune.data.boss_end_silence_s * 0.5)
+	await _wait(tree, BossStage.DEATH_S * 0.5)
 	if not ids.is_empty():
 		fail("completed before the silence ended: %s" % [ids])
-	await _wait(tree, Tune.data.boss_end_silence_s * 0.5 + 1.0)
+	await _wait(tree, BossStage.DEATH_S * 0.5 + 1.0)
 	if ids != ([&"boss"] as Array[StringName]):
 		fail("expected exactly one level_completed(boss), got %s" % [ids])
 	Events.level_completed.disconnect(cb)
@@ -99,7 +99,7 @@ func test_a_death_in_the_silence_stops_the_ending() -> void:
 	Events.boss_defeated.emit()
 	await _wait(tree, 0.5)
 	Events.player_died.emit()
-	await _wait(tree, Tune.data.boss_end_silence_s + 0.5)
+	await _wait(tree, BossStage.DEATH_S + 0.5)
 	if not ids.is_empty():
 		fail("a death inside the wait must stop the ending, got %s" % [ids])
 	Events.level_completed.disconnect(cb)
