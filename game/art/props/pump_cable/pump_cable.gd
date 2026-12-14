@@ -79,7 +79,7 @@ func _on_fight_started(_arena_id: StringName) -> void:
 	_fighting = true
 
 
-func _on_boss_started(_weakpoints: Array[int]) -> void:
+func _on_boss_started(_weakpoints: Array) -> void:
 	_fighting = true
 
 
