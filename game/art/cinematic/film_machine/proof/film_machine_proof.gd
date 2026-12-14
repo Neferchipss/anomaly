@@ -3,7 +3,7 @@ extends Node
 ## then plays each shot through and writes its average frame rate with vsync off.
 
 const SHOTS: Array[String] = ["s09a", "s09b", "s09c"]
-const MARKS := {"s09a": [0.05, 1.4, 2.45], "s09b": [0.75, 1.3, 2.35], "s09c": [0.2, 1.1, 1.75]}
+const MARKS := {"s09a": [0.05, 0.8, 1.2, 2.45], "s09b": [0.75, 1.5, 2.3, 2.48], "s09c": [0.2, 1.1, 1.75]}
 
 
 func _ready() -> void:
@@ -28,7 +28,7 @@ func _ready() -> void:
 			(shot.get_node("Camera3D") as Camera3D).make_current()
 			for i: int in 6:
 				await get_tree().process_frame
-			get_viewport().get_texture().get_image().save_png(out + "task-2196-%s-%d.png" % [id, index])
+			get_viewport().get_texture().get_image().save_png(out + "task-2223-%s-%d.png" % [id, index])
 		Engine.max_fps = 0
 		player.seek(0.0, true)
 		player.play("shot")
@@ -46,7 +46,7 @@ func _ready() -> void:
 		Engine.max_fps = 30
 		shot.queue_free()
 		await get_tree().process_frame
-	var file := FileAccess.open(out + "task-2196-fps.txt", FileAccess.WRITE)
+	var file := FileAccess.open(out + "task-2223-fps.txt", FileAccess.WRITE)
 	file.store_string("\n".join(lines))
 	file.close()
 	get_tree().quit()

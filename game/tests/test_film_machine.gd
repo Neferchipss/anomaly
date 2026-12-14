@@ -48,3 +48,56 @@ func test_shots_have_their_listed_length_and_move_their_camera() -> void:
 					fail("%s still carries the level's %s" % [id, gone])
 		shot.queue_free()
 		await _tree().process_frame
+
+
+## #2223: a storm sky, a few wide flat dust clouds, s09b's fill to dark, and s09a's shadow before the tilt.
+func test_storm_sky_flat_dust_fill_and_shadow() -> void:
+	for id: String in LENGTHS:
+		var shot: Node = (load(FOLDER + id + ".tscn") as PackedScene).instantiate()
+		_tree().root.add_child(shot)
+		var player := shot.get_node("AnimationPlayer") as AnimationPlayer
+		var camera := shot.get_node("Camera3D") as Camera3D
+		player.play("shot")
+		player.pause()
+		var worlds: Array[Node] = shot.find_children("*", "WorldEnvironment", true, false)
+		var env: Environment = (worlds[0] as WorldEnvironment).environment
+		if env.background_mode != Environment.BG_SKY or env.sky == null or not env.sky.sky_material is ShaderMaterial:
+			fail("%s has no painted sky" % id)
+		var dust: MultiMesh = (shot.get_node("Dust") as MultiMeshInstance3D).multimesh
+		if dust.instance_count > 60:
+			fail("%s throws %d dust clouds, far fewer are wanted" % [id, dust.instance_count])
+		if not dust.mesh is QuadMesh:
+			fail("%s: the dust is not flat drawn clouds" % id)
+		if id == "s09b":
+			var fill: Node = camera.get_node_or_null("Fill")
+			if fill == null:
+				fail("s09b has nothing that fills the frame with dust")
+			else:
+				var mat := (fill as MeshInstance3D).mesh.surface_get_material(0) as ShaderMaterial
+				player.seek(2.2, true)
+				if float(mat.get_shader_parameter(&"cover")) > 0.01:
+					fail("s09b: the dust covers the lens before the last 0.3 s")
+				player.seek(2.42, true)
+				if float(mat.get_shader_parameter(&"cover")) < 0.99:
+					fail("s09b: the dust has not filled the frame 0.2 s later")
+				player.seek(2.5, true)
+				if float(mat.get_shader_parameter(&"dark")) < 0.99:
+					fail("s09b does not end dark")
+		if id == "s09a":
+			var shade := shot.get_node_or_null("LegShadow") as Decal
+			if shade == null:
+				fail("s09a has no leg shadow")
+			else:
+				player.seek(0.1, true)
+				var from_z: float = shade.global_position.z
+				var low: float = -camera.global_basis.z.y
+				player.seek(1.15, true)
+				if from_z > camera.global_position.z - 12.0 or absf(shade.global_position.z - camera.global_position.z) > 6.0:
+					fail("s09a: the shadow does not slide from up the street to the camera")
+				if -camera.global_basis.z.y > 0.25 or low > 0.25:
+					fail("s09a: we look up before the shadow has reached us")
+				player.seek(2.4, true)
+				if -camera.global_basis.z.y < 0.45:
+					fail("s09a never looks up")
+		shot.queue_free()
+		await _tree().process_frame
