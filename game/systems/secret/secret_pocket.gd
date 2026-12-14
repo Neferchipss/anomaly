@@ -28,13 +28,16 @@ const IRON := Color(0.36, 0.33, 0.33)
 const OCHRE := Color(0.4, 0.31, 0.25)
 const BONE := Color(0.92, 0.89, 0.81)
 const WALL_T := 0.2
-## How far the door stands open, in degrees, swung out toward the arena (+Z).
-const OPEN_ANGLE_DEG := 100.0
+## How far the door stands open, in degrees, swung out toward the arena (+Z). Level 1's padlocked
+## pocket stands against the west wall: past about 90 the door goes into it.
+const OPEN_ANGLE_DEG := 90.0
 ## Dark inner lining: nothing in the pocket reads as the bare arena wall behind it.
 const LINING := Color(0.045, 0.04, 0.045)
 const LINING_T := 0.02
 const FRAME_T := 0.12
 const FRAME_W := 0.25
+## Level 1's padlocked pocket is stocked by `level_1.gd` (POCKET_STOCK, #2290): no second set here.
+const STOCKED_BY_LEVEL := &"l1_open"
 const HealthScene := preload("res://pickups/health_small.tscn")
 const AmmoScene := preload("res://pickups/ammo_rifle_pickup.tscn")
 
@@ -209,7 +212,8 @@ func _build() -> void:
 	_door.add_child(_door_shape)
 	_build_lining(s)
 	_build_frame(s)
-	_build_supplies(s)
+	if secret_id != STOCKED_BY_LEVEL:
+		_build_supplies(s)
 	_inside = Area3D.new()
 	_inside.name = "Inside"
 	var shape := CollisionShape3D.new()

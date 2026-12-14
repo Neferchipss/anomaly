@@ -3,7 +3,9 @@
   "output_dir": "res://proof_out",
   "initial_settle_frames": 120,
   "shots": [
-    { "name": "task-2295-pocket-front", "position": [-1.5, 1.6, -24.0], "look_at": [4.5, 1.1, -24.0], "settle_frames": 90 },
-    { "name": "task-2295-pocket-side", "position": [-0.5, 1.8, -21.0], "look_at": [3.5, 1.0, -24.0], "settle_frames": 90 }
+    { "name": "task-2295-final-locked-front", "position": [-4.5, 1.6, -24.5], "look_at": [-4.5, 1.2, -29.0], "settle_frames": 90 },
+    { "name": "task-2295-final-locked-side", "position": [-1.3, 1.8, -26.0], "look_at": [-4.8, 1.0, -29.8], "settle_frames": 90 },
+    { "name": "task-2295-final-tool-front", "position": [1.6, 1.6, -50.0], "look_at": [-3.0, 1.1, -50.0], "settle_frames": 90 },
+    { "name": "task-2295-final-tool-side", "position": [0.6, 1.8, -47.2], "look_at": [-3.5, 0.9, -50.3], "settle_frames": 90 }
   ]
 }
