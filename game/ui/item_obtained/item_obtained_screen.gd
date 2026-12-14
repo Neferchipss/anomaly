@@ -96,6 +96,12 @@ func is_showing() -> bool:
 			and lessons.call(&"current_id") == &"rage"
 
 
+## True while the lesson `lesson_id` must stay quiet (#2333): its own tool's plate is up, or it is the
+## Rage lesson, which the Rage bar says itself. Other lessons (the dash) show beside an unused plate.
+func covers(lesson_id: StringName) -> bool:
+	return _plates.has(lesson_id) or lesson_id == &"rage"
+
+
 ## Tools whose plate is up.
 func shown_items() -> Array[StringName]:
 	return _plates.keys()
