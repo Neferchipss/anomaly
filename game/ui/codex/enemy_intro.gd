@@ -69,6 +69,11 @@ var _hold_left := 0.0
 ## [{ "node": Node, "mode": ProcessMode, "bodies": [[CollisionObject3D, DisableMode]] }]
 var _held: Array[Dictionary] = []
 var _view: EnemyModelView
+## The entry `_view` already holds, so the cut need not build its model.
+var _view_id: StringName = &""
+## Entrances built when their wave started, waiting hidden for the cut (#2165).
+var _prebuilt: Dictionary[StringName, Node3D] = {}
+
 var _lit: EntranceLight
 var _shifted_basis := Basis()
 var _base_basis := Basis()
@@ -106,6 +111,7 @@ func _ready() -> void:
 	Events.grapple_ended.connect(func() -> void: _grappling = false)
 	Events.player_died.connect(func() -> void: _dead = true)
 	Events.player_respawned.connect(_on_respawned)
+	Events.wave_started.connect(_on_wave_started)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -118,6 +124,33 @@ func _exit_tree() -> void:
 
 func is_open() -> bool:
 	return _phase != Phase.NONE
+
+
+## Takes over an entrance the level's warm-up built (`path` = `res://enemies/<id>/hero_shot.tscn`).
+func adopt_shot(path: String, shot: Node3D) -> void:
+	var id := StringName(path.get_base_dir().get_file())
+	if CodexEntries.find(id).is_empty() or _prebuilt.has(id):
+		return
+	shot.get_parent().remove_child(shot)
+	shot.transform = Transform3D.IDENTITY
+	shot.visible = false
+	shot.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(shot)
+	_prebuilt[id] = shot
+	# Behind the loading cover: the first entrance's card model too, a whole enemy build (#2165).
+	if _view_id == &"" and not is_open():
+		_fill_view(id, CodexEntries.find(id))
+
+
+func _fill_view(id: StringName, entry: Dictionary) -> void:
+	if _view_id != id:
+		_view.show_entry(entry)
+		_view_id = id
+
+
+## The entrance built ahead for `id` and not yet shown, or null.
+func prebuilt_shot(id: StringName) -> Node3D:
+	return _prebuilt.get(id)
 
 
 ## True on the full card, false while the entrance plays.
@@ -261,7 +294,7 @@ func _open(id: StringName, entry: Dictionary) -> void:
 	_id = id
 	_open_s = 0.0
 	_armed = false
-	_view.show_entry(entry)
+	_fill_view(id, entry)
 	_name_plate.text = entry["name"]
 	_line.text = entry["line"]
 	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
@@ -327,24 +360,67 @@ func _slam() -> void:
 	name_slammed.emit(_id)
 
 
-## Puts the enemy's hero shot where the enemy stands. False = no usable shot.
-func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
+## Deferred: the wave is still being set up while the signal runs.
+func _on_wave_started(arena_id: StringName, wave: int) -> void:
+	_prebuild_wave.call_deferred(arena_id, wave)
+
+
+## Building an entrance takes 100-200 ms, so each unmet enemy of the wave gets its own built now, while
+## the chutes play their tell, not on the frame the camera cuts to it (#2165).
+func _prebuild_wave(arena_id: StringName, wave: int) -> void:
+	if DisplayServer.get_name() == "headless" and not bool(codex.get(&"intros_in_headless")):
+		return
+	if not bool(SettingsScript.shared().get_value(&"enemy_intros")):
+		return
+	for node: Node in get_tree().get_nodes_in_group(&"arena_checkpoint_source"):
+		var arena := node as Arena
+		if arena == null or arena.resolved_arena_id() != arena_id or wave > arena.waves.size() \
+				or arena.waves[wave - 1] == null:
+			continue
+		for spawn: Resource in arena.waves[wave - 1].spawns:
+			if spawn == null or not spawn.call(&"is_valid"):
+				continue
+			var scene: PackedScene = spawn.get(&"enemy_scene")
+			var id: StringName = CodexEntries.id_for_scene(scene.resource_path)
+			if id == &"" or id == _id or _prebuilt.has(id) or bool(codex.call(&"has_seen", id)):
+				continue
+			var shot: Node3D = _build_shot(id, CodexEntries.find(id))
+			if shot != null:
+				shot.visible = false
+				shot.process_mode = Node.PROCESS_MODE_DISABLED
+				_prebuilt[id] = shot
+
+
+## The entrance of `id` as a child of this node, or null if it has none.
+func _build_shot(id: StringName, entry: Dictionary) -> Node3D:
 	var path: String = shot_paths.get(id, String(entry["scene"]).get_base_dir() + "/hero_shot.tscn")
 	if not ResourceLoader.exists(path):
-		return false
+		return null
 	var shot := (load(path) as PackedScene).instantiate() as Node3D
+	if shot != null:
+		add_child(shot)
+	return shot
+
+
+## Puts the enemy's hero shot where the enemy stands. False = no usable shot.
+func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
+	_previous_camera = get_viewport().get_camera_3d()
+	# In the tree before the check: a shot may build its animation in `_ready` (the Kite's does).
+	var shot: Node3D = _prebuilt.get(id)
+	_prebuilt.erase(id)
+	if shot == null:
+		shot = _build_shot(id, entry)
 	if shot == null:
 		return false
 	shot.transform = enemy.global_transform.orthonormalized()
 	shot.position.y = _floor_under(enemy)
-	_previous_camera = get_viewport().get_camera_3d()
-	# In the tree before the check: a shot may build its animation in `_ready` (the Kite's does).
-	add_child(shot)
+	shot.visible = true
+	shot.process_mode = Node.PROCESS_MODE_INHERIT
 	var camera := shot.get_node_or_null(^"Shot") as Camera3D
 	var players: Array[Node] = shot.find_children("*", "AnimationPlayer", false, false)
 	var anim: AnimationPlayer = players[0] as AnimationPlayer if not players.is_empty() else null
 	if camera == null or anim == null or not anim.has_animation(&"hero"):
-		push_warning("EnemyIntro: %s does not follow the hero shot contract" % path)
+		push_warning("EnemyIntro: %s does not follow the hero shot contract" % shot.scene_file_path)
 		remove_child(shot)
 		shot.free()
 		return false
@@ -497,6 +573,7 @@ func _release() -> void:
 	_phase = Phase.NONE
 	_root.visible = false
 	_view.clear()
+	_view_id = &""
 	if _shot != null:
 		var was_own_world: bool = _shot_viewport != null
 		_shot.get_parent().remove_child(_shot)

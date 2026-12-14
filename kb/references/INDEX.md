@@ -92,3 +92,4 @@ Links, timestamps and measurements only: never third-party images, video or audi
 | Comic-page cutscenes: panels, voice, captions | [comic-cutscenes](comic-cutscenes.md) | Max Payne, XIII | #2025, #2038 |
 | Opening comic panels (silhouette and light rules) | [comic-opening-panels](comic-opening-panels.md) | our own captures; shading from comic-shading | #2035 |
 | Wind, dust, cloth and far-off life between fights | [ambient-world-motion](ambient-world-motion.md) | Journey, Borderlands, Half-Life 2, BioShock (from memory) | #2079 |
+| Opening film lab set (film lighting and surfaces) | [film-lab-set](film-lab-set.md) | BioShock (from memory) | #2195 |

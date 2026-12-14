@@ -17,7 +17,7 @@ const LEVEL_NAMES: Dictionary[StringName, String] = {
 	&"level_1": "Outskirts to the Junkyard",
 	&"level_2": "Junkyard to the Street",
 	&"level_3": "Outpost into the Factory",
-	&"boss": "The Heart of the Wreck",
+	&"boss": "The Deadpump",
 }
 ## Level id -> entry scene of the level after it. `ENDING_LEVEL` has no entry.
 const NEXT_LEVEL_SCENES: Dictionary[StringName, String] = {

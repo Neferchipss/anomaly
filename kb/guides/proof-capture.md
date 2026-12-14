@@ -63,7 +63,7 @@ Then run:
 ```
 node scripts/agent-tools.mjs capture
 ```
-For something moving, use `spawn_scene` + `focus_offset` + `input_hold`. Never pass `--headless` when running `screenshot_rig.tscn` manually (headless renders nothing and still logs success). A window briefly flashes open; that's expected.
+A scene that calls `make_current()` on its own camera in `_ready` steals every shot from the rig (all stills come out identical): only take the camera when the viewport has none or it is your own child (#2195). For something moving, use `spawn_scene` + `focus_offset` + `input_hold`. Never pass `--headless` when running `screenshot_rig.tscn` manually (headless renders nothing and still logs success). A window briefly flashes open; that's expected.
 
 ## 2. Animated proof clips (`clip`)
 

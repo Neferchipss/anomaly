@@ -260,6 +260,7 @@ func warm_up(level: Node) -> void:
 		_hold(enemy)
 
 	# One at a time on this thread: queued on threads, effects that share `skill_fx.gd` failed to parse.
+	var shots: Dictionary[String, Node3D] = {}
 	for path: String in scenes:
 		var packed: PackedScene = _held.get(path) as PackedScene
 		if packed == null:
@@ -274,6 +275,8 @@ func warm_up(level: Node) -> void:
 			(node as Node3D).global_position = stage
 		collect_materials(node, materials)
 		_hold(node)
+		if path.ends_with("/hero_shot.tscn") and node is Node3D:
+			shots[path] = node as Node3D
 	# An entrance brings its own camera: the tiles are drawn from the level's.
 	camera.make_current()
 	_draw_canvas(helpers)
@@ -314,6 +317,12 @@ func warm_up(level: Node) -> void:
 	for effect: Node in effects:
 		effect.call(&"clear_all")
 	AudioServer.set_bus_mute(0, was_muted)
+	# The entrances built above are the ones the intro will cut to: building one again mid-fight
+	# froze the game for 100-200 ms (#2165).
+	var intro: Node = tree.get_first_node_in_group(&"enemy_intro")
+	if intro != null:
+		for path: String in shots:
+			intro.call(&"adopt_shot", path, shots[path])
 	helpers.free()
 
 

@@ -20,7 +20,7 @@ tips = Array[Dictionary]([{
 "text": "Parry a thrown harpoon and it flies back into the shooter."
 }, {
 "needs": &"",
-"text": "Parry the first hit of a Claw's double swipe to stagger it and end the combo."
+"text": "Parry the first hit of a Muzzle's double swipe to stagger it and end the combo."
 }, {
 "needs": &"",
 "text": "A staggered enemy's weak points take extra damage. Aim for them."
