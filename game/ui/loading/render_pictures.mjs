@@ -1,14 +1,14 @@
 // Renders the four loading pictures from the game's own levels (#2034).
 //
 //   node game/ui/loading/render_pictures.mjs            all four
-//   node game/ui/loading/render_pictures.mjs 2 3        only Levels 2 and 3
+//   node game/ui/loading/render_pictures.mjs 2 3        only Levels 2 and 3 (4 is the boss hall)
 //
 // Each `shots/level_<n>.json` is a screenshot-rig spec (tools/screenshot_rig.tscn) whose scene is a
 // stage (`stages/level_<n>_stage.tscn`: the level with its enemies stood in place). Change the camera
 // or the enemies there and run this again. A window opens briefly; do not use --headless.
 // Output: game/ui/loading/pictures/level_<n>.jpg (ffmpeg on the PATH) or .png (without it).
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,7 +36,9 @@ for (const n of levels) {
   }
   if (hasFfmpeg) {
     const jpg = join(out, `level_${n}.jpg`);
-    const conv = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '3', jpg]);
+    // A spec may name a `picture_filter` (an ffmpeg filter): the boss hall is lit dark for its fight.
+    const filter = JSON.parse(readFileSync(join(here, 'shots', `level_${n}.json`), 'utf8')).picture_filter;
+    const conv = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, ...(filter ? ['-vf', filter] : []), '-q:v', '3', jpg]);
     if (conv.status !== 0) { failed++; continue; }
     console.log(`level ${n}: ${jpg}`);
   } else {

@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://levels/m2/m2_arena.gd" id="1_m2_ctrl"]
 [ext_resource type="Script" path="res://levels/arena/arena.gd" id="2_arena"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://pickups/health_large.tscn" id="9_health_large"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="10_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="11_hud"]
+[ext_resource type="Sky" path="res://levels/sky/sky_l1.tres" id="sky_painted"]
 
 [sub_resource type="StandardMaterial3D" id="ground_mat"]
 albedo_color = Color(0.8235, 0.7333, 0.5529, 1)
@@ -82,18 +83,10 @@ radial_segments = 12
 [sub_resource type="BoxShape3D" id="trigger_shape"]
 size = Vector3(34, 5, 6)
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
-sky_horizon_color = Color(0.8510, 0.4039, 0.2627, 1)
-ground_bottom_color = Color(0.8235, 0.7333, 0.5529, 1)
-ground_horizon_color = Color(0.8235, 0.7333, 0.5529, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, -0.349066, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.86, 0.74, 0.64, 1)
 ambient_light_energy = 0.55

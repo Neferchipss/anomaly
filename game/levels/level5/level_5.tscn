@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://audio/jackal_pouncer_audio.tscn" id="a3_pouncer_audio"]
 [ext_resource type="PackedScene" path="res://vfx/landing/landing_dust.tscn" id="99_landing_dust"]
 [ext_resource type="PackedScene" path="res://audio/ledger_audio.tscn" id="97_ledger_audio"]
+[ext_resource type="Script" path="res://vfx/ambient/ambient_life.gd" id="2079_ambient"]
 
 [ext_resource type="Script" path="res://art/env/level5/l5_dress_joins.gd" id="40_joins"]
 
@@ -151,3 +152,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
 [node name="JackalClawAudio" parent="." instance=ExtResource("a2_claw_audio")]
 
 [node name="JackalPouncerAudio" parent="." instance=ExtResource("a3_pouncer_audio")]
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("2079_ambient")
+level_key = &"l5"

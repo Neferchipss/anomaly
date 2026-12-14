@@ -1,0 +1,20 @@
+{
+  "scene": "res://ui/tutorials/proof/blank.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 20,
+  "default_settle_frames": 40,
+  "shots": [
+    {
+      "name": "task-2126-loading-1-1920",
+      "spawn_scene": "res://ui/loading/proof/loading_screen_l1.tscn",
+      "spawn_position": [
+        0,
+        0,
+        0
+      ],
+      "settle_frames": 45
+    }
+  ]
+}
