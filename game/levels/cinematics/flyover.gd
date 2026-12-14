@@ -17,9 +17,10 @@ const GUN_DROP_M := 0.45
 const FRESH_SAVE_S := 120.0
 ## The path up to the landing; the last key (the player's eyes) is added in `begin`.
 const KEYS: Array = [
-	[0.0, Vector3(18.0, 70.0, -360.0), Vector3(0.0, 100.0, -700.0)],
-	[1.8, Vector3(12.0, 63.0, -315.0), Vector3(0.0, 88.0, -700.0)],
-	[3.2, Vector3(5.0, 45.0, -225.0), Vector3(0.0, 8.0, -430.0)],
+	[0.0, Vector3(1.6, -14.3, -404.0), Vector3(0.0, 138.0, -700.0)],
+	[1.5, Vector3(0.8, -14.0, -390.0), Vector3(0.0, 124.0, -700.0)],
+	[2.6, Vector3(-1.0, -11.0, -330.0), Vector3(0.0, 22.0, -600.0)],
+	[3.4, Vector3(-2.0, 14.0, -255.0), Vector3(0.0, -2.0, -430.0)],
 	[4.4, Vector3(0.0, 24.0, -130.0), Vector3(0.0, -2.0, -235.0)],
 	[5.4, Vector3(0.6, 4.6, -66.0), Vector3(0.0, 1.0, -96.0)],
 	[6.3, Vector3(0.5, 2.0, -40.0), Vector3(0.0, 1.0, -62.0)],
@@ -33,13 +34,19 @@ const PACK: Array = [
 const HEADS_TURN_AT_S := 5.3
 const HEAD_YAW_MAX := 2.2
 const LEAP_AT_S := 6.95
-## The opening shot is drawn in on the wreck, then widens to the player's view as the rush back starts.
-const ZOOM_FOV := 38.0
+## The opening shot lies on the sand under the wreck, then widens to the player's view as the rush back starts.
+const ZOOM_FOV := 66.0
 const ZOOM_HELD_S := 1.0
 const ZOOM_OUT_S := 3.4
 ## The yard under the level, seen from the air; gone once the camera is down in the street.
 const YARD_Y := -16.0
 const YARD_GONE_S := 6.9
+const LANE := Rect2(-7.5, -600.0, 15.0, 330.0)
+## Cars nosing into the lane where the camera starts and passes: [x, z, yaw].
+const LANE_CARS: Array = [
+	[-7.0, -412.0, 1.1], [7.4, -417.0, -1.25], [-8.0, -398.0, 1.45], [8.2, -400.0, -1.7], [-7.4, -382.0, 1.2],
+	[7.6, -384.0, -1.4], [-7.8, -366.0, 1.6], [7.2, -362.0, -1.2], [-7.2, -348.0, 1.3], [8.0, -343.0, -1.5],
+]
 const LEAP_S := 0.8
 
 var elapsed_s: float = 0.0
@@ -235,6 +242,22 @@ func _build_ground() -> void:
 	_yard = Node3D.new()
 	_yard.name = "FlyoverYard"
 	_level.add_child(_yard)
+	# The lane the camera rushes down between the cars, with the pump's cables running along it to the wreck.
+	under.append(LANE)
+	for spot: Array in LANE_CARS:
+		var car := ClosingCinematic.YARD_CARS[0].instantiate() as Node3D
+		car.position = Vector3(spot[0], YARD_Y, spot[1])
+		car.rotation.y = spot[2]
+		car.scale = Vector3.ONE * 1.25
+		_yard.add_child(car)
+	for side: float in [-1.0, 1.0]:
+		var cable := PumpCable.new()
+		var spots := PackedVector3Array()
+		for i: int in 34:
+			var z: float = -300.0 - 9.0 * i
+			spots.append(Vector3(side * (2.6 + 0.9 * sin(z * 0.045 + side)), YARD_Y, z))
+		cable.points = spots
+		_yard.add_child(cable)
 	ClosingCinematic.build_yard(_yard, YARD_Y, Rect2(-170.0, -480.0, 340.0, 520.0), 380, under)
 
 

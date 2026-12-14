@@ -25,6 +25,8 @@ const DOORS_S := 2.0
 ## the points are in, and the points (feet). Rigger's Gap: the grapple pickup, then over the take-off lip
 ## and out of the trench by its ramp, as a player who misses the swing does.
 const ROUTES: Dictionary = {
+	# Round the fallen tram, which is solid.
+	&"l3_a2_overpass_plaza": ["A1SlantedBazaar", [Vector3(-4.0, -0.8, -17.8), Vector3(0.0, -1.2, -27.3)]],
 	&"l2_a1_crusher_pit": ["RiggersGap", [Vector3(0.0, 0.0, -52.0), Vector3(0.0, 0.0, -66.0),
 			Vector3(-6.0, 0.5, -72.0), Vector3(7.0, 0.0, -108.0),
 			Vector3(7.0, -10.0, -119.0), Vector3(7.0, 0.0, -153.0)]],
@@ -77,6 +79,8 @@ func _start() -> void:
 	if get_parent() != tree.root:
 		get_parent().remove_child(self)
 		tree.root.add_child(self)
+	if tree.current_scene == self:
+		tree.current_scene = null # started by its own scene: the first scene change would free it
 	var ok: bool = await _run()
 	_walker.release()
 	_walker.free_map()

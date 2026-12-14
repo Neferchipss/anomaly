@@ -1,7 +1,8 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_c5a_breach_intake.gd" id="script"]
 [ext_resource type="Script" path="res://art/env/level5/l5_dress_intake.gd" id="dress"]
+[ext_resource type="Sky" path="res://levels/sky/sky_boss.tres" id="sky_painted"]
 
 [sub_resource type="StandardMaterial3D" id="m_steel"]
 albedo_color = Color(0.13, 0.135, 0.15, 1)
@@ -68,23 +69,16 @@ roughness = 0.92
 disable_fog = true
 
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.3, 0.2, 0.2, 1)
-sky_horizon_color = Color(0.95, 0.5, 0.25, 1)
-ground_horizon_color = Color(0.35, 0.22, 0.15, 1)
-ground_bottom_color = Color(0.15, 0.1, 0.08, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, 0.0, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.42, 0.4, 0.46, 1)
 ambient_light_energy = 1.3
 fog_enabled = true
-fog_light_color = Color(0.1, 0.08, 0.08, 1)
+fog_light_color = Color(0.28, 0.15, 0.205, 1)
+fog_sky_affect = 0.0
 fog_density = 0.004
 
 [node name="L5C5ABreachIntake" type="Node3D"]

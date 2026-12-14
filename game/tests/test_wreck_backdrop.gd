@@ -3,9 +3,9 @@ extends RefCounted
 const WRECK := preload("res://levels/props/wreck_backdrop.tscn")
 ## The shares of the sky the three levels ask for (#2065).
 const LEVELS := {
-	"res://levels/level1/level_1.tscn": 0.35,
-	"res://levels/level2/level_2.tscn": 0.50,
-	"res://levels/level3/level_3.tscn": 0.65,
+	"res://levels/level1/level_1.tscn": 0.62,
+	"res://levels/level2/level_2.tscn": 0.80,
+	"res://levels/level3/level_3.tscn": 1.0,
 }
 
 var _failed: Array[String] = []

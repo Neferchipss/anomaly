@@ -13,11 +13,16 @@ const DURATION_S := 20.0
 const CUT_S := 6.0
 const SKY_PATH := "res://levels/sky/sky_dawn.webp"
 const WRECK_SCENE := preload("res://levels/props/wreck_backdrop.tscn")
-const SCRAP: Array[PackedScene] = [
-	preload("res://art/props/sam3d/wreck_truck.tscn"), preload("res://art/props/sam3d/rubble_pile.tscn"),
-	preload("res://art/props/sam3d/dead_tree.tscn"),
+const YARD_CARS: Array[PackedScene] = [
+	preload("res://art/props/sam3d/wreck_truck.tscn"), preload("res://art/props/sam3d/wreck_bus.tscn"),
 ]
-const COMIC_SHADER := preload("res://shaders/comic/spatial_comic_surface.gdshader")
+const YARD_HEAP: Array[PackedScene] = [
+	preload("res://art/props/sam3d/rubble_pile.tscn"), preload("res://art/props/sam3d/scrap_pile.tscn"),
+	preload("res://art/props/sam3d/tyre_stack.tscn"),
+]
+const YARD_TREE := preload("res://art/props/sam3d/dead_tree.tscn")
+const SAND_SHADER := preload("res://art/env/level1/windmill_surface.gdshader")
+const L1Detail := preload("res://art/env/level1/l1_detail.gd")
 const AMBER := Color("ffb21f")
 const COL_CREAM := Color("f4ecdf")
 const COL_INK := Color("141012")
@@ -30,8 +35,8 @@ const HALL_KEYS: Array = [
 const SKY_KEYS: Array = [
 	[6.0, Vector3(6.0, 22.0, -175.0), Vector3(0.0, 48.0, -300.0)],
 	[9.0, Vector3(9.0, 24.0, -160.0), Vector3(0.0, 46.0, -300.0)],
-	[14.0, Vector3(30.0, 46.0, 45.0), Vector3(-55.0, 24.0, -340.0)],
-	[20.0, Vector3(31.0, 47.5, 52.0), Vector3(-55.0, 24.0, -340.0)],
+	[14.0, Vector3(30.0, 12.0, -8.0), Vector3(-48.0, 38.0, -340.0)],
+	[20.0, Vector3(31.0, 12.5, -2.0), Vector3(-48.0, 38.0, -340.0)],
 ]
 const WRECK_SPOT := Vector3(0.0, 9.0, -300.0)
 const SECOND_SPOT := Vector3(-390.0, 0.0, -560.0)
@@ -58,6 +63,7 @@ var _wreck_light: StandardMaterial3D
 var _wreck_halo: MeshInstance3D
 var _second_light: StandardMaterial3D
 var _second_halo: MeshInstance3D
+var _second_wreck: Node3D
 var _black: ColorRect
 var _title: Label
 var _thanks: Label
@@ -179,6 +185,8 @@ func _apply() -> void:
 	if t > SECOND_WAKES_S + 0.35 and t < SECOND_WAKES_S + 0.55:
 		wake *= 0.25
 	_set_light(_second_light, _second_halo, wake)
+	# Its own heart starts with the light.
+	_second_wreck.call(&"set_alive", wake > 0.0)
 	_title.modulate.a = smoothstep(TITLE_S, TITLE_S + 0.8, t)
 	_thanks.modulate.a = smoothstep(THANKS_S, THANKS_S + 0.8, t)
 	_results.modulate.a = _thanks.modulate.a
@@ -268,14 +276,15 @@ func _build_sky_set() -> void:
 	viewport.add_child(_sky_camera)
 	_sky_camera.make_current()
 
-	build_yard(viewport, 0.0, Rect2(-160.0, -265.0, 300.0, 300.0), 420)
+	build_yard(viewport, 0.0, Rect2(-160.0, -265.0, 300.0, 302.0), 640)
 	var wreck: Node3D = _add_wreck(viewport, WRECK_SPOT, 0.4)
 	_collect_wreck_mats(wreck)
 	var heart: Array = _add_light(viewport, WRECK_SPOT + Vector3(0.5, 29.0, 16.0), 1.8)
 	_wreck_light = heart[0]
 	_wreck_halo = heart[1]
-	_add_wreck(viewport, SECOND_SPOT, 0.2)
-	var second: Array = _add_light(viewport, SECOND_SPOT + Vector3(0.0, 18.0, 30.0), 4.5)
+	_second_wreck = _add_wreck(viewport, SECOND_SPOT, 0.2)
+	_second_wreck.call(&"set_alive", false)
+	var second: Array = _add_light(viewport, SECOND_SPOT + Vector3(18.0, 19.0, 24.0), 4.5)
 	_second_light = second[0]
 	_second_halo = second[1]
 
@@ -348,9 +357,9 @@ func _add_light(parent: Node, spot: Vector3, radius: float) -> Array:
 ## every time. The flyover lays the same yard under Level 1.
 static func build_yard(parent: Node, y: float, area: Rect2, count: int, keep_clear: Array[Rect2] = []) -> void:
 	var sand := ShaderMaterial.new()
-	sand.shader = COMIC_SHADER
-	sand.set_shader_parameter(&"albedo_color", Color(0.6, 0.47, 0.34))
-	sand.set_shader_parameter(&"specular_strength", 0.0)
+	sand.shader = SAND_SHADER
+	sand.set_shader_parameter(&"surface_kind", 3)
+	L1Detail.apply_windmill_greybox(sand)
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(16000.0, 16000.0)
@@ -361,18 +370,40 @@ static func build_yard(parent: Node, y: float, area: Rect2, count: int, keep_cle
 	parent.add_child(ground)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2027
-	for i: int in count:
-		var spot := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
-		var yaw: float = rng.randf_range(0.0, TAU)
-		var size: float = rng.randf_range(1.2, 3.2)
-		if keep_clear.any(func(rect: Rect2) -> bool: return rect.has_point(spot)):
-			continue
-		# Mostly rubble and trucks; a dead tree now and then.
-		var heap := SCRAP[2 if i % 9 == 0 else i % 2].instantiate() as Node3D
-		heap.position = Vector3(spot.x, y, spot.y)
-		heap.rotation.y = yaw
-		heap.scale = Vector3.ONE * size
-		parent.add_child(heap)
+	# A breaker's yard: cars parked side by side in short rows with lanes between, and heaps where a row ends.
+	var laid: int = 0
+	var z: float = area.position.y + 8.0
+	while z < area.end.y and laid < count:
+		var x: float = area.position.x + rng.randf_range(0.0, 16.0)
+		while x < area.end.x and laid < count:
+			var cars: int = rng.randi_range(3, 6)
+			var yaw: float = rng.randf_range(-0.12, 0.12) + (PI if rng.randf() < 0.5 else 0.0)
+			var row_z: float = z + rng.randf_range(-3.0, 3.0)
+			for i: int in cars:
+				laid += _lay(parent, YARD_CARS[0 if rng.randf() < 0.86 else 1], Vector3(x, y, row_z + rng.randf_range(-0.8, 0.8)),
+						yaw + rng.randf_range(-0.08, 0.08), rng.randf_range(1.15, 1.35), keep_clear)
+				x += rng.randf_range(4.6, 5.6)
+			x += 4.0
+			for i: int in 3:
+				var off := Vector3(rng.randf_range(-3.5, 3.5), 0.0, rng.randf_range(-3.5, 3.5)) if i > 0 else Vector3.ZERO
+				laid += _lay(parent, YARD_HEAP[rng.randi_range(0, YARD_HEAP.size() - 1)], Vector3(x, y, row_z) + off,
+						rng.randf_range(0.0, TAU), rng.randf_range(2.4, 3.4) if i == 0 else rng.randf_range(1.1, 1.8), keep_clear)
+			if rng.randf() < 0.2:
+				laid += _lay(parent, YARD_TREE, Vector3(x + 5.0, y, row_z + 7.0), rng.randf_range(0.0, TAU), 2.2, keep_clear)
+			x += rng.randf_range(12.0, 24.0)
+		z += rng.randf_range(15.0, 21.0)
+
+
+## 1 when the piece was placed, 0 when the spot must stay clear.
+static func _lay(parent: Node, scene: PackedScene, at: Vector3, yaw: float, size: float, keep_clear: Array[Rect2]) -> int:
+	if keep_clear.any(func(rect: Rect2) -> bool: return rect.has_point(Vector2(at.x, at.z))):
+		return 0
+	var piece := scene.instantiate() as Node3D
+	piece.position = at
+	piece.rotation.y = yaw
+	piece.scale = Vector3.ONE * size
+	parent.add_child(piece)
+	return 1
 
 
 func _build_words(results: String) -> void:

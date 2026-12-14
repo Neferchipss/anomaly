@@ -1,22 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/wasteland_backdrop.gd" id="1"]
 [ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="2"]
-
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.17, 0.07, 0.13, 1)
-sky_horizon_color = Color(0.83, 0.38, 0.31, 1)
-sky_curve = 0.13
-ground_bottom_color = Color(0.17, 0.08, 0.11, 1)
-ground_horizon_color = Color(0.83, 0.38, 0.31, 1)
-sun_angle_max = 1.0
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
+[ext_resource type="Sky" path="res://levels/sky/sky_l2.tres" id="3"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("3")
+background_energy_multiplier = 0.8
 ambient_light_source = 2
 ambient_light_color = Color(0.72, 0.46, 0.52, 1)
 ambient_light_energy = 0.62
