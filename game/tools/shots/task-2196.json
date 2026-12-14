@@ -1,0 +1,8 @@
+{
+  "scene": "res://art/cinematic/film_machine/proof/film_machine_proof.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 100000,
+  "shots": [ { "name": "task-2196-unused", "position": [0, 0, 0] } ]
+}
