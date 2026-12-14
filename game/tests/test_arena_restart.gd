@@ -187,6 +187,8 @@ func test_respawn_during_running_arena_resets_waves_enemies_projectiles_doors_an
 			w2_enemies.append(child)
 	for i: int in range(mini(5, w2_enemies.size())):
 		Events.hit_landed.emit(w2_enemies[i], Vector3.ZERO, Vector3.UP, Tune.data.arena_standin_enemy_health, false, false)
+	# #2041: the Wave 1 straggler counts toward the live threat.
+	Events.hit_landed.emit(w1_straggler, Vector3.ZERO, Vector3.UP, Tune.data.arena_standin_enemy_health, false, false)
 	await _ticks(tree, 4)
 	if int(arena.call("get_current_wave")) != 3:
 		fail("restarted Wave 2 failed to advance to Wave 3")

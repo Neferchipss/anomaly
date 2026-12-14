@@ -99,8 +99,9 @@ func test_tell_timing_parry_window_and_leap_damage() -> void:
 	var tell_s: float = float(leap_tick[0] - tell_tick[0]) / float(Engine.physics_ticks_per_second)
 	if absf(tell_s - Tune.data.pouncer_tell_s) > 0.05:
 		fail("tell lasted %.3f s, expected %.3f" % [tell_s, Tune.data.pouncer_tell_s])
-	if not seen["tell"] or seen["early_parry"] or not seen["parry"]:
-		fail("cyan tell must start at the crouch and parry only open in the air: %s" % seen)
+	# D-008 (c): the crouch starts uncoloured; cyan comes 0.75 s before contact (test_tell_ladder.gd)
+	if seen["tell"] or seen["early_parry"] or not seen["parry"]:
+		fail("cyan must wait for 0.75 s to contact and parry only open in the air: %s" % seen)
 	if not is_equal_approx(target.damage_taken, Tune.data.pouncer_leap_damage):
 		fail("leap on a still target should deal %s once, dealt %s" % [Tune.data.pouncer_leap_damage, target.damage_taken])
 	if pouncer.parryable or pouncer.is_parry_tell_active() or pouncer.has_attack_token():

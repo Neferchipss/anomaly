@@ -4,8 +4,13 @@ extends Node
 ## scene, then hands over to the shader warm-up. Replaces a frozen, synchronous scene change.
 
 const MAIN_MENU_PATH := "res://ui/menu/main_menu.tscn"
+## The loading cover (#2034): a picture of the level, its plates, a tip and a weld for the progress.
+const LOADING_SCENE_PATH := "res://ui/loading/loading_screen.tscn"
 ## Part of the bar the load fills. The shader warm-up fills the rest.
 const LOAD_SHARE := 0.6
+## Steps after the load, so the bar still moves while the scene is built (that blocks a frame or two).
+const SWAP_SHARE := 0.64
+const BUILT_SHARE := 0.7
 ## The panel stays up at least this long, so a tip can be read.
 const MIN_SHOW_SEC := 2.5
 const MENU_SCRIPT_PATH := "res://ui/menu/main_menu.gd"
@@ -57,7 +62,7 @@ func go(path: String) -> Error:
 		target = menu_path
 	# Read the device before the old scene (and its tracker) goes.
 	var gamepad: bool = InputGlyphs.using_gamepad(tree)
-	panel = (load(ShaderWarmup.SCENE_PATH) as PackedScene).instantiate()
+	panel = (load(LOADING_SCENE_PATH) as PackedScene).instantiate()
 	tree.root.add_child(panel)
 	_run(target, gamepad)
 	return OK
@@ -81,14 +86,19 @@ func _run(path: String, gamepad: bool) -> void:
 		packed = await _load_threaded(menu_path, cover)
 	var error: Error = ERR_CANT_OPEN
 	if packed != null:
+		# Building the scene blocks the next frame or two: draw the step first so the weld has moved.
+		cover.call(&"set_progress", SWAP_SHARE)
+		await tree.process_frame
 		error = tree.change_scene_to_packed(packed)
 	if error == OK:
 		await tree.scene_changed
+		cover.call(&"set_progress", BUILT_SHARE)
 		# Last under the root, so the panel sees input before the level does.
 		tree.root.move_child(cover, -1)
 		await tree.process_frame
 		# The panel is only up when warm-ups run (or a test forces both).
 		await cover.call(&"warm_up", tree.current_scene)
+	cover.call(&"set_progress", 1.0)
 	# Wall clock, not a SceneTreeTimer: that counts frame deltas and can fire early after a long frame.
 	while Time.get_ticks_msec() - shown_at < int(MIN_SHOW_SEC * 1000.0):
 		await tree.process_frame

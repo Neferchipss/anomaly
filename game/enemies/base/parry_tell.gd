@@ -14,6 +14,8 @@ const GLINT_SHADER := preload("res://enemies/base/parry_glint.gdshader")
 
 signal tell_started(duration_s: float)
 signal tell_ended(completed: bool)
+## The last `enemy_tell_crescendo_s` before contact began.
+signal crescendo_started()
 
 ## Meshes wrapped with the electric cyan overlay during the parry tell.
 @export var target_meshes: Array[MeshInstance3D] = []
@@ -26,6 +28,7 @@ signal tell_ended(completed: bool)
 
 var _active: bool = false
 var _persistent: bool = false
+var _crescendo: bool = false
 var _duration_s: float = 0.0
 var _remaining_s: float = 0.0
 var _active_meshes: Array[MeshInstance3D] = []
@@ -52,9 +55,7 @@ func _process(delta: float) -> void:
 		set_process(false)
 		return
 
-	var pulse_hz: float = Tune.data.enemy_parry_tell_pulse_hz
-	_overlay_material.set_shader_parameter(&"pulse_hz", pulse_hz)
-	_glint_material.set_shader_parameter(&"pulse_hz", pulse_hz)
+	_apply_pulse()
 
 	if _persistent:
 		_update_visual_envelope(0.55)
@@ -65,6 +66,8 @@ func _process(delta: float) -> void:
 		_finish_tell(true)
 		return
 
+	if not _crescendo and _remaining_s <= Tune.data.enemy_tell_crescendo_s + 0.001:
+		start_crescendo()
 	var progress: float = get_progress()
 	_update_visual_envelope(progress)
 
@@ -106,15 +109,38 @@ func start_tell(duration_s: float = -1.0, override_meshes: Array[MeshInstance3D]
 			_saved_overlays[mesh] = mesh.material_overlay
 			mesh.material_overlay = _overlay_material
 
-	var pulse_hz: float = Tune.data.enemy_parry_tell_pulse_hz
-	_overlay_material.set_shader_parameter(&"pulse_hz", pulse_hz)
-	_glint_material.set_shader_parameter(&"pulse_hz", pulse_hz)
+	_crescendo = false
+	_apply_pulse()
 
 	_active = true
 	_set_visuals_visible(true)
 	_update_visual_envelope(0.5 if _persistent else 0.0)
 	set_process(true)
 	tell_started.emit(_duration_s)
+
+
+## The shared build-up right before contact (D-008 c). Timed tells start it themselves; a persistent
+## one (leap, harpoon, bolt) is told by its attacker when contact is that close.
+func start_crescendo() -> void:
+	if not _active or _crescendo:
+		return
+	_crescendo = true
+	_apply_pulse()
+	_update_visual_envelope(0.55 if _persistent else get_progress())
+	crescendo_started.emit()
+
+
+func is_crescendo() -> bool:
+	return _active and _crescendo
+
+
+## Seconds until a shot at `from` flying at `speed_mps` touches `target` (`ParryableProjectile`'s capsule).
+static func seconds_to_contact(from: Vector3, target: Node3D, speed_mps: float, radius_m: float) -> float:
+	var low: Vector3 = target.global_position + Vector3.UP * ParryableProjectile.TARGET_FOOT_M
+	var high: Vector3 = target.global_position + Vector3.UP * ParryableProjectile.TARGET_HEAD_M
+	var near: Vector3 = Geometry3D.get_closest_point_to_segment(from, low, high)
+	var gap: float = from.distance_to(near) - radius_m - ParryableProjectile.TARGET_RADIUS_M
+	return maxf(0.0, gap) / maxf(0.1, speed_mps)
 
 
 ## Cancels an active parry tell immediately (e.g. on stagger, interrupt, or death).
@@ -142,6 +168,7 @@ func get_progress() -> float:
 func _finish_tell(completed: bool) -> void:
 	_active = false
 	_persistent = false
+	_crescendo = false
 	_remaining_s = 0.0
 	_restore_overlays()
 	_set_visuals_visible(false)
@@ -183,10 +210,17 @@ func _ensure_visuals() -> void:
 		add_child(_light)
 
 
+## The pulse rate doubles during the build-up.
+func _apply_pulse() -> void:
+	var pulse_hz: float = Tune.data.enemy_parry_tell_pulse_hz * (2.0 if _crescendo else 1.0)
+	_overlay_material.set_shader_parameter(&"pulse_hz", pulse_hz)
+	_glint_material.set_shader_parameter(&"pulse_hz", pulse_hz)
+
+
 func _update_visual_envelope(progress: float) -> void:
-	# Quick punch-in over first 15% of lead time, bright sustain, sharp crescendo right before impact.
+	# Quick punch-in over first 15% of lead time, bright sustain, a jump in size for the build-up.
 	var pop_in: float = clampf(progress / 0.15, 0.45, 1.0) if not _persistent else 1.0
-	var crescendo: float = 1.0 + 0.25 * clampf((progress - 0.65) / 0.35, 0.0, 1.0)
+	var crescendo: float = 1.3 if _crescendo else 1.0
 	var scale_factor: float = pop_in * crescendo
 	if _glint_mesh != null:
 		_glint_mesh.scale = Vector3.ONE * scale_factor

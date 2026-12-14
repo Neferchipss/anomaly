@@ -8,6 +8,7 @@ const WeaponMode := preload("res://weapons/multi_f/weapon_mode.gd")
 const DamageableScript := preload("res://combat/damageable.gd")
 const HurtboxScript := preload("res://combat/hurtbox.gd")
 const GunParts := preload("res://weapons/multi_f/gun_parts.gd")
+const GunAnim := preload("res://weapons/multi_f/gun_anim.gd")
 const BreakableScript := preload("res://systems/breakable/breakable.gd")
 const PadlockScript := preload("res://systems/secret/secret_padlock.gd")
 ## Summed physics deltas land a hair above or below the exact time.
@@ -100,6 +101,8 @@ var _deadeye_streak: int = 0
 
 @onready var _viewmodel: Node3D = %Viewmodel
 @onready var _muzzle: Marker3D = %Muzzle
+## Fire, reload, switch, inspect and movement animations (#2045): picture only.
+@onready var _anim: GunAnim = $Anim
 
 
 func _ready() -> void:
@@ -612,6 +615,7 @@ func _step_rage_burst(delta: float) -> void:
 	_rage_burst_timer -= delta
 	while _rage_burst_left > 0 and _rage_burst_timer <= TIME_EPSILON:
 		_fire_rage_rifle_round()
+		_anim.fire(true)
 		_rage_burst_left -= 1
 		if _rage_burst_left > 0:
 			_rage_burst_timer += _rage_burst_interval
@@ -933,6 +937,7 @@ func _kick_viewmodel(is_rage_shot: bool) -> void:
 	_kick_pump_s = Tune.data.viewmodel_recoil_volley_pump_s
 	_kick_age_s = 0.0
 	_apply_viewmodel_recoil()
+	_anim.fire(is_rage_shot)
 
 
 func _on_reload_started_feel(_mode_id: StringName, seconds: float) -> void:
