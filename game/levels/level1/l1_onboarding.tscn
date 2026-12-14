@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://levels/level1/opening_lessons.gd" id="lessons"]
 [ext_resource type="Script" path="res://levels/props/parry_trainer.gd" id="trainer"]
 
+[ext_resource type="Script" path="res://art/env/level1/l1_reveal_dressing.gd" id="reveal"]
+
 [sub_resource type="ShaderMaterial" id="mat_sand"]
 shader = ExtResource("cistern")
 shader_parameter/albedo_color = Color(0.7569, 0.6745, 0.5686, 1)
@@ -437,6 +439,9 @@ transform = Transform3D(0.93969, 0, 0.34202, 0, 1.0, 0, -0.34202, 0, 0.93969, 4.
 
 [node name="TreeRamp" parent="Dressing" instance=ExtResource("dead_tree")]
 transform = Transform3D(-0.34202, 0, -0.93969, 0, 1.0, 0, 0.93969, 0, -0.34202, 5.1, 0, -107)
+
+[node name="RevealDressing" type="Node3D" parent="."]
+script = ExtResource("reveal")
 
 [node name="Solids" type="Node3D" parent="."]
 

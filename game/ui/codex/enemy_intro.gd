@@ -32,6 +32,12 @@ const FALLBACK_S: Dictionary[StringName, float] = {
 	&"jackal_claw": 2.0, &"jackal_pouncer": 2.0, &"scrap_kite": 3.0, &"brute": 5.0, &"herald": 5.0,
 }
 const FALLBACK_SLAM := 0.35
+## The camera turns this far left of the shot's own aim, so the enemy sits in the free right side and the
+## plates on the left never cover it. A shot may set meta `shift_deg` for its own framing. A big enemy that a
+## turn alone cannot clear also sets `card_back_m` (the camera pulls back, so it gets smaller) and
+## `card_tilt_deg` (positive looks up, so it sits lower); both ease in from the name slam and are whole on
+## the card. The lit pass draws the enemy alone, so a camera pulled behind a wall still sees it.
+const CARD_SHIFT_DEG := 9.0
 
 ## The `EnemyCodex` read and written; empty = the autoload. Tests and proofs may set their own.
 var codex: Node
@@ -68,10 +74,18 @@ var _view_id: StringName = &""
 ## Entrances built when their wave started, waiting hidden for the cut (#2165).
 var _prebuilt: Dictionary[StringName, Node3D] = {}
 
+var _lit: EntranceLight
+var _shifted_basis := Basis()
+var _base_basis := Basis()
+var _shifted_position := Vector3()
+var _base_position := Vector3()
+
 @onready var _root: Control = %Root
 @onready var _hero_view: TextureRect = %HeroView
 @onready var _dim: Control = %Dim
 @onready var _shade: Control = %Shade
+@onready var _world_dim: TextureRect = %WorldDim
+@onready var _enemy_view: TextureRect = %EnemyView
 @onready var _border: Control = %Border
 @onready var _view_slot: Control = %ViewSlot
 @onready var _name_plate: Label = %NamePlate
@@ -234,6 +248,8 @@ func play(id: StringName, enemy: Node3D = null) -> void:
 	_card.visible = false
 	_dim.visible = false
 	_shade.visible = false
+	_world_dim.visible = false
+	_enemy_view.visible = false
 	_name_plate.visible = false
 	_border.visible = false
 	_enemy = enemy
@@ -422,8 +438,66 @@ func _start_shot(id: StringName, entry: Dictionary, enemy: Node3D) -> bool:
 	if blocked:
 		_move_to_own_world()
 	_shot_camera.make_current()
+	_shifted_basis = Basis()
+	_shifted_position = Vector3(INF, INF, INF)
 	_anim.advance(0.0)
+	_light_enemy()
+	_shift_camera()
+	if not RenderingServer.frame_pre_draw.is_connected(_shift_camera):
+		RenderingServer.frame_pre_draw.connect(_shift_camera)
 	return true
+
+
+## Turns the shot camera left of what the animation aimed, so the enemy sits right of the plates, and
+## points the lit pass at the same view. The animation rewrites the pose when it plays or seeks, so a value
+## that is not the one set here last is a fresh one to frame from (never framed twice).
+func _shift_camera() -> void:
+	if _shot_camera == null or not is_instance_valid(_shot_camera):
+		return
+	var weight: float = _card_weight()
+	if _shot_camera.basis != _shifted_basis:
+		_base_basis = _shot_camera.basis
+	if _shot_camera.position != _shifted_position:
+		_base_position = _shot_camera.position
+	var yaw: float = deg_to_rad(float(_shot.get_meta(&"shift_deg", CARD_SHIFT_DEG)))
+	var tilt: float = deg_to_rad(float(_shot.get_meta(&"card_tilt_deg", 0.0))) * weight
+	_shot_camera.basis = _base_basis * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, tilt)
+	_shifted_basis = _shot_camera.basis
+	var back: float = float(_shot.get_meta(&"card_back_m", 0.0)) * weight
+	_shot_camera.position = _base_position + _base_basis.z.normalized() * back
+	_shifted_position = _shot_camera.position
+	if _lit != null:
+		_lit.sync()
+
+
+## 0 until the name slams in, 1 on the card.
+func _card_weight() -> float:
+	if _phase == Phase.CARD:
+		return 1.0
+	return smoothstep(_plate_at, maxf(_length_s, _plate_at + 0.01), _entrance_s)
+
+
+## The dark, coarse comic dot screen over the world, as one repeating cell: two values, no soft glow. A
+## plain texture, so it has no shader of its own to compile on the first entrance.
+static func _dot_screen() -> ImageTexture:
+	var cell := Image.create_empty(5, 5, false, Image.FORMAT_RGBA8)
+	cell.fill(Color(0.05, 0.03, 0.04, 0.82))
+	cell.fill_rect(Rect2i(1, 1, 3, 3), Color(0.05, 0.03, 0.04, 0.95))
+	return ImageTexture.create_from_image(cell)
+
+
+## The world goes dark and dotted; the enemy is drawn again over it, lit (`EntranceLight`).
+func _light_enemy() -> void:
+	_lit = EntranceLight.new()
+	if not _lit.setup(_shot, _shot_camera, Vector2i(get_viewport().get_visible_rect().size)):
+		_lit.free()
+		_lit = null
+		return
+	_enemy_view.texture = _lit.texture
+	_enemy_view.visible = true
+	if _world_dim.texture == null:
+		_world_dim.texture = _dot_screen()
+	_world_dim.visible = true
 
 
 ## The height a shot's root stands at: the floor under the enemy, so a flyer's shot keeps its ground
@@ -507,8 +581,14 @@ func _release() -> void:
 		_shot = null
 		_shot_camera = null
 		_anim = null
+		_lit = null
+		if RenderingServer.frame_pre_draw.is_connected(_shift_camera):
+			RenderingServer.frame_pre_draw.disconnect(_shift_camera)
 		if not was_own_world and is_instance_valid(_previous_camera) and _previous_camera.is_inside_tree():
 			_previous_camera.make_current()
+	_enemy_view.texture = null
+	_enemy_view.visible = false
+	_world_dim.visible = false
 	if _shot_viewport != null:
 		_shot_viewport.queue_free()
 		_shot_viewport = null

@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://levels/level1/level_1.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -27,6 +27,39 @@
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="31_shutter"]
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="32_hook"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
+
+[ext_resource type="PackedScene" path="res://levels/pump_cables/level_1_cables.tscn" id="2138_cables"]
+[ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="50_chevron"]
+[ext_resource type="Texture2D" path="res://art/env/level2/textures/l2_trim_scrap_metal.png" id="51_steel"]
+
+[sub_resource type="StandardMaterial3D" id="m_gate_steel"]
+albedo_color = Color(0.62, 0.6, 0.62, 1)
+albedo_texture = ExtResource("51_steel")
+uv1_triplanar = true
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_gate_rib"]
+albedo_color = Color(0.2, 0.19, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="ShaderMaterial" id="m_gate_chevron"]
+shader = ExtResource("50_chevron")
+
+[sub_resource type="BoxMesh" id="gate_door"]
+size = Vector3(3.1, 4, 0.1)
+
+[sub_resource type="BoxMesh" id="gate_rib"]
+size = Vector3(3.1, 0.18, 0.12)
+
+[sub_resource type="BoxMesh" id="gate_chevron"]
+size = Vector3(3.1, 0.55, 0.12)
+
+[sub_resource type="BoxMesh" id="gate_top"]
+size = Vector3(3.6, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="gate_side"]
+size = Vector3(0.3, 4.1, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="m_warm"]
 albedo_color = Color(1, 0.957, 0.878, 1)
@@ -179,10 +212,45 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, -6, -251)
 [node name="ExitGate" type="Node3D" parent="."]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 100.96, -13.5, -320.06)
 
-[node name="GateFrame" type="CSGBox3D" parent="ExitGate"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -21.9)
-size = Vector3(3.6, 4.4, 0.2)
-material = SubResource("m_warm")
+[node name="GateDoor" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, -21.95)
+mesh = SubResource("gate_door")
+surface_material_override/0 = SubResource("m_gate_steel")
+
+[node name="GateRib0" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -21.84)
+mesh = SubResource("gate_rib")
+surface_material_override/0 = SubResource("m_gate_rib")
+
+[node name="GateRib1" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -21.84)
+mesh = SubResource("gate_rib")
+surface_material_override/0 = SubResource("m_gate_rib")
+
+[node name="GateRib2" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -21.84)
+mesh = SubResource("gate_rib")
+surface_material_override/0 = SubResource("m_gate_rib")
+
+[node name="GateChevron" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -21.84)
+mesh = SubResource("gate_chevron")
+surface_material_override/0 = SubResource("m_gate_chevron")
+
+[node name="GateTop" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -21.85)
+mesh = SubResource("gate_top")
+surface_material_override/0 = SubResource("m_warm")
+
+[node name="GateLeft" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.05, -21.85)
+mesh = SubResource("gate_side")
+surface_material_override/0 = SubResource("m_warm")
+
+[node name="GateRight" type="MeshInstance3D" parent="ExitGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 2.05, -21.85)
+mesh = SubResource("gate_side")
+surface_material_override/0 = SubResource("m_warm")
 
 [node name="GateLight" type="OmniLight3D" parent="ExitGate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -19.5)
@@ -242,3 +310,5 @@ max_distance = 40.0
 script = ExtResource("891_emitter")
 sound_id = &"sfx_amb_windmill_loop"
 follow_path = NodePath("../A2WindmillBasin/Geometry/CentralTurbine/TurbineRotor")
+
+[node name="PumpCables" parent="." instance=ExtResource("2138_cables")]
