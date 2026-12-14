@@ -6,6 +6,7 @@ extends Node
 const GRAPPLE := &"grapple"
 const VOLLEY := &"volley"
 const SATCHEL := &"satchel"
+const ToolShow := preload("res://pickups/tool_show.gd")
 const ALL: Array[StringName] = [GRAPPLE, VOLLEY, SATCHEL]
 
 var _unlocked: Dictionary = {GRAPPLE: true, VOLLEY: true, SATCHEL: true}
@@ -20,6 +21,10 @@ func unlock(tool: StringName) -> void:
 	if not ALL.has(tool) or is_unlocked(tool):
 		return
 	_unlocked[tool] = true
+	# the hand takes it and shows it (#2299)
+	var owner_node: Node = get_parent()
+	if owner_node != null:
+		ToolShow.present(owner_node.get_node_or_null(^"Camera") as Node3D, tool)
 	Events.tool_unlocked.emit(tool)
 
 

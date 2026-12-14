@@ -5,6 +5,7 @@ extends HBoxContainer
 ## Driven only by Events.rage_changed, Events.rage_activated, and Events.rage_ended (wired by hud.gd).
 
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
+const ProgressScript := preload("res://player/progress.gd")
 const SettingsScript := preload("res://ui/options/settings.gd")
 
 enum State { CHARGING, READY, ACTIVE }
@@ -24,6 +25,15 @@ const COL_ICON_LIT := Color("f4ecdf")
 const COL_ICON_SPENT := Color("5a5557")
 
 const COL_HOT := Color("f4ecdf")
+## Until Rage has been used once, a full bar also beats in size, prompt and all (#2299).
+const FIRST_HINT := &"rage_used"
+const BEAT_HZ := 1.6
+const BEAT_GROW := 0.14
+const REDUCED_BEAT_GROW := 0.05
+
+## Replaceable for tests; defaults to the shared save.
+var progress: ProgressScript
+var _beating: bool = false
 
 var _rage: float = 0.0
 var _gamepad: bool = false
@@ -79,6 +89,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_poll_shot_ready()
+	_beat()
 	if _state == State.CHARGING:
 		_flash_amount = 0.0
 		set_process(false)
@@ -242,6 +253,29 @@ func _set_state(next_state: State) -> void:
 	else:
 		_flash_amount = 0.0
 		set_process(false)
+	_beating = _state == State.READY and not _save().has_shown_hint(FIRST_HINT)
+	if _state == State.ACTIVE:
+		_save().mark_hint_shown(FIRST_HINT)
+	_beat()
+
+
+## True while the bar asks for attention by size as well as light: the first full bar of a save.
+func is_beating() -> bool:
+	return _beating
+
+
+## Grows from the bottom left corner, so the bar never leaves the screen.
+func _beat() -> void:
+	var grow: float = 0.0
+	if _beating:
+		var wave: float = 0.5 - 0.5 * cos(_flash_time * TAU * (REDUCED_READY_PULSE_HZ if _reduce_flashing else BEAT_HZ))
+		grow = wave * (REDUCED_BEAT_GROW if _reduce_flashing else BEAT_GROW)
+	pivot_offset = Vector2(0.0, size.y)
+	scale = Vector2.ONE * (1.0 + grow)
+
+
+func _save() -> ProgressScript:
+	return progress if progress != null else ProgressScript.shared()
 
 
 func _recompute_segments() -> void:
