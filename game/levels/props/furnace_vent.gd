@@ -20,6 +20,7 @@ extends Node3D
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 const WorldSfx := preload("res://audio/sfx/world_sfx.gd")
+const SteamShader := preload("res://levels/props/furnace_steam.gdshader")
 
 enum Phase { IDLE, TELL, ACTIVE, COOLDOWN }
 
@@ -88,10 +89,8 @@ var _time_s: float = 0.0
 var _shutter_l: MeshInstance3D
 var _shutter_r: MeshInstance3D
 var _glow_slit: MeshInstance3D
-var _column: MeshInstance3D
-var _column_core: MeshInstance3D
-var _jets: MeshInstance3D
-var _steam: CPUParticles3D
+var _column: CPUParticles3D
+var _jets: CPUParticles3D
 var _light: OmniLight3D
 var _hiss_audio: AudioStreamPlayer3D
 var _roar_audio: AudioStreamPlayer3D
@@ -287,21 +286,16 @@ func _on_phase_entered() -> void:
 		return
 	_hiss_audio.stop()
 	_roar_audio.stop()
+	_jets.emitting = phase == Phase.TELL
+	_column.emitting = phase == Phase.ACTIVE
 	match phase:
 		Phase.TELL:
 			_clang_audio.play()
 			_hiss_audio.play()
-			_steam.amount = 14
-			_steam.emitting = true
 		Phase.ACTIVE:
 			_roar_audio.play()
-			_steam.amount = 60
-			_steam.emitting = true
 		Phase.COOLDOWN:
 			_clang_audio.play()
-			_steam.emitting = false
-		_:
-			_steam.emitting = false
 
 
 ## Shutter opening 0 (shut) .. 1 (fully open), plus the steam column / jet scale, per phase.
@@ -338,25 +332,10 @@ func _update_visuals(_delta: float) -> void:
 	_glow_slit.scale = Vector3(maxf(glow_w, 0.01), 1.0, 1.0)
 
 	var tell_f: float = clampf(phase_time_s / maxf(tell_s, 0.001), 0.0, 1.0)
-	_jets.visible = phase == Phase.TELL
-	if _jets.visible:
-		# thin jets rise and grow through the tell: a silhouette far thinner than the live column
-		var jet_h: float = lerpf(0.8, 2.4, tell_f)
-		_jets.scale = Vector3(1.0, jet_h, 1.0)
-		_jets.position.y = 0.3 + jet_h * 0.5
-
-	var col_h: float = 0.0
-	if phase == Phase.ACTIVE:
-		col_h = clampf(phase_time_s / 0.12, 0.0, 1.0)
-	elif phase == Phase.COOLDOWN:
-		col_h = clampf(1.0 - phase_time_s / 0.25, 0.0, 1.0) * 0.2
-	_column.visible = col_h > 0.01
-	_column_core.visible = _column.visible
-	var wob: float = 1.0 + sin(_time_s * 24.0) * 0.04
-	_column.scale = Vector3(wob, maxf(col_h, 0.01) * column_height_m, wob)
-	_column.position.y = 0.3 + _column.scale.y * 0.5
-	_column_core.scale = Vector3(wob, maxf(col_h, 0.01) * column_height_m * 0.92, wob)
-	_column_core.position.y = 0.3 + _column_core.scale.y * 0.5
+	if phase == Phase.TELL:
+		# thin jets rise higher through the tell: a silhouette far thinner than the live column
+		_jets.initial_velocity_min = lerpf(2.0, 4.5, tell_f)
+		_jets.initial_velocity_max = _jets.initial_velocity_min * 1.2
 
 	var energy: float = 0.0
 	if phase == Phase.ACTIVE:
@@ -408,20 +387,43 @@ func _add_box(parent: Node3D, node_name: String, size: Vector3, pos: Vector3, ma
 	return mi
 
 
-func _add_cylinder(node_name: String, radius: float, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	var cm := CylinderMesh.new()
-	cm.top_radius = radius * 0.8
-	cm.bottom_radius = radius
-	cm.height = 1.0
-	cm.radial_segments = 20
-	cm.rings = 1
-	mi.mesh = cm
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	return mi
+## An emitter of drawn steam puffs (`furnace_steam.gdshader`): `size_m` wide billboards rising
+## from the mouth at about `speed_mps`, each one swelling and then thinning out.
+func _add_steam(node_name: String, amount: int, size_m: float, radius_m: float, speed_mps: float, life_s: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.name = node_name
+	p.amount = amount
+	p.lifetime = life_s
+	p.emitting = false
+	p.local_coords = false
+	p.direction = Vector3.UP
+	p.spread = 3.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = speed_mps
+	p.initial_velocity_max = speed_mps * 1.2
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = radius_m
+	p.draw_order = CPUParticles3D.DRAW_ORDER_VIEW_DEPTH
+	var swell := Curve.new()
+	swell.add_point(Vector2(0.0, 0.55))
+	swell.add_point(Vector2(1.0, 1.0))
+	p.scale_amount_curve = swell
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1.0, 1.0, 1.0, 0.0)])
+	p.color_ramp = fade
+	var mat := ShaderMaterial.new()
+	mat.shader = SteamShader
+	mat.set_shader_parameter(&"steam_color", WHITE_HOT)
+	mat.set_shader_parameter(&"ink_color", INK)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size_m, size_m)
+	quad.material = mat
+	p.mesh = quad
+	p.position.y = 0.3
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+	return p
 
 
 func _build_visuals() -> void:
@@ -438,35 +440,11 @@ func _build_visuals() -> void:
 	# white-hot slit between the leaves (1 m wide, scaled to the opening)
 	_glow_slit = _add_box(self, "GlowSlit", Vector3(1.0, 0.02, 2.0), Vector3(0.0, 0.04, 0.0), _mat_unshaded(WHITE_HOT))
 
-	# tell jets: thin pale plume
-	_jets = _add_cylinder("TellJets", 0.22, _mat_unshaded(WHITE_HOT, 0.6))
-	# live column: broad pale shell + brighter core
-	_column = _add_cylinder("SteamColumn", column_radius_m, _mat_unshaded(Color(0.93, 0.94, 0.96, 1.0), 0.42))
-	_column_core = _add_cylinder("SteamCore", column_radius_m * 0.55, _mat_unshaded(WHITE_HOT, 0.8))
-
-	_steam = CPUParticles3D.new()
-	_steam.name = "SteamPuffs"
-	_steam.amount = 20
-	_steam.lifetime = 1.1
-	_steam.emitting = false
-	_steam.local_coords = false
-	_steam.direction = Vector3.UP
-	_steam.spread = 12.0
-	_steam.initial_velocity_min = 3.0
-	_steam.initial_velocity_max = 7.0
-	_steam.gravity = Vector3(0.0, 1.0, 0.0)
-	_steam.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	_steam.emission_sphere_radius = column_radius_m * 0.6
-	var sm := SphereMesh.new()
-	sm.radius = 0.28
-	sm.height = 0.56
-	sm.radial_segments = 8
-	sm.rings = 4
-	_steam.mesh = sm
-	_steam.material_override = _mat_unshaded(WHITE_HOT, 0.5)
-	_steam.position.y = 0.4
-	_steam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_steam)
+	# tell jets: a thin plume of small puffs; live column: a fat one that reaches column_height_m
+	_jets = _add_steam("TellJets", 22, 0.55, 0.1, 2.0, 0.55)
+	var column_life_s: float = 0.6
+	_column = _add_steam("SteamColumn", 90, column_radius_m * 1.8, column_radius_m * 0.55,
+			column_height_m * 0.9 / column_life_s, column_life_s)
 
 
 ## The heat lamp exists only while the vent tells or blows (#798: idle lamps count against the light budget).
