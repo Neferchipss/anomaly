@@ -1383,70 +1383,60 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 0, -12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_rust.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="NW1_1" type="Node3D" parent="Dressing/Containers" unique_id=960270838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 0, -12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="NE1_0" type="Node3D" parent="Dressing/Containers" unique_id=327066933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 0, -12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="NE1_1" type="Node3D" parent="Dressing/Containers" unique_id=1030971334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.25, 0, -12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_ochre.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="SW1_0" type="Node3D" parent="Dressing/Containers" unique_id=1020999462]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.25, 0, 12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_ochre.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="SW1_1" type="Node3D" parent="Dressing/Containers" unique_id=705865504]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.75, 0, 12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="SE1_0" type="Node3D" parent="Dressing/Containers" unique_id=942621310]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.75, 0, 12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="SE1_1" type="Node3D" parent="Dressing/Containers" unique_id=1008831980]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.25, 0, 12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_rust.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="NW2_0" type="Node3D" parent="Dressing/Containers" unique_id=1007552162]
 transform = Transform3D(0.90809, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.6, -12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="SE2_0" type="Node3D" parent="Dressing/Containers" unique_id=1595952678]
 transform = Transform3D(-0.90809, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 2.6, 12)
 script = ExtResource("3_hkkn2")
 glb_path = "res://art/env/level2/cp_container_ochre.glb"
 ink_only = PackedStringArray()
-solid = false
 
 [node name="CrusherBlocks" type="Node3D" parent="Dressing" unique_id=1263822532]
 

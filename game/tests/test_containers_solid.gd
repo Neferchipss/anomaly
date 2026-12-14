@@ -2,7 +2,8 @@ extends RefCounted
 ## #2258: every closed shipping container in the levels is solid on all sides and on top. A player-sized body is
 ## swept at each container from its four sides and from above and must stop at what is seen, unless something
 ## solid already stands in front of that face. Nothing the player needs may be shut inside one.
-## All the containers in the game are the three `cp_container_*` models; none is open.
+## All the containers in the game are the three `cp_container_*` models; none is open. The stacks get their
+## colliders from `CrusherPitBatch`, the Crusher Pit's ten from its baked boxes.
 
 ## Level 1 holds the Crusher Pit (10) and the Rigger's Gap as Level 1 cuts it down (25).
 const LEVEL := "res://levels/level1/level_1.tscn"

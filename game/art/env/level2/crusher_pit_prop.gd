@@ -1,8 +1,7 @@
 extends Node3D
 ## One Crusher Pit kit piece (#400): loads a `.glb` (imported or not, same fallback as
 ## res://art/weapons/glb_loader.gd) and swaps its flat glTF materials for the shared comic
-## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Visual only, except the closed shipping
-## containers (#2258), which also get a box collider the size of the model so nobody walks into one.
+## surface shader plus a distance-culled ink hull child (InkHull, 35 m). Visual only: no collision is created.
 
 ## crusher_surface is the comic shader plus world-space patterns; props use it in uv mode (no pattern) so the
 ## trim-sheet detail (#1029) rides on the glb UVs.
@@ -48,14 +47,7 @@ const LOOK := {
 ## Thin runs that would turn to noise under an outline hull (rust streaks, torn cloth).
 const NO_INK := ["cp_streak", "dd_tarp_rust", "dd_tarp_sand", "dd_tarp_teal"]
 
-const CONTAINER_PREFIX := "cp_container"
-## The three container models are one shape: this size, standing on their origin.
-const CONTAINER_SIZE_M := Vector3(5.68, 2.677, 6.24)
-const SOLID_NAME := "Solid"
-
 @export_file("*.glb") var glb_path: String = ""
-## Off where the level already carries the container collision (the Crusher Pit's baked boxes).
-@export var solid: bool = true
 ## Hand-painted trim-sheet detail (#1029); off renders the flat zone colours as before.
 @export var detail: bool = true
 @export var casts_shadow: bool = false
@@ -69,11 +61,6 @@ static var _cache: Dictionary = {}
 
 
 func _ready() -> void:
-	_build_visual()
-	_add_solid()
-
-
-func _build_visual() -> void:
 	if glb_path.is_empty() or get_child_count() > 0:
 		return
 	var inst := _instantiate_glb(glb_path)
@@ -87,26 +74,6 @@ func _build_visual() -> void:
 	LevelStreaming.apply_visibility_range(self)
 	if ink_hull:
 		InkHull.add_hulls(inst, OUTLINE_GROW_M, _is_outlined)
-
-
-## A batched piece has an empty `glb_path` and keeps the glb in its meta (CrusherPitBatch).
-func _add_solid() -> void:
-	var used: String = glb_path if not glb_path.is_empty() else String(get_meta(&"batched_glb", ""))
-	if not solid or not used.get_file().begins_with(CONTAINER_PREFIX) or has_node(NodePath(SOLID_NAME)):
-		return
-	# a piece may be squashed (the connector stacks are half as wide): the body stays unscaled, the box is sized
-	var s: Vector3 = global_transform.basis.get_scale().abs()
-	var box := BoxShape3D.new()
-	box.size = CONTAINER_SIZE_M * s
-	var shape := CollisionShape3D.new()
-	shape.shape = box
-	shape.position = Vector3(0.0, box.size.y * 0.5, 0.0)
-	var body := StaticBody3D.new()
-	body.name = SOLID_NAME
-	body.scale = Vector3.ONE / s
-	body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
-	body.add_child(shape)
-	add_child(body)
 
 
 func _is_outlined(_s: int, key: String) -> bool:

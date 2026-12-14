@@ -712,61 +712,51 @@ material = SubResource("m_wreck")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.25, 0, -12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_rust.glb"
-solid = false
 
 [node name="NW1_1" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.75, 0, -12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
-solid = false
 
 [node name="NE1_0" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.75, 0, -12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
-solid = false
 
 [node name="NE1_1" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.25, 0, -12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_ochre.glb"
-solid = false
 
 [node name="SW1_0" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -14.25, 0, 12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_ochre.glb"
-solid = false
 
 [node name="SW1_1" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -8.75, 0, 12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
-solid = false
 
 [node name="SE1_0" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 8.75, 0, 12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
-solid = false
 
 [node name="SE1_1" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 14.25, 0, 12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_rust.glb"
-solid = false
 
 [node name="NW2_0" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(0.90809, 0, 0, 0, 1, 0, -0, 0, 1, -14.5, 2.6, -12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_teal.glb"
-solid = false
 
 [node name="SE2_0" type="Node3D" parent="Dressing/Containers"]
 transform = Transform3D(-0.90809, 0, 0, 0, 1, 0, -0, 0, -1, 14.5, 2.6, 12)
 script = ExtResource("21_prop")
 glb_path = "res://art/env/level2/cp_container_ochre.glb"
-solid = false
 
 [node name="CrusherBlocks" type="Node3D" parent="Dressing"]
 
