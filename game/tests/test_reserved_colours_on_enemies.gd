@@ -23,6 +23,7 @@ const ALLOW_AMBER: Dictionary = {
 	"boss_arm.tscn|Rig/Joint/JointMesh": "the arm Joint is the arm's weakpoint (boss_arm.gd: the only amber part)",
 	"boss_cable.tscn|Anchor/AnchorMesh": "the cable Anchor is the cable's weakpoint (boss_cable.gd)",
 	"brute.tscn|VisualRoot/TankLight": "glow on the amber rear-tank weakpoint (brute_visual.gd), not on the body",
+	"jackal_pouncer/hero_shot.tscn|Enemy/Glow": "light thrown by the Pouncer's amber bottles, its weakpoint, as they come on in its entrance",
 	"herald/hero_shot.tscn|HornsAttach/Horn": "the horn crown is the Herald's weakpoint; the entrance splits it into single horns so they open one by one",
 }
 const ALLOW_CYAN: Dictionary = {

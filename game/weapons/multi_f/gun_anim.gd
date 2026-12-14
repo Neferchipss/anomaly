@@ -224,7 +224,8 @@ func _physics_process(delta: float) -> void:
 		_switch_total = 0.0
 	if _reload_u >= 0.0:
 		_reload_u = clampf(1.0 - float(_gun.get("_reload_left")) / _reload_total, 0.0, 1.0)
-	var input: bool = _player == null or bool(_player.get("input_enabled"))
+	# A stand-in player (proof scenes) has no `input_enabled`: get() gives null, which counts as on.
+	var input: bool = _player == null or _player.get("input_enabled") != false
 	if input and not _had_input:
 		draw()
 	_had_input = input
