@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/cinematics/proof/proof_moment.gd" id="1"]
+
+[node name="Moment" type="Node3D"]
+script = ExtResource("1")
+closing = false
+at_s = 5.7
