@@ -1,20 +1,20 @@
 {
-  "scene": "res://levels/cinematics/film/s04_proof.tscn",
+  "scene": "res://levels/cinematics/film/proof/s04_proof.tscn",
   "output_dir": "res://proof_out",
   "width": 1920,
   "height": 1080,
   "max_fps": 60,
   "initial_settle_frames": 10,
   "shots": [
-    { "name": "task-2201-s04-1", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s04-2", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [1, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s04-3", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [2, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s07-1", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [3, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s07-2", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [4, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s07-3", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [5, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s08a-1", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [6, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s08a-2", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [7, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-s08a-3", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [8, 0, 0], "settle_frames": 12 },
-    { "name": "task-2201-fps", "spawn_scene": "res://levels/cinematics/film/s04_moment.tscn", "spawn_position": [9, 0, 0], "settle_frames": 960 }
+    { "name": "task-2201-s04-1", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [0, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s04-2", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [1, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s04-3", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [2, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s07-1", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [3, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s07-2", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [4, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s07-3", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [5, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s08a-1", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [6, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s08a-2", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [7, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-s08a-3", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [8, 0, 0], "settle_frames": 12 },
+    { "name": "task-2201-fps", "spawn_scene": "res://levels/cinematics/film/proof/s04_moment.tscn", "spawn_position": [9, 0, 0], "settle_frames": 960 }
   ]
 }

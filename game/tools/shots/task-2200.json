@@ -1,3 +1,3 @@
-{ "scene": "res://levels/cinematics/film/s05_proof.tscn", "output_dir": "res://proof_out", "width": 640, "height": 360,
+{ "scene": "res://levels/cinematics/film/proof/s05_proof.tscn", "output_dir": "res://proof_out", "width": 640, "height": 360,
   "initial_settle_frames": 100000, "default_settle_frames": 6,
   "shots": [ { "name": "task-2200-unused", "position": [0, 2, 8], "look_at": [0, 1, 0] } ] }
