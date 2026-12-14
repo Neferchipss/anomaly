@@ -235,3 +235,14 @@ func test_scene_change_and_restart_cut_a_blast_in_progress() -> void:
 		fail("a same-scene restart should cut a blast in progress, got %d" % vfx.get_active_explosion_count())
 
 	_unmount(ctx)
+
+
+## The ink hull must draw before the fire, or the blast is a black lump.
+func test_fireball_outline_draws_behind_the_fire() -> void:
+	var ctx: Dictionary = await _mount_vfx()
+	var vfx: Node = ctx["vfx"]
+	var lobes := vfx.find_child("FireballLobes", true, false) as MultiMeshInstance3D
+	var fire: Material = lobes.multimesh.mesh.surface_get_material(0)
+	if fire.next_pass == null or fire.next_pass.render_priority >= fire.render_priority:
+		fail("the fireball's ink outline can draw over the fire")
+	_unmount(ctx)

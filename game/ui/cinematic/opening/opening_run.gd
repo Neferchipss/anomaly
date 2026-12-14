@@ -103,6 +103,8 @@ static func opening_film() -> FilmScript:
 
 func start() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# #2357: the title menu still holds the mouse under this.
+	MouseOwner.blank(self)
 	_preload_wanted = preload_level and launch.is_valid() and not _level_path.is_empty() \
 			and ResourceLoader.exists(_level_path)
 	var film: FilmScript = opening_film()

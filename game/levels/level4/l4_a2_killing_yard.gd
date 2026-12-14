@@ -59,6 +59,8 @@ func _ready() -> void:
 	_add_reach_solids()
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
+	if not Events.arena_cleared.is_connected(_on_arena_cleared):
+		Events.arena_cleared.connect(_on_arena_cleared)
 	if _arena != null and not _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.connect(_on_arena_reset)
 
@@ -178,6 +180,8 @@ func _add_box(body: StaticBody3D, box: AABB, what: String) -> void:
 func _exit_tree() -> void:
 	if Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.disconnect(_on_wave_started)
+	if Events.arena_cleared.is_connected(_on_arena_cleared):
+		Events.arena_cleared.disconnect(_on_arena_cleared)
 	if _arena != null and _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.disconnect(_on_arena_reset)
 
@@ -206,11 +210,23 @@ func _on_wave_started(started_arena_id: StringName, wave: int) -> void:
 		_show_wave3_pickup(true)
 
 
+## #2363: a save loads a finished arena with no waves, so the clear itself must leave the bunker as the fight did.
+func _on_arena_cleared(cleared_arena_id: StringName) -> void:
+	if _arena == null or cleared_arena_id != _arena.resolved_arena_id():
+		return
+	if not _bunker_open:
+		open_bunker(true)
+	_show_wave3_pickup(true)
+
+
 ## #2260: one health pickup that appears when wave 3 is over (wave 4 starts); hidden before that and after a
 ## reset. Looked up each time: the arena's reset may have put a fresh copy in its place.
 func _show_wave3_pickup(shown: bool) -> void:
 	var pickup := get_node_or_null(^"PickupSpots/HealthSmall_AfterWave3") as Area3D
 	if pickup == null:
+		return
+	# Already out: showing it again would redraw one the player has taken and is waiting to respawn.
+	if shown and pickup.process_mode != Node.PROCESS_MODE_DISABLED:
 		return
 	pickup.visible = shown
 	pickup.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED

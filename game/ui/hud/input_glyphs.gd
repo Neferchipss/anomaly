@@ -93,6 +93,19 @@ static func watch(node: Node, refresh: Callable) -> void:
 	var dev: Node = input_device(node.get_tree())
 	if dev != null:
 		dev.changed.connect(refresh.unbind(1))
+	else:
+		# In a level the HUD, which holds the tracker, enters after the props and the player (#2347).
+		_watch_late.call_deferred(node, refresh)
+
+
+## `node` is untyped: it may have been freed since `watch`.
+static func _watch_late(node: Variant, refresh: Callable) -> void:
+	if not is_instance_valid(node) or not (node as Node).is_inside_tree():
+		return
+	var dev: Node = input_device((node as Node).get_tree())
+	if dev != null:
+		dev.changed.connect(refresh.unbind(1))
+		refresh.call()
 
 
 ## Label for `action`. With no `joy_name`, the connected pad decides between Xbox and PlayStation

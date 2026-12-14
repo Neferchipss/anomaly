@@ -11,6 +11,8 @@ extends Node
 ## `level_completed`, `arena_started`) plus the `drum_broken` / `tank_detonated` signals of Brutes and the
 ## `damaged` signal of Heralds, because `Events` has no "weakpoint broken" or per-enemy damage signal.
 ## Pays through `Skills.award(&"feat:<level_id>", 1)`, which refuses a second payment on the same save.
+## The parry and kill counts are saved too, so CONTINUE / LOAD GAME carries them on; a level started fresh
+## clears them.
 ## `status(level_id)` feeds the pause-screen line: `{text, done}`.
 
 const SkillTreeScript := preload("res://core/skill_tree.gd")
@@ -49,6 +51,7 @@ func _ready() -> void:
 			DirAccess.remove_absolute(HEADLESS_PATH)
 		save_path = HEADLESS_PATH if headless else PATH
 	_load()
+	_resume_counts()
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.parry_succeeded.connect(_on_parry_succeeded)
 	Events.player_died.connect(_on_player_died)
@@ -117,12 +120,14 @@ func _on_enemy_killed(enemy: Node, by_weakpoint: bool) -> void:
 		_kills += 1
 		if by_weakpoint:
 			_weakpoint_kills += 1
+		_save()
 
 
 func _on_parry_succeeded(_attacker: Node) -> void:
 	if _level() != &"level_2":
 		return
 	_parries += 1
+	_save()
 	if _parries >= PARRIES_NEEDED:
 		_pay(&"level_2")
 
@@ -201,7 +206,7 @@ func _most_brute_parts() -> int:
 func _level() -> StringName:
 	if level_id != &"":
 		return level_id
-	var tree: SceneTree = get_tree()
+	var tree: SceneTree = get_tree() if is_inside_tree() else null
 	var scene: Node = tree.current_scene if tree != null else null
 	if scene != null:
 		var from_root: Variant = scene.get(&"level_id")
@@ -240,10 +245,32 @@ func _load() -> void:
 				_done[StringName(item)] = true
 
 
+## Reads the counts back when this level is being resumed from a save (`SaveSlots._pending` is still set in
+## `_ready`). Otherwise the level starts fresh, and counts left by an older run are cleared so that the next
+## checkpoint does not carry them.
+func _resume_counts() -> void:
+	var cfg: ConfigFile = SafeSave.read_config(save_path)
+	if cfg == null or not cfg.has_section_key(SECTION, "level"):
+		return
+	var saved := StringName(str(cfg.get_value(SECTION, "level")))
+	var pending: Dictionary = SaveSlots.get(&"_pending")
+	var resumed: StringName = SkillFeats.level_id_for_path(String(pending.get("level", "")))
+	if resumed != &"" and resumed == saved and (level_id == &"" or level_id == resumed):
+		_kills = int(cfg.get_value(SECTION, "kills", 0))
+		_weakpoint_kills = int(cfg.get_value(SECTION, "weakpoint_kills", 0))
+		_parries = int(cfg.get_value(SECTION, "parries", 0))
+	else:
+		_save()
+
+
 func _save() -> void:
 	var cfg := ConfigFile.new()
 	var done: Array[String] = []
 	for id: StringName in _done:
 		done.append(String(id))
 	cfg.set_value(SECTION, "done", done)
+	cfg.set_value(SECTION, "level", String(_level()))
+	cfg.set_value(SECTION, "kills", _kills)
+	cfg.set_value(SECTION, "weakpoint_kills", _weakpoint_kills)
+	cfg.set_value(SECTION, "parries", _parries)
 	SafeSave.write_config(cfg, save_path)
