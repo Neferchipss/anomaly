@@ -20,6 +20,8 @@ const ArenaDoorScript := preload("res://levels/arena/arena_door.gd")
 func _ready() -> void:
 	if not Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.connect(_on_wave_started)
+	if not Events.arena_cleared.is_connected(_on_arena_cleared):
+		Events.arena_cleared.connect(_on_arena_cleared)
 	if _arena != null and not _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.connect(_on_arena_reset)
 
@@ -27,6 +29,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if Events.wave_started.is_connected(_on_wave_started):
 		Events.wave_started.disconnect(_on_wave_started)
+	if Events.arena_cleared.is_connected(_on_arena_cleared):
+		Events.arena_cleared.disconnect(_on_arena_cleared)
 	if _arena != null and _arena.arena_reset.is_connected(_on_arena_reset):
 		_arena.arena_reset.disconnect(_on_arena_reset)
 
@@ -53,6 +57,14 @@ func _on_wave_started(started_arena_id: StringName, wave: int) -> void:
 		return
 	if wave == breach_wave_index:
 		_north_breach_shutter.unlock()
+
+
+## #2363: a save loads a finished arena with no waves, so the clear itself must leave the breach as the fight did.
+func _on_arena_cleared(cleared_arena_id: StringName) -> void:
+	if _arena == null or cleared_arena_id != _arena.resolved_arena_id():
+		return
+	if _north_breach_shutter != null and _north_breach_shutter.is_locked():
+		_north_breach_shutter.unlock(true)
 
 
 func _on_arena_reset() -> void:
