@@ -30,7 +30,8 @@ func set_covered(covered: bool) -> void:
 func text_for(id: StringName) -> String:
 	if id != ID:
 		return ""
-	return "[%s] JUMP MID-PULL TO RELEASE AND RISE" % InputGlyphsScript.get_action_label(&"jump", _gamepad)
+	return "[%s] JUMP MID-PULL TO RELEASE AND RISE" % InputGlyphsScript.get_action_label(
+			&"jump", InputGlyphsScript.using_gamepad(get_tree()))
 
 
 ## The parent's own ids (`IDS`) stay with the HUD's line: this one shows `release` only.
