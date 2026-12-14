@@ -1,9 +1,10 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://levels/props/spawn_chute.gd" id="1_script"]
 [ext_resource type="Shader" path="res://shaders/comic/spatial_comic_surface.gdshader" id="2_comic_shader"]
 [ext_resource type="PackedScene" path="res://art/props/arena/spawn_chute_hood.glb" id="3_model"]
 [ext_resource type="Script" path="res://levels/props/chute_keep_out.gd" id="4_keep_out"]
+[ext_resource type="Shader" path="res://vfx/landing/landing_dust.gdshader" id="5_dust_shader"]
 
 [sub_resource type="StandardMaterial3D" id="mat_ink_outline"]
 cull_mode = 1
@@ -36,7 +37,7 @@ shader_parameter/specular_strength = 0.14
 [sub_resource type="ShaderMaterial" id="mat_bone_stencil"]
 next_pass = SubResource("mat_ink_outline")
 shader = ExtResource("2_comic_shader")
-shader_parameter/albedo_color = Color(0.905, 0.875, 0.795, 1)
+shader_parameter/albedo_color = Color(0.45, 0.38, 0.29, 1)
 shader_parameter/roughness_value = 0.88
 shader_parameter/specular_strength = 0.18
 
@@ -47,14 +48,15 @@ roughness = 0.96
 [sub_resource type="ShaderMaterial" id="mat_piston_rod"]
 next_pass = SubResource("mat_ink_outline")
 shader = ExtResource("2_comic_shader")
-shader_parameter/albedo_color = Color(0.81, 0.785, 0.72, 1)
+shader_parameter/albedo_color = Color(0.46, 0.43, 0.38, 1)
 shader_parameter/roughness_value = 0.65
 shader_parameter/specular_strength = 0.42
 
-[sub_resource type="StandardMaterial3D" id="mat_dust"]
-next_pass = SubResource("mat_ink_outline")
-albedo_color = Color(0.8471, 0.7843, 0.6667, 1)
-roughness = 0.96
+[sub_resource type="ShaderMaterial" id="mat_dust"]
+shader = ExtResource("5_dust_shader")
+shader_parameter/progress = 0.0
+shader_parameter/puff_color = Color(0.62, 0.52, 0.39, 1)
+shader_parameter/seed = 1.7
 
 [sub_resource type="BoxMesh" id="mesh_flap_plate"]
 material = SubResource("mat_hood_steel")
@@ -68,12 +70,9 @@ size = Vector3(1.88, 0.11, 0.14)
 _data = [Vector2(0, 0.45), 0.0, 2.2, 0, 0, Vector2(0.32, 1.25), 0.2, 0.2, 0, 0, Vector2(1, 0.15), -1.8, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="SphereMesh" id="mesh_dust_puff"]
+[sub_resource type="QuadMesh" id="mesh_dust_puff"]
 material = SubResource("mat_dust")
-radius = 0.2
-height = 0.4
-radial_segments = 10
-rings = 6
+size = Vector2(0.8, 0.66)
 
 [sub_resource type="BoxShape3D" id="shape_side_wall"]
 size = Vector3(0.3, 2.86, 1.84)
@@ -140,7 +139,7 @@ max_distance = 50.0
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.12)
 emitting = false
-amount = 28
+amount = 18
 lifetime = 0.85
 one_shot = true
 explosiveness = 0.78
@@ -160,3 +159,5 @@ scale_amount_curve = SubResource("dust_scale_curve")
 
 [node name="KeepOut" type="Node" parent="."]
 script = ExtResource("4_keep_out")
+
+[editable path="Model"]
