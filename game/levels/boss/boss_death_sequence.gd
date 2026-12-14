@@ -41,7 +41,7 @@ var _hall: Node
 var _player: Node
 var _core: Node3D
 var _cables: Array = []
-var _feel: BossFeel
+var _camera_feel: CameraFeel
 var _next_cable: int = 0
 var _next_burst_s: float = SHAKE_FROM_S
 var _burst_count: int = 0
@@ -64,7 +64,6 @@ func _init() -> void:
 func begin(stage: Node) -> void:
 	_hall = stage.get_node_or_null(^"BossHall")
 	_player = stage.get_node_or_null(^"BossHall/Player")
-	_feel = stage.find_child("BossFeel", true, false) as BossFeel
 	var heart: Node = null
 	if _hall != null and _hall.has_method(&"get_heart"):
 		heart = _hall.call(&"get_heart") as Node
@@ -131,9 +130,16 @@ func _exit_tree() -> void:
 
 
 func _lock_player() -> void:
-	if _player != null:
-		# No gun, no move, no look: the player's own scripts stop with it.
-		_player.process_mode = Node.PROCESS_MODE_DISABLED
+	if _player == null:
+		return
+	# No gun, no move, no look: the player's own scripts stop with it.
+	_player.process_mode = Node.PROCESS_MODE_DISABLED
+	# The right-stick look runs even so (it tracks the device in menus); it only honours this.
+	_player.set(&"input_enabled", false)
+	# The camera's shake must go on, or the death does not shake; it still stops in pause.
+	_camera_feel = _player.get_node_or_null(^"Camera/CameraFeel") as CameraFeel
+	if _camera_feel != null:
+		_camera_feel.process_mode = Node.PROCESS_MODE_PAUSABLE
 
 
 func _duck_music(on: bool) -> void:
@@ -189,8 +195,10 @@ func _explode(at: Vector3, radius: float) -> void:
 
 
 func _shake(trauma: float) -> void:
-	if _feel != null and _core != null:
-		_feel.shake_from(_core, trauma)
+	# Full strength wherever the player stands: with distance falloff the far side of the hall felt nothing.
+	# `add_trauma` does nothing when the shake option is off.
+	if _camera_feel != null:
+		_camera_feel.add_trauma(trauma)
 
 
 func _cue(cue: StringName, at: Vector3, boost_db: float) -> void:

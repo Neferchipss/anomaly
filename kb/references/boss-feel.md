@@ -22,3 +22,5 @@ Goal: the fight's weight comes from the hall, not a giant mesh (D-004).
 Compared with the references: the dip is longer than DOOM's because it marks a phase, not a kill; shake is distance scaled like our explosion trauma (#126). Only visual nodes in groups `boss_hall_light`, `boss_rib`, `boss_girder` are touched; collision bodies are skipped.
 
 The ending follows the task's references (Shadow of the Colossus: a beaten colossus loses its glow and goes still; God of War (2018): the boss wakes with a clear eye-opening beat). Their store pages could not be opened from the worker that wrote this, so no link is given for them here.
+
+The death sequence (#2329) is the exception: it sends trauma to the player's `CameraFeel` at full strength, because distance scaling left about 0.09 at 32 m, which is invisible once squared.

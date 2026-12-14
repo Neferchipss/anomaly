@@ -488,6 +488,11 @@ func _build_words(results: String) -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	_title = _add_line(box, "Title", "Demo finished", 92)
+	# room for the plate's border and shadow above the next line
+	var gap := Control.new()
+	gap.custom_minimum_size.y = PlateScript.PAD.y * 2.0
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(gap)
 	_thanks = _add_line(box, "Thanks", "Thanks for playing", 44)
 	_title.add_theme_font_override(&"font", STENCIL)
 	_thanks.add_theme_font_override(&"font", STENCIL)
