@@ -1,0 +1,9 @@
+{
+  "scene": "res://tools/shots/walk_l2.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "walk_tag": "after",
+  "initial_settle_frames": 100000,
+  "shots": [{ "name": "unused", "position": [0, 2, 0], "look_at": [0, 2, -5] }]
+}
