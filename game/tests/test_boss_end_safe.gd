@@ -52,7 +52,7 @@ func test_a_late_hit_cannot_stop_the_ending() -> void:
 	var on_died := func() -> void: deaths.append(1)
 	Events.player_died.connect(on_died)
 	Events.boss_defeated.emit()
-	await _wait(tree, Tune.data.boss_end_silence_s + 1.0)
+	await _wait(tree, BossStage.DEATH_S + 1.0)
 	if not deaths.is_empty():
 		fail("the player died after the Heart")
 	for node: Node in stage.find_children("*", "Node3D", true, false):
