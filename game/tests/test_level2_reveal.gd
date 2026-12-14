@@ -38,7 +38,8 @@ func test_the_hud_shows_no_stand_in_story_caption() -> void:
 	camera.global_position = marker.global_position
 	camera.make_current()
 	captions.check_proximity()
-	if captions.is_showing() or captions.queued_count() > 0:
+	# A written line may show; only the bracketed placeholder must not.
+	if captions.is_showing() and captions.current_text().begins_with("["):
 		fail("the HUD shows the stand-in caption '%s'" % captions.current_text())
 	_close(level)
 
