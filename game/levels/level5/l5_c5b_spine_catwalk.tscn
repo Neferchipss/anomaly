@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://levels/level5/l5_c5b_spine_catwalk.gd" id="script"]
 [ext_resource type="PackedScene" path="res://levels/props/skill_terminal.tscn" id="90_skillterm"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://pickups/ammo_volley_pickup.tscn" id="p_AmmoVolley"]
 [ext_resource type="PackedScene" path="res://pickups/satchel_pickup.tscn" id="p_Satchel"]
 [ext_resource type="Script" path="res://levels/level5/l5_exit_lamps.gd" id="exitlamps"]
+[ext_resource type="Sky" path="res://levels/sky/sky_boss.tres" id="sky_painted"]
 
 [sub_resource type="StandardMaterial3D" id="m_steel"]
 albedo_color = Color(0.13, 0.135, 0.15, 1)
@@ -84,23 +85,16 @@ roughness = 0.85
 size = Vector3(12, 8, 6)
 
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.3, 0.2, 0.2, 1)
-sky_horizon_color = Color(0.3, 0.12, 0.08, 1)
-ground_horizon_color = Color(0.35, 0.22, 0.15, 1)
-ground_bottom_color = Color(0.15, 0.1, 0.08, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, 0.0, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.4, 0.37, 0.42, 1)
 ambient_light_energy = 1.2
 fog_enabled = true
-fog_light_color = Color(0.12, 0.06, 0.05, 1)
+fog_light_color = Color(0.28, 0.15, 0.205, 1)
+fog_sky_affect = 0.0
 fog_density = 0.006
 
 [sub_resource type="BoxMesh" id="m_exit_lamp"]

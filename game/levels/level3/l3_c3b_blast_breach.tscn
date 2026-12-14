@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://levels/level3/l3_c3b_blast_breach.gd" id="script"]
 [ext_resource type="Script" path="res://levels/connector_live_preview.gd" id="live_preview"]
@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_ground.png" id="l3tex_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_plaster_mudbrick.png" id="l3tex_trim_plaster_mudbrick"]
 [ext_resource type="Texture2D" path="res://art/env/level3/textures/l3_trim_tin_wood.png" id="l3tex_trim_tin_wood"]
+[ext_resource type="Sky" path="res://levels/sky/sky_l2.tres" id="sky_painted"]
 
 [sub_resource type="StandardMaterial3D" id="m_chalk"]
 albedo_color = Color(0.85, 0.8, 0.7, 1)
@@ -154,24 +155,17 @@ disable_fog = true
 [sub_resource type="BoxShape3D" id="shape_barricade"]
 size = Vector3(21, 6, 0.8)
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.3, 0.42, 0.46, 1)
-sky_horizon_color = Color(0.85, 0.52, 0.32, 1)
-ground_horizon_color = Color(0.55, 0.45, 0.36, 1)
-ground_bottom_color = Color(0.4, 0.33, 0.27, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, -0.349066, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.82, 0.72, 0.62, 1)
 ambient_light_energy = 0.6
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.78, 0.55, 0.42, 1)
+fog_light_color = Color(0.85, 0.45, 0.31, 1)
+fog_sky_affect = 0.0
 fog_density = 0.2
 fog_depth_begin = 50.0
 fog_depth_end = 220.0

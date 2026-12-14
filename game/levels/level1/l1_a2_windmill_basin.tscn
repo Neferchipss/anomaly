@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://levels/nav/l1_a2_windmill_basin_navlinks.tscn" id="navl_800"]
 [ext_resource type="PackedScene" path="res://levels/props/blast_shutter.tscn" id="shutter_scene"]
 [ext_resource type="PackedScene" path="res://levels/props/spawn_chute.tscn" id="chute_scene"]
+[ext_resource type="Sky" path="res://levels/sky/sky_l1.tres" id="sky_painted"]
 
 [sub_resource type="ConvexPolygonShape3D" id="mound_RubblePile1"]
 points = PackedVector3Array(1.019, -0.05, 0.405, 0.384, 0.481, 0.142, 0.422, -0.05, 0.977, 0.159, 0.481, 0.342, -0.422, -0.05, 0.977, -0.159, 0.481, 0.342, -1.019, -0.05, 0.405, -0.384, 0.481, 0.142, -1.019, -0.05, -0.405, -0.384, 0.481, -0.142, -0.422, -0.05, -0.977, -0.159, 0.481, -0.342, 0.422, -0.05, -0.977, 0.159, 0.481, -0.342, 1.019, -0.05, -0.405, 0.384, 0.481, -0.142)
@@ -79,18 +80,10 @@ size = Vector3(4, 32, 1.2)
 [sub_resource type="BoxShape3D" id="sky_0_6x9_2"]
 size = Vector3(0.6, 37, 9.2)
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.2235, 0.4902, 0.5412, 1)
-sky_horizon_color = Color(0.851, 0.4039, 0.2627, 1)
-ground_bottom_color = Color(0.7569, 0.6745, 0.5686, 1)
-ground_horizon_color = Color(0.7569, 0.6745, 0.5686, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
+sky = ExtResource("sky_painted")
+sky_rotation = Vector3(0, -0.349066, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.85, 0.75, 0.65, 1)
 ambient_light_energy = 0.52
