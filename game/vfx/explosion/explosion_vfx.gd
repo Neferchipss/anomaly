@@ -348,6 +348,9 @@ func _build_pools() -> void:
 	# 2. Multi-lobe 3D ink-outlined billowing fireball pool.
 	var fb_outline_mat := ShaderMaterial.new()
 	fb_outline_mat.shader = SHADER_FIREBALL_OUTLINE
+	# Both passes write ALPHA, so they sort as transparent: without this the ink hull often draws over the fire
+	# and the whole blast turns black.
+	fb_outline_mat.render_priority = -1
 	var fb_mat := ShaderMaterial.new()
 	fb_mat.shader = SHADER_FIREBALL
 	fb_mat.next_pass = fb_outline_mat
