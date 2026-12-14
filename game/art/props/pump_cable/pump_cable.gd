@@ -97,8 +97,8 @@ func _follow_wreck() -> void:
 		return
 	var level: Node = owner if owner.owner == null else owner.owner
 	for node: Node in level.find_children("Wreck*", "Node3D", true, false):
-		if node.has_signal(&"beat") and not node.is_connected(&"beat", PumpCable.sync_beat):
-			node.connect(&"beat", PumpCable.sync_beat)
+		if node.has_signal(&"beat") and not node.is_connected(&"beat", sync_beat):
+			node.connect(&"beat", sync_beat)
 
 
 func _process(delta: float) -> void:
