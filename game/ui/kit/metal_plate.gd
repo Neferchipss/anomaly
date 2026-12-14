@@ -81,7 +81,8 @@ func _sync() -> void:
 			or get_draw_mode() == DRAW_HOVER_PRESSED
 	var powered: bool = focused or hovered or down
 	var shown := StringName("powered" if powered else kind)
-	var halo: bool = glow or focused
+	# A disabled plate can hold keyboard focus: it keeps its dead metal but still shows the halo.
+	var halo: bool = glow or preview_state == &"focus" or has_focus()
 	var tint := Color.WHITE
 	if disabled:
 		tint = Color(0.48, 0.43, 0.46)
