@@ -1,7 +1,7 @@
 extends RefCounted
 ## Headless tests for Level 5 Arena 1: The Furnace Foundry (Task #452).
-## Layout and arena rules, 4 waves in order with Brute counts per wave (1 in Wave 2, a second in Wave 4 only,
-## 2 alive at once allowed only there), at most 1 Herald, lockdown + exits open on clear, containment
+## Layout and arena rules, 4 waves in order with Brute counts per wave (1 in Wave 2, two in Wave 4, 4 s apart
+## from opposite chutes, the only wave with 2 alive at once), at most 1 Herald, lockdown + exits open on clear, containment
 ## from the floor, both catwalk rings, the bridges and the ledges, Kites under the trusses, hooks, ledges, vents.
 
 const SCENE_PATH := "res://levels/level5/l5_a1_furnace_foundry.tscn"
@@ -128,8 +128,8 @@ func test_waves_composition_and_chutes() -> void:
 		return
 	var arena: Node = scene.get_node("Arena")
 	var spawn_root: Node = scene.get_node("Arena/SpawnPoints")
-	# [claws, pouncers, kites, brutes, heralds] per wave: first Brute in Wave 2, second in Wave 4.
-	var expected: Array = [[6, 0, 2, 0, 0], [3, 2, 0, 1, 0], [4, 2, 2, 0, 1], [5, 3, 2, 1, 0]]
+	# [claws, pouncers, kites, brutes, heralds] per wave: one Brute in Wave 2, two in Wave 4.
+	var expected: Array = [[6, 0, 2, 0, 0], [3, 2, 0, 1, 0], [4, 2, 2, 0, 1], [1, 3, 2, 2, 0]]
 	var total_brutes := 0
 	var total_heralds := 0
 	for i: int in range(4):
@@ -167,10 +167,10 @@ func test_waves_composition_and_chutes() -> void:
 		total_heralds += counts["herald"]
 		if counts["herald"] > 1:
 			fail("wave %d spawns more than 1 Herald" % (i + 1))
-		if counts["brute"] > 1:
-			fail("wave %d spawns more than 1 Brute" % (i + 1))
-	if total_brutes != 2:
-		fail("expected exactly 2 Brutes over the fight, got %d" % total_brutes)
+		if counts["brute"] > (2 if i == 3 else 1):
+			fail("wave %d spawns too many Brutes" % (i + 1))
+	if total_brutes != 3:
+		fail("expected exactly 3 Brutes over the fight, got %d" % total_brutes)
 	if total_heralds != 1:
 		fail("expected exactly 1 Herald over the fight, got %d" % total_heralds)
 	# Every enemy type appears.
@@ -187,7 +187,7 @@ func test_waves_composition_and_chutes() -> void:
 	_cleanup(tree, scene)
 
 
-func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
+func test_lockdown_four_waves_two_brutes_together_in_wave_4() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	for stray: Node in tree.get_nodes_in_group(&"herald"):
 		if is_instance_valid(stray):
@@ -219,7 +219,16 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 	var herald_wave: int = -1
 	var brute_ids: Dictionary[int, int] = {}  # instance id -> wave first seen
 	var kite_wave: int = -1
-	# Rounds: kill everything. Brute #1 holds Wave 3 until it dies (#2041: waves advance on threat).
+	# Rounds: kill everything, but Wave 4's Brutes are spared until both are in. The Wave 2 Brute is dead
+	# by then (#2041: waves advance on threat).
+	var brute_chutes: Array[SpawnChute] = []
+	for n: String in ["brute_w", "brute_e"]:
+		brute_chutes.append(scene.get_node("Arena/SpawnPoints/" + n) as SpawnChute)
+	var clangs_before: Array[int] = [0, 0]
+	var warned_tick: Array[int] = [-1, -1]
+	var arrived_tick: Array[int] = []
+	var arrived_x: Array[float] = []
+	var arrived: Dictionary[int, bool] = {}
 	for _round: int in range(200):
 		var wave_now: int = waves_seen.back() if not waves_seen.is_empty() else 0
 		var brutes: int = 0
@@ -230,6 +239,10 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 				brutes += 1
 				if not brute_ids.has(e.get_instance_id()):
 					brute_ids[e.get_instance_id()] = wave_now
+				if wave_now == 4 and not arrived.has(e.get_instance_id()):
+					arrived[e.get_instance_id()] = true
+					arrived_tick.append(_round * 6)
+					arrived_x.append((e as Node3D).global_position.x)
 			elif sf.ends_with("herald.tscn"):
 				heralds += 1
 				if herald_wave < 0:
@@ -238,7 +251,15 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 				kite_wave = wave_now
 		max_brutes_by_wave[wave_now] = maxi(int(max_brutes_by_wave.get(wave_now, 0)), brutes)
 		max_heralds = maxi(max_heralds, heralds)
+		for i: int in range(2):
+			if wave_now < 4:
+				clangs_before[i] = brute_chutes[i].get_clang_play_count()
+			elif warned_tick[i] < 0 and brute_chutes[i].get_clang_play_count() > clangs_before[i]:
+				warned_tick[i] = _round * 6
+		var spare_brutes: bool = wave_now == 4 and arrived.size() < 2
 		for e: Node in _living(enemies):
+			if spare_brutes and String(e.scene_file_path).ends_with("brute.tscn"):
+				continue
 			var dmg: Node = e.get_node_or_null(^"Damageable")
 			if dmg != null:
 				dmg.call(&"apply_damage", 5000.0, player, false)
@@ -250,13 +271,21 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 		fail("expected waves 1,2,3,4 in order, saw %s" % str(waves_seen))
 	var wave_of_brutes: Array = brute_ids.values()
 	wave_of_brutes.sort()
-	if wave_of_brutes != [2, 4]:
-		fail("Brutes should arrive in Waves 2 and 4, arrived in %s" % str(wave_of_brutes))
+	if wave_of_brutes != [2, 4, 4]:
+		fail("Brutes should arrive in Waves 2, 4 and 4, arrived in %s" % str(wave_of_brutes))
 	for w: int in [1, 2, 3]:
 		if int(max_brutes_by_wave.get(w, 0)) > 1:
 			fail("at most 1 Brute alive in Wave %d, saw %d" % [w, int(max_brutes_by_wave.get(w, 0))])
-	if int(max_brutes_by_wave.get(4, 0)) != 1:
-		fail("Wave 4 should have only Brute #2 alive (Brute #1 held Wave 3), saw %d" % int(max_brutes_by_wave.get(4, 0)))
+	if int(max_brutes_by_wave.get(4, 0)) != 2:
+		fail("Wave 4 should have both its Brutes alive at once, saw %d" % int(max_brutes_by_wave.get(4, 0)))
+	if arrived_tick.size() != 2 or warned_tick.has(-1):
+		fail("Wave 4: expected 2 Brutes, each with a chute warning (arrived %s, warned %s)" % [str(arrived_tick), str(warned_tick)])
+	else:
+		for gap: int in [arrived_tick[1] - arrived_tick[0], absi(warned_tick[1] - warned_tick[0])]:
+			if absi(gap - 240) > 30:
+				fail("Wave 4 Brutes should be 4 s (240 ticks) apart, got %d (arrived %s, warned %s)" % [gap, str(arrived_tick), str(warned_tick)])
+		if arrived_x[0] * arrived_x[1] >= 0.0:
+			fail("Wave 4 Brutes should come from opposite chutes, x = %s" % str(arrived_x))
 	if herald_wave != 3 or max_heralds != 1:
 		fail("exactly 1 Herald, in Wave 3 (wave %d, max alive %d)" % [herald_wave, max_heralds])
 	if kite_wave != 1:
