@@ -5,7 +5,7 @@
   "initial_settle_frames": 10,
   "shots": [
     {
-      "name": "task-2076-clang",
+      "name": "task-2150-clang",
       "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
       "spawn_position": [
         4,
@@ -15,7 +15,7 @@
       "settle_frames": 12
     },
     {
-      "name": "task-2076-perfect",
+      "name": "task-2150-perfect",
       "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
       "spawn_position": [
         6,
@@ -25,7 +25,7 @@
       "settle_frames": 12
     },
     {
-      "name": "task-2076-perfect-x3",
+      "name": "task-2150-perfect-x3",
       "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
       "spawn_position": [
         9,
@@ -35,7 +35,7 @@
       "settle_frames": 12
     },
     {
-      "name": "task-2076-numbers",
+      "name": "task-2150-numbers",
       "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
       "spawn_position": [
         0,
@@ -45,7 +45,7 @@
       "settle_frames": 12
     },
     {
-      "name": "task-2076-rage-boom",
+      "name": "task-2150-rage-boom",
       "spawn_scene": "res://vfx/comic_words/comic_word_proof.tscn",
       "spawn_position": [
         1,

@@ -1,5 +1,5 @@
 extends Node3D
-## Proof stage for #2076: the real HUD and a Jackal Claw in the test arena. `spawn_position.x` picks
+## Proof stage for #2076 / #2150: the real HUD and a Jackal Claw in the test arena. `spawn_position.x` picks
 ## the state: 0 damage number and weak-point number, 1 the Rage BOOM, 4/6/9 the parry words
 ## (the states of `parry_perfect_proof.gd`). Words are shown settled, past their pop.
 
@@ -12,14 +12,12 @@ const BURST := preload("res://vfx/rage/rage_burst_vfx.tscn")
 const PARRY := preload("res://vfx/parry/parry_perfect_proof.tscn")
 
 var _state: int = -1
-var _frames: int = 0
 
 
 func _process(_delta: float) -> void:
 	if _state >= 0:
-		_frames += 1
-		if _frames == 4:
-			_settle(self)
+		# every frame: words appear a frame or more after their state is staged
+		_settle(self)
 		return
 	_state = roundi(global_position.x)
 	global_position = Vector3.ZERO
