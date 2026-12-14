@@ -1,7 +1,7 @@
-# Placeholder text still in the game
+# Story text in the game
 
 For NEFER: fill in the **your text** column top to bottom, then hand the file back (or edit the source file named above each table).
-The game ships these as they are until then. `game/tests/test_story_placeholders_listed.gd` fails when a Remnant, story beat, sign or Bad Idea has no row here.
+Written on 14 Dec 2026 by the orchestrator in the doctor's voice (D-013); anything NEFER writes in **your text** wins. "Current placeholder text" below is what ships today. `game/tests/test_story_placeholders_listed.gd` fails when a Remnant, story beat, sign or Bad Idea has no row here.
 A new placeholder of another kind (a level label, a hint) is not caught by the test: add its row by hand.
 
 ## Counts
@@ -21,9 +21,9 @@ DESIGN.md: "Story beats: _(NEFER)_." A caption is a short comic narrator box, sh
 
 | where | id | current placeholder text | what the design says it should be | your text |
 |---|---|---|---|---|
-| `l5_c5a_breach_intake.tscn` marker (fallback text in the scene) | `StoryBeat_WhatTheWreckWasHarvesting` | `[STORY BEAT: what the wreck was harvesting]` | short narrator caption (on screen 4 s) | |
-| `l5_c5b_spine_catwalk.tscn` marker (fallback text in the scene) | `StoryBeat_TheWreckWakesUp` | `[STORY BEAT: The Wreck Wakes Up]` | short narrator caption (on screen 4 s) | |
-| ending screen (`ending_screen.gd` `STORY_PLACEHOLDER`, `ending_screen.tscn`) | `ending` | `[STORY BEAT: ending]` | NEFER's ending line on the THE END card | |
+| `l5_c5a_breach_intake.tscn` marker (fallback text in the scene) | `StoryBeat_WhatTheWreckWasHarvesting` | `Not oil. It was never drilling for oil.` | short narrator caption (on screen 4 s) | |
+| `l5_c5b_spine_catwalk.tscn` marker (fallback text in the scene) | `StoryBeat_TheWreckWakesUp` | `It felt you come in.` | short narrator caption (on screen 4 s) | |
+| ending screen (`ending_screen.gd` `STORY_PLACEHOLDER`, `ending_screen.tscn`) | `ending` | `The pump stopped. They can lie down now.` | NEFER's ending line on the THE END card | |
 
 ## 2. Story beats in the level scenes
 
@@ -31,9 +31,9 @@ These are not in `story_lines.tres`: the text is a 3D label in the level (Level 
 
 | where | id | current placeholder text | what the design says it should be | your text |
 |---|---|---|---|---|
-| `l4_c4a_perimeter_trench.tscn` label | `StoryBeat_FailedLastStand` | `[STORY BEAT: the military's failed last stand]` | short narrator caption (on screen 4 s) | |
-| `l4_c4b_armory_gallery.tscn` label | `StoryBeat_FailedLastStandGallery` | `[STORY BEAT: the military's failed last stand]` | short narrator caption (on screen 4 s) | |
-| `l3_a2_overpass_plaza.tscn` scorched bus hull | `StoryBeat_ScorchedBusHull` | none (the props only, no text) | optional caption; nothing shows today | |
+| `l4_c4a_perimeter_trench.tscn` label | `StoryBeat_FailedLastStand` | `The wall was to keep it in.` | short narrator caption (on screen 4 s) | |
+| `l4_c4b_armory_gallery.tscn` label | `StoryBeat_FailedLastStandGallery` | `They held this door for nine hours.` | short narrator caption (on screen 4 s) | |
+| `l3_a2_overpass_plaza.tscn` scorched bus hull | `StoryBeat_ScorchedBusHull` | `The last bus left on time. It didn't get far.` (marker in `level_2.tscn`) | optional caption; nothing shows today | |
 
 ## 3. Remnants
 
@@ -43,31 +43,31 @@ A caption under the pickup toast is supported (`caption` key in the catalog) but
 
 | where | id | current placeholder text | what the design says it should be | your text |
 |---|---|---|---|---|
-| Level 1, object: ration tag | `l1_ration_tag` | name `Remnant L1-1`, hint `Hint L1-1` | name, one-line hint, one-line caption | |
-| Level 1, object: boot | `l1_boot` | name `Remnant L1-2`, hint `Hint L1-2` | name, one-line hint, one-line caption | |
-| Level 1, object: wedding wire | `l1_wedding_wire` | name `Remnant L1-3`, hint `Hint L1-3` | name, one-line hint, one-line caption | |
-| Level 1, object: work card | `l1_work_card` | name `Remnant L1-4`, hint `Hint L1-4` | name, one-line hint, one-line caption | |
-| Level 1, object: radio battery | `l1_radio_battery` | name `Remnant L1-5`, hint `Hint L1-5` | name, one-line hint, one-line caption | |
-| Level 2, object: tin cup | `l2_tin_cup` | name `Remnant L2-1`, hint `Hint L2-1` | name, one-line hint, one-line caption | |
-| Level 2, object: spectacles | `l2_spectacles` | name `Remnant L2-2`, hint `Hint L2-2` | name, one-line hint, one-line caption | |
-| Level 2, object: key ring | `l2_key_ring` | name `Remnant L2-3`, hint `Hint L2-3` | name, one-line hint, one-line caption | |
-| Level 2, object: spoon | `l2_spoon` | name `Remnant L2-4`, hint `Hint L2-4` | name, one-line hint, one-line caption | |
-| Level 2, object: dog tag | `l2_dog_tag` | name `Remnant L2-5`, hint `Hint L2-5` | name, one-line hint, one-line caption | |
-| Level 3, object: ration tag | `l3_ration_tag` | name `Remnant L3-1`, hint `Hint L3-1` | name, one-line hint, one-line caption | |
-| Level 3, object: boot | `l3_boot` | name `Remnant L3-2`, hint `Hint L3-2` | name, one-line hint, one-line caption | |
-| Level 3, object: wedding wire | `l3_wedding_wire` | name `Remnant L3-3`, hint `Hint L3-3` | name, one-line hint, one-line caption | |
-| Level 3, object: work card | `l3_work_card` | name `Remnant L3-4`, hint `Hint L3-4` | name, one-line hint, one-line caption | |
-| Level 3, object: radio battery | `l3_radio_battery` | name `Remnant L3-5`, hint `Hint L3-5` | name, one-line hint, one-line caption | |
-| Level 4, object: tin cup | `l4_tin_cup` | name `Remnant L4-1`, hint `Hint L4-1` | name, one-line hint, one-line caption | |
-| Level 4, object: spectacles | `l4_spectacles` | name `Remnant L4-2`, hint `Hint L4-2` | name, one-line hint, one-line caption | |
-| Level 4, object: key ring | `l4_key_ring` | name `Remnant L4-3`, hint `Hint L4-3` | name, one-line hint, one-line caption | |
-| Level 4, object: spoon | `l4_spoon` | name `Remnant L4-4`, hint `Hint L4-4` | name, one-line hint, one-line caption | |
-| Level 4, object: dog tag | `l4_dog_tag` | name `Remnant L4-5`, hint `Hint L4-5` | name, one-line hint, one-line caption | |
-| Level 5, object: ration tag | `l5_ration_tag` | name `Remnant L5-1`, hint `Hint L5-1` | name, one-line hint, one-line caption | |
-| Level 5, object: boot | `l5_boot` | name `Remnant L5-2`, hint `Hint L5-2` | name, one-line hint, one-line caption | |
-| Level 5, object: wedding wire | `l5_wedding_wire` | name `Remnant L5-3`, hint `Hint L5-3` | name, one-line hint, one-line caption | |
-| Level 5, object: work card | `l5_work_card` | name `Remnant L5-4`, hint `Hint L5-4` | name, one-line hint, one-line caption | |
-| Level 5, object: radio battery | `l5_radio_battery` | name `Remnant L5-5`, hint `Hint L5-5` | name, one-line hint, one-line caption | |
+| Level 1, object: ration tag | `l1_ration_tag` | name `Ration tag`, hint `On the first path, near the start.`, caption `Two a day. He was saving his for someone.` | name, one-line hint, one-line caption | |
+| Level 1, object: boot | `l1_boot` | name `Left boot`, hint `On the first path, west side.`, caption `He got this far on one boot.` | name, one-line hint, one-line caption | |
+| Level 1, object: wedding wire | `l1_wedding_wire` | name `Copper ring`, hint `Beside the way out of the level.`, caption `Gold was for upstairs.` | name, one-line hint, one-line caption | |
+| Level 1, object: work card | `l1_work_card` | name `Work card`, hint `At the far end of the first path.`, caption `Night shift. He clocked in. Nobody clocks out.` | name, one-line hint, one-line caption | |
+| Level 1, object: radio battery | `l1_radio_battery` | name `Warm battery`, hint `A shut locker with a dead hook.`, caption `Somebody out here was still listening.` | name, one-line hint, one-line caption | |
+| Level 2, object: tin cup | `l2_tin_cup` | name `Tin cup`, hint `In the Bazaar, up on the east roofs.`, caption `I kept meaning to bring it.` | name, one-line hint, one-line caption | |
+| Level 2, object: spectacles | `l2_spectacles` | name `Spectacles`, hint `On the Plaza, by the way out.`, caption `She read the label before any of us did.` | name, one-line hint, one-line caption | |
+| Level 2, object: key ring | `l2_key_ring` | name `Eleven keys`, hint `On the Plaza, along the west side.`, caption `Eleven doors. All of them open now.` | name, one-line hint, one-line caption | |
+| Level 2, object: spoon | `l2_spoon` | name `Sharp spoon`, hint `Under the Derrick, south-west.`, caption `Not for soup.` | name, one-line hint, one-line caption | |
+| Level 2, object: dog tag | `l2_dog_tag` | name `Blank tag`, hint `Under the overpass. Bring a hook.`, caption `We gave him a new number.` | name, one-line hint, one-line caption | |
+| Level 3, object: ration tag | `l3_ration_tag` | name `Spare ration`, hint `Rampart, behind the west bunker.`, caption `Last day of the month. He was being careful.` | name, one-line hint, one-line caption | |
+| Level 3, object: boot | `l3_boot` | name `Guard's boot`, hint `Rampart, high on the east side.`, caption `Polished that morning.` | name, one-line hint, one-line caption | |
+| Level 3, object: wedding wire | `l3_wedding_wire` | name `Smaller ring`, hint `Killing Yard, north bunker roof.`, caption `The other half of the pair.` | name, one-line hint, one-line caption | |
+| Level 3, object: work card | `l3_work_card` | name `Fitter's card`, hint `Foundry, far west corner.`, caption `He fitted two hundred. Then it was his turn.` | name, one-line hint, one-line caption | |
+| Level 3, object: radio battery | `l3_radio_battery` | name `Flat battery`, hint `Rampart, behind the sealed plate.`, caption `They called for help. I was told not to pick up.` | name, one-line hint, one-line caption | |
+| Level 4, object: tin cup | `l4_tin_cup` | name `Dented cup`, hint `Where the guards slept.`, caption `Shared by four. Then by three.` | name, one-line hint, one-line caption | |
+| Level 4, object: spectacles | `l4_spectacles` | name `One lens`, hint `Where the guards kept watch.`, caption `He saw it stand up. Nobody believed him.` | name, one-line hint, one-line caption | |
+| Level 4, object: key ring | `l4_key_ring` | name `Empty key ring`, hint `Near the last door they locked.`, caption `They threw the keys outside first.` | name, one-line hint, one-line caption | |
+| Level 4, object: spoon | `l4_spoon` | name `Bent spoon`, hint `Near the last hot meal.`, caption `Dinner was at six. It moved at five.` | name, one-line hint, one-line caption | |
+| Level 4, object: dog tag | `l4_dog_tag` | name `Double tag`, hint `Behind the plate nobody opened.`, caption `They made one out of two. It was my idea.` | name, one-line hint, one-line caption | |
+| Level 5, object: ration tag | `l5_ration_tag` | name `Table four`, hint `On the way to the tables.`, caption `He asked what day it was. Every day.` | name, one-line hint, one-line caption | |
+| Level 5, object: boot | `l5_boot` | name `Child's boot`, hint `On the way to the tables.`, caption `No. Not one of ours. I checked twice.` | name, one-line hint, one-line caption | |
+| Level 5, object: wedding wire | `l5_wedding_wire` | name `Cut ring`, hint `Close to the heart.`, caption `We had to cut it off. His hand kept growing.` | name, one-line hint, one-line caption | |
+| Level 5, object: work card | `l5_work_card` | name `Doctor's card`, hint `Close to the heart.`, caption `Mine. Keep it.` | name, one-line hint, one-line caption | |
+| Level 5, object: radio battery | `l5_radio_battery` | name `Last battery`, hint `Behind the last shut door.`, caption `Enough left for one more tape.` | name, one-line hint, one-line caption | |
 
 ## 4. Signs
 
@@ -77,18 +77,18 @@ DESIGN.md: dry signs, "at most 8 words, no reserved colours". The sign file adds
 
 | where | id | current placeholder text | what the design says it should be | your text |
 |---|---|---|---|---|
-| scenes: l1_c1a_sunlit_ridge, l1_ledger, l2_ledger, l3_ledger_layer | `sign_01` | `SIGN TEXT 01` | at most 8 words, dry | |
-| scenes: l1_c1a_sunlit_ridge, l2_ledger, l3_ledger_layer | `sign_02` | `SIGN TEXT 02` | at most 8 words, dry | |
-| scenes: l1_c1b_siphon_culvert, l2_ledger, l3_ledger_layer | `sign_03` | `SIGN TEXT 03` | at most 8 words, dry | |
-| scenes: l1_c2_exit_connector, l2_ledger, l4_ledger_layer | `sign_04` | `SIGN TEXT 04` | at most 8 words, dry | |
-| scenes: l2_c2a_riggers_gap, l2_ledger, l4_ledger_layer | `sign_05` | `SIGN TEXT 05` | at most 8 words, dry | |
-| scenes: l2_c2a_riggers_gap, l3_ledger_layer, l4_ledger_layer | `sign_06` | `SIGN TEXT 06` | at most 8 words, dry | |
-| scenes: l2_c2b_cable_catwalk, l3_ledger_layer | `sign_07` | `SIGN TEXT 07` | at most 8 words, dry | |
-| scenes: l2_c2b_cable_catwalk, l5_ledger_layer | `sign_08` | `SIGN TEXT 08` | at most 8 words, dry | |
-| scenes: l3_c3a_shanty_overpass, l5_ledger_layer | `sign_09` | `SIGN TEXT 09` | at most 8 words, dry | |
-| scenes: l3_c3a_shanty_overpass, l5_ledger_layer | `sign_10` | `SIGN TEXT 10` | at most 8 words, dry | |
-| scenes: l3_c3b_blast_breach, l5_ledger_layer | `sign_11` | `SIGN TEXT 11` | at most 8 words, dry | |
-| scenes: l3_c3b_blast_breach, l5_ledger_layer | `sign_12` | `SIGN TEXT 12` | at most 8 words, dry | |
+| scenes: l1_c1a_sunlit_ridge, l1_ledger, l2_ledger, l3_ledger_layer | `sign_01` | `WATER 4 KM. WATER IS LYING.` | at most 8 words, dry | |
+| scenes: l1_c1a_sunlit_ridge, l2_ledger, l3_ledger_layer | `sign_02` | `LEAVE THE BLACK CABLES BE` | at most 8 words, dry | |
+| scenes: l1_c1b_siphon_culvert, l2_ledger, l3_ledger_layer | `sign_03` | `LISTEN. IF IT BEATS, LEAVE.` | at most 8 words, dry | |
+| scenes: l1_c2_exit_connector, l2_ledger, l4_ledger_layer | `sign_04` | `YOU ARE HERE. SORRY.` | the board is painted with tally marks only, so this line is not shown | |
+| scenes: l2_c2a_riggers_gap, l2_ledger, l4_ledger_layer | `sign_05` | `NO STANDING UNDER ANYTHING` | at most 8 words, dry | |
+| scenes: l2_c2a_riggers_gap, l3_ledger_layer, l4_ledger_layer | `sign_06` | `DAYS SINCE IT MOVED: 0` | at most 8 words, dry | |
+| scenes: l2_c2b_cable_catwalk, l3_ledger_layer | `sign_07` | `LAST CREW LEFT BY THE WINDOW` | at most 8 words, dry | |
+| scenes: l2_c2b_cable_catwalk, l5_ledger_layer | `sign_08` | `A RAIL WAS HERE` | at most 8 words, dry | |
+| scenes: l3_c3a_shanty_overpass, l5_ledger_layer | `sign_09` | `HOMES. ONCE.` | at most 8 words, dry | |
+| scenes: l3_c3a_shanty_overpass, l5_ledger_layer | `sign_10` | `WE PAY IN WATER` | at most 8 words, dry | |
+| scenes: l3_c3b_blast_breach, l5_ledger_layer | `sign_11` | `STAFF ONLY. NO STAFF.` | at most 8 words, dry | |
+| scenes: l3_c3b_blast_breach, l5_ledger_layer | `sign_12` | `THIS DOOR USED TO BE A WALL` | at most 8 words, dry | |
 
 ## 5. Ledger hints
 
@@ -96,21 +96,21 @@ Source: `game/ui/ledger/ledger_hints.gd`. Shown on the Ledger page under a thing
 
 | where | id | current placeholder text | what the design says it should be | your text |
 |---|---|---|---|---|
-| Level 1 open Secret | `secret_1_open` | `Secret hint L1-A` | one-line hint | |
-| Level 1 Tool Secret | `secret_1_tool` | `Secret hint L1-B` | one-line hint | |
-| Level 2 open Secret | `secret_2_open` | `Secret hint L2-A` | one-line hint | |
-| Level 2 Tool Secret | `secret_2_tool` | `Secret hint L2-B` | one-line hint | |
-| Level 3 open Secret | `secret_3_open` | `Secret hint L3-A` | one-line hint | |
-| Level 3 Tool Secret | `secret_3_tool` | `Secret hint L3-B` | one-line hint | |
-| Level 4 open Secret | `secret_4_open` | `Secret hint L4-A` | one-line hint | |
-| Level 4 Tool Secret | `secret_4_tool` | `Secret hint L4-B` | one-line hint | |
-| Level 5 open Secret | `secret_5_open` | `Secret hint L5-A` | one-line hint | |
-| Level 5 Tool Secret | `secret_5_tool` | `Secret hint L5-B` | one-line hint | |
-| Level 1 Contraband | `contraband_1` | `Contraband hint L1` | one-line hint | |
-| Level 2 Contraband | `contraband_2` | `Contraband hint L2` | one-line hint | |
-| Level 3 Contraband | `contraband_3` | `Contraband hint L3` | one-line hint | |
-| Level 4 Contraband | `contraband_4` | `Contraband hint L4` | one-line hint | |
-| Level 5 Contraband | `contraband_5` | `Contraband hint L5` | one-line hint | |
+| Level 1 open Secret | `secret_1_open` | `Near the start, or by the gap. Shoot the lock.` | one-line hint | |
+| Level 1 Tool Secret | `secret_1_tool` | `Near the start, west side. Hook it.` | one-line hint | |
+| Level 2 open Secret | `secret_2_open` | `Overpass, east end. Shoot the lock.` | one-line hint | |
+| Level 2 Tool Secret | `secret_2_tool` | `Overpass, west end. Bring a hook.` | one-line hint | |
+| Level 3 open Secret | `secret_3_open` | `Yard, east wall. Shoot the lock.` | one-line hint | |
+| Level 3 Tool Secret | `secret_3_tool` | `Rampart, south-east. Hook or blast it.` | one-line hint | |
+| Level 4 open Secret | `secret_4_open` | `A lock with a bright keyhole.` | one-line hint | |
+| Level 4 Tool Secret | `secret_4_tool` | `A plate welded from the inside.` | one-line hint | |
+| Level 5 open Secret | `secret_5_open` | `A lock with a bright keyhole.` | one-line hint | |
+| Level 5 Tool Secret | `secret_5_tool` | `A plate welded from the inside.` | one-line hint | |
+| Level 1 Contraband | `contraband_1` | `In the hook locker, behind the battery.` | one-line hint | |
+| Level 2 Contraband | `contraband_2` | `Wherever the dog tag is.` | one-line hint | |
+| Level 3 Contraband | `contraband_3` | `Rampart, behind the sealed plate.` | one-line hint | |
+| Level 4 Contraband | `contraband_4` | `Where an officer would hide it.` | one-line hint | |
+| Level 5 Contraband | `contraband_5` | `Where I would hide it.` | one-line hint | |
 
 ## 6. Other labels in the levels
 

@@ -3,7 +3,8 @@ extends Node
 ## Plays the four skill-tree sounds (#525) on the `UI` bus: `play_buy()`, `play_refund()`,
 ## `play_point_earned()`, `play_denied()`. Wiring to the Upgrades screen is the UI task's job.
 ##
-## Streams are the recorded takes `audio/sfx/ui/sfx_ui_skill_<id>_NN.ogg` (#889).
+## Streams are the recorded takes `audio/sfx/ui/sfx_ui_skill_<id>_NN.ogg` (#889); a purchase is the
+## weld, `sfx_ui_weld_NN.ogg` (#2066).
 
 const AudioBusesScript := preload("res://audio/audio_buses.gd")
 
@@ -68,7 +69,9 @@ func _play(sound_id: StringName) -> void:
 	var player: AudioStreamPlayer = _players.get(sound_id) as AudioStreamPlayer
 	if player == null:
 		return
-	var take_id := StringName("skill_%s" % sound_id)
+	var take_id: StringName = _take_id(sound_id)
+	if sound_id == SOUND_BUY:
+		UiSfx.hold_weld()
 	var takes: Array = UiSfx.load_takes(take_id)
 	if not takes.is_empty():
 		player.stream = takes[0]
@@ -80,6 +83,10 @@ func _play(sound_id: StringName) -> void:
 	sound_played.emit(sound_id, player)
 
 
+static func _take_id(sound_id: StringName) -> StringName:
+	return &"weld" if sound_id == SOUND_BUY else StringName("skill_%s" % sound_id)
+
+
 static func _load_stream(sound_id: StringName) -> AudioStream:
-	var takes: Array = UiSfx.load_takes(StringName("skill_%s" % sound_id))
+	var takes: Array = UiSfx.load_takes(_take_id(sound_id))
 	return takes[0] if not takes.is_empty() else null

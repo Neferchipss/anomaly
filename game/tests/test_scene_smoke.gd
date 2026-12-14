@@ -9,7 +9,7 @@ const SKIP_DIRS: Array[String] = ["proof", "dev"]
 ## Scenes that cannot be instantiated alone: path -> one-line reason.
 const SKIP: Dictionary = {}
 ## Engine messages caused by running headless, not by the scene.
-const IGNORED_ERRORS: Array[String] = []
+const IGNORED_ERRORS: Array[String] = ["material_get_instance_shader_parameters"] # screenless renderer only, see LogScan.ALLOWLIST
 
 var _failed: Array[String] = []
 ## Holding every loaded scene keeps shared models and textures cached.

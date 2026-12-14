@@ -38,6 +38,7 @@
 [ext_resource type="NavigationMesh" path="res://levels/level5/l5_a1_furnace_foundry_navmesh.res" id="36_ddrvf"]
 [ext_resource type="Script" path="res://levels/nav/nav_region.gd" id="37_kpnhy"]
 [ext_resource type="PackedScene" path="res://levels/nav/l5_a1_furnace_foundry_navlinks.tscn" id="38_t5rqw"]
+[ext_resource type="Script" path="res://art/env/level5/l5_foundry_heat.gd" id="39_heat"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -1266,6 +1267,9 @@ script = ExtResource("1_ltgru")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1733137054]
 environment = SubResource("env")
+
+[node name="Heat" type="Node3D" parent="."]
+script = ExtResource("39_heat")
 
 [node name="Geometry" type="Node3D" parent="." unique_id=860842751]
 

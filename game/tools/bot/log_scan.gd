@@ -27,6 +27,7 @@ const ALLOWLIST := {
 	# reports objects/resources alive at shutdown. Not a gameplay error; a follow-up could free the world before quit.
 	"WARNING: ObjectDB instances leaked at exit (run with --verbose for details).": "headless quit with the level still in the tree",
 	"ERROR: N resources still in use at exit (run with --verbose for details).": "same cause: resources held by the still-loaded level at quit",
+	"ERROR: N RID allocations of one type were leaked at exit.": "same cause: the meshes, materials, textures and shapes those resources hold",
 	# Only the renderer Godot uses without a screen prints this (servers/rendering/dummy): a material freed just before
 	# the mesh that wore it. It shows up now and then, also when a test frees its world.
 	"ERROR: Parameter \"material\" is null.": "screenless renderer: a material freed just before its mesh",
@@ -39,6 +40,7 @@ const COMES_AND_GOES: Array[String] = [
 	"ERROR: Parameter \"material\" is null.",
 	"WARNING: ObjectDB instances leaked at exit (run with --verbose for details).",
 	"ERROR: N resources still in use at exit (run with --verbose for details).",
+	"ERROR: N RID allocations of one type were leaked at exit.",
 ]
 
 
@@ -61,6 +63,10 @@ static func parse_log(text: String) -> PackedStringArray:
 
 ## Counts that change from run to run ("26 resources still in use") become N so one allowlist entry matches.
 static func normalize(line: String) -> String:
+	var rid: RegEx = RegEx.new()
+	rid.compile("^ERROR: \\d+ RID allocations of type '[^']*' were leaked at exit\\.")
+	if rid.search(line) != null:
+		return "ERROR: N RID allocations of one type were leaked at exit."
 	var re: RegEx = RegEx.new()
 	re.compile("\\d+ resources still in use")
 	var m: RegExMatch = re.search(line)

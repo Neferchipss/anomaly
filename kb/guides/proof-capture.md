@@ -19,6 +19,7 @@ All workers share one laptop and its one graphics card, so a capture makes every
 - Load the smallest scene that shows the change (one arena, one prop), not the whole level.
 - The default size is 960x540 at 30 fps. Set `width`/`height` only when small text must be readable.
 - **`[queue] waiting for a free ... slot`**: Godot runs take turns on the laptop (3 headless, 1 rendered). Let it wait. If it ends with exit code 75, nothing ran and nothing failed: do other work, then run it again.
+- **Before and after in one run** (the capture queue is slow): put two copies of the scene in one proof scene, far apart, with the new node removed from the first, and give each spot a second shot offset by the same distance (`levels/level5/proof/task_2125_foundry.gd`). `capture` may exit 1 on Godot's "RID allocations leaked at exit" lines even though the PNGs rendered; it then skips the upload, so check `game/proof_out/` and upload by hand.
 
 ## When to use `capture` vs `clip`
 

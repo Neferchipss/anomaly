@@ -59,7 +59,7 @@ label_settings = SubResource("caption")
 
 [node name="RageSegments" type="Control" parent="RageFrame/FrameBody"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 21)
+custom_minimum_size = Vector2(300, 31)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2")
