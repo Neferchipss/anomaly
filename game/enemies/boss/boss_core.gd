@@ -40,7 +40,7 @@ const FALL_CLIP_S := 1.5
 ## The valve's glow surface in the rig (the amber discharge funnel) and its tint while it is not live.
 const RIG_VALVE_GLOW := "core_glow"
 const VALVE_DARK := Color(0.12, 0.1, 0.1, 1.0)
-const WEAKPOINT_EMISSION_ENERGY := 0.9
+const WEAKPOINT_EMISSION_ENERGY := 0.55
 ## The petals, iris and lids are always shown together: one merged mesh (2 draws instead of 8).
 const RIG_FRAME := "frame"
 const RIG_FRAME_PARTS: Array[String] = ["petal_0", "petal_1", "petal_2", "petal_3", "iris", "iris_lid_up",
@@ -51,9 +51,11 @@ const RIG_INKED_PARTS: Array[String] = ["body", "frame"]
 ## Core's base sits on the plinth top, 1.5 m above the hall floor (#1604): at 1.16 the valves are
 ## about 9.2 m above the base and 10.7 m above the floor, both inside the design's 9-11 m.
 const MODEL_SCALE := 1.16
-## The valve's hit area is an upright cylinder over the whole wheel and funnel (#2296): its centre above
-## the valve node, its radius and height, measured on the rig's valve mesh.
-const VALVE_HITBOX_LIFT_M := 0.77
+## Valve hitbox node height above the valve's base: the discharge funnel (bots and the slag aim here).
+const VALVE_HITBOX_LIFT_M := 1.4
+## The valve's hit area is an upright cylinder over the whole wheel and funnel (#2296): how far below the
+## hitbox node its centre is, its radius and height, measured on the rig's valve mesh.
+const VALVE_HITBOX_DROP_M := 0.63
 const VALVE_HITBOX_RADIUS_M := 0.75
 const VALVE_HITBOX_HEIGHT_M := 1.75
 ## The shell the player cannot walk into (#1970): [bottom, top, radius] in metres above the Core's
@@ -1055,7 +1057,7 @@ func _rig_tint(part: String, lit: bool, glow_only: bool) -> void:
 			var amber := plain.duplicate() as ShaderMaterial
 			amber.set_shader_parameter(&"albedo_color", AMBER)
 			amber.set_shader_parameter(&"emissive_enabled", true)
-			amber.set_shader_parameter(&"emissive_color", AMBER_EMISSION)
+			amber.set_shader_parameter(&"emissive_color", AMBER)
 			amber.set_shader_parameter(&"emissive_energy", WEAKPOINT_EMISSION_ENERGY)
 			amber.set_shader_parameter(&"emissive_lighting_weight", 1.0)
 			var dark: ShaderMaterial = plain
@@ -1313,6 +1315,7 @@ func _build_valves() -> void:
 		var box: Node3D = _make_hitbox(&"valve_%d" % i, health, cylinder, VALVE_HITBOX_RADIUS_M)
 		cylinder.height = VALVE_HITBOX_HEIGHT_M
 		box.position.y = VALVE_HITBOX_LIFT_M
+		(box.get_child(box.get_child_count() - 1) as CollisionShape3D).position.y = -VALVE_HITBOX_DROP_M
 		valve.add_child(box)
 		_valves.append(valve)
 		_valve_health.append(health)
