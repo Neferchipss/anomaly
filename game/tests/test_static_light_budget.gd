@@ -42,9 +42,19 @@ func _free(node: Node) -> void:
 func _lights(root: Node) -> Array[Light3D]:
 	var out: Array[Light3D] = []
 	for n: Node in root.find_children("*", "Light3D", true, false):
-		if n is OmniLight3D or n is SpotLight3D:
+		if (n is OmniLight3D or n is SpotLight3D) and not _in_own_view(n, root):
 			out.append(n as Light3D)
 	return out
+
+
+## A view with its own 3D world (the pause menu's gun) never lights the level.
+func _in_own_view(light: Node, root: Node) -> bool:
+	var n: Node = light.get_parent()
+	while n != null and n != root:
+		if n is SubViewport and (n as SubViewport).own_world_3d:
+			return true
+		n = n.get_parent()
+	return false
 
 
 func _effect_lights(root: Node) -> int:
