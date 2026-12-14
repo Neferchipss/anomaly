@@ -68,6 +68,32 @@ func test_two_claws_from_two_chutes_are_built_on_two_frames() -> void:
 	assert(_failed.is_empty(), "\n".join(_failed))
 
 
+func test_warm_up_hands_its_entrance_to_the_intro() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var intro: EnemyIntro = IntroScene.instantiate() as EnemyIntro
+	tree.root.add_child(intro)
+	intro.set_process(false)
+	var cover: Node = (load(ShaderWarmup.SCENE_PATH) as PackedScene).instantiate()
+	tree.root.add_child(cover)
+	var level: Node3D = _arena()
+	tree.root.add_child(level)
+	var codex: Node = tree.root.get_node_or_null(^"EnemyCodex")
+	var met: bool = codex != null and bool(codex.call(&"has_seen", &"jackal_claw"))
+	await cover.call(&"warm_up", level)
+	var shot: Node3D = intro.prebuilt_shot(&"jackal_claw")
+	if met:
+		if shot != null:
+			fail("a met enemy needs no entrance")
+	elif shot == null or shot.get_parent() != intro:
+		fail("the warm-up did not hand its Claw entrance to the intro")
+	elif shot.visible or shot.process_mode != Node.PROCESS_MODE_DISABLED:
+		fail("the waiting entrance must be hidden and still")
+	for node: Node in [level, cover, intro]:
+		node.get_parent().remove_child(node)
+		node.free()
+	assert(_failed.is_empty(), "\n".join(_failed))
+
+
 func test_entrance_is_built_when_the_wave_starts() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	DirAccess.remove_absolute(SAVE)

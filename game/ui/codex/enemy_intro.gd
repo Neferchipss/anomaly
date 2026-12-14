@@ -63,6 +63,7 @@ var _hold_left := 0.0
 ## [{ "node": Node, "mode": ProcessMode, "bodies": [[CollisionObject3D, DisableMode]] }]
 var _held: Array[Dictionary] = []
 var _view: EnemyModelView
+var _view_filled := false
 ## Entrances built when their wave started, waiting hidden for the cut (#2165).
 var _prebuilt: Dictionary[StringName, Node3D] = {}
 
@@ -108,6 +109,19 @@ func _exit_tree() -> void:
 
 func is_open() -> bool:
 	return _phase != Phase.NONE
+
+
+## Takes over an entrance the level's warm-up built (`path` = `res://enemies/<id>/hero_shot.tscn`).
+func adopt_shot(path: String, shot: Node3D) -> void:
+	var id := StringName(path.get_base_dir().get_file())
+	if CodexEntries.find(id).is_empty() or _prebuilt.has(id):
+		return
+	shot.get_parent().remove_child(shot)
+	shot.transform = Transform3D.IDENTITY
+	shot.visible = false
+	shot.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(shot)
+	_prebuilt[id] = shot
 
 
 ## The entrance built ahead for `id` and not yet shown, or null.
@@ -218,6 +232,7 @@ func play(id: StringName, enemy: Node3D = null) -> void:
 	else:
 		_length_s = FALLBACK_S.get(id, 3.0)
 		_plate_at = _length_s * FALLBACK_SLAM
+		_fill_view()
 		_view_slot.visible = true
 		_dim.visible = true
 
@@ -233,6 +248,7 @@ func show_card(id: StringName) -> void:
 	_name_plate.visible = true
 	_name_plate.scale = Vector2.ONE
 	_border.visible = true
+	_fill_view()
 	_view_slot.visible = true
 	_view_slot.scale = Vector2.ONE
 	_to_card()
@@ -254,10 +270,9 @@ func _open(id: StringName, entry: Dictionary) -> void:
 	_id = id
 	_open_s = 0.0
 	_armed = false
-	_view.show_entry(entry)
+	_view_filled = false
 	_name_plate.text = entry["name"]
 	_line.text = entry["line"]
-	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
 	_beat.text = entry["beat"]
 	_hint.visible = false
 	_root.visible = true
@@ -267,7 +282,18 @@ func _open(id: StringName, entry: Dictionary) -> void:
 	shown.emit(id)
 
 
+## The card's model and facts. Built with the card (or the model entrance), once per introduction.
+func _fill_view() -> void:
+	if _view_filled:
+		return
+	_view_filled = true
+	var entry: Dictionary = CodexEntries.find(_id)
+	_view.show_entry(entry)
+	_facts.text = CodexEntries.facts(entry, _view.weakpoint_ids)
+
+
 func _to_card() -> void:
+	_fill_view()
 	if _anim != null:
 		# The card holds the last pose.
 		_anim.seek(_length_s, true, true)

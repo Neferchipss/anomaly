@@ -1,7 +1,7 @@
 extends RefCounted
 ## Temporary diagnostic for #2165. Not committed.
 
-const ChargeScript := preload("res://player/abilities/satchel_charge.gd")
+var _failed: Array[String] = []
 
 
 func test_diag() -> void:
@@ -10,51 +10,35 @@ func test_diag() -> void:
 	tree.root.add_child(level)
 	for i: int in 20:
 		await tree.physics_frame
+	var player: Node3D = level.find_child("Player", true, false) as Node3D
+	var satchel: Node = null
+	for n: Node in player.find_children("*", "", true, false):
+		if n.has_method(&"has_live_charge"):
+			satchel = n
+	print("[diag] satchel ", satchel)
 	var claw_scene: PackedScene = load("res://enemies/jackal_claw/jackal_claw.tscn")
-	var claws: Array[Node3D] = []
-	for i: int in 3:
-		var t0: int = Time.get_ticks_usec()
+	for round_i: int in 3:
 		var claw := claw_scene.instantiate() as Node3D
-		var t1: int = Time.get_ticks_usec()
 		level.add_child(claw)
-		print("[diag] claw %d instantiate %.1f add %.1f" % [i, (t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
-		claw.global_position = Vector3(i * 2.0, 0.5, 0.0)
-		claws.append(claw)
-	for i: int in 30:
-		await tree.physics_frame
-	for round_i: int in 2:
-		var origin: Vector3 = claws[round_i].global_position
+		claw.global_position = player.global_position + Vector3(2.5, 0.2, -2.5)
+		for i: int in 60:
+			await tree.physics_frame
 		var t: int = Time.get_ticks_usec()
-		ChargeScript.spawn_blast_flash(level, origin, 5.0)
-		t = _lap("flash", t)
-		var shape := SphereShape3D.new()
-		shape.radius = 5.0
-		var query := PhysicsShapeQueryParameters3D.new()
-		query.shape = shape
-		query.transform = Transform3D(Basis.IDENTITY, origin)
-		query.collide_with_areas = true
-		(level as Node3D).get_world_3d().direct_space_state.intersect_shape(query, 64)
-		t = _lap("shape query", t)
-		_emit(Events.hit_landed, [claws[round_i], origin, Vector3.UP, 50.0, false, false])
-		var health: Node = claws[round_i].get_node(^"Damageable")
+		var thrown: Variant = satchel.call(&"press")
+		print("[diag] throw %s %.1f" % [thrown, (Time.get_ticks_usec() - t) / 1000.0])
+		for i: int in 60:
+			await tree.physics_frame
+		if is_instance_valid(claw):
+			var charge: Node3D = satchel.get(&"_live_charge")
+			if charge != null:
+				charge.global_position = claw.global_position + Vector3(0.5, 0.3, 0.0)
 		t = Time.get_ticks_usec()
-		health.call(&"apply_damage", 100000.0, null, false)
-		t = _lap("kill", t)
-		_emit(Events.explosion, [origin, 5.0, 10.0, null])
-		for i: int in 30:
+		var ok: Variant = satchel.call(&"detonate")
+		print("[diag] detonate %s %.1f" % [ok, (Time.get_ticks_usec() - t) / 1000.0])
+		for i: int in 8:
+			t = Time.get_ticks_usec()
+			await tree.physics_frame
+			print("[diag]  tick after %.1f" % ((Time.get_ticks_usec() - t) / 1000.0))
+		for i: int in 90:
 			await tree.physics_frame
 	level.queue_free()
-
-
-func _emit(sig: Signal, args: Array) -> void:
-	for c: Dictionary in sig.get_connections():
-		var callable: Callable = c["callable"]
-		var t: int = Time.get_ticks_usec()
-		callable.callv(args)
-		_lap("%s %s.%s" % [sig.get_name(), callable.get_object(), callable.get_method()], t)
-
-
-func _lap(what: String, from: int) -> int:
-	var now: int = Time.get_ticks_usec()
-	print("[diag] %s %.1f ms" % [what, (now - from) / 1000.0])
-	return now
