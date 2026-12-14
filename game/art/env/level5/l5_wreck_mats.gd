@@ -119,6 +119,11 @@ static func rail() -> ShaderMaterial:
 	return as_prop_default(surface(K_RAIL, Color(0.40, 0.38, 0.36)), "bundle")
 
 
+## The solid guard plates beside the walkways: seamed steel, not the bare rail colour (#2158).
+static func rail_plate() -> ShaderMaterial:
+	return surface(K_WALL, Color(0.33, 0.32, 0.33), RUST, 0.35, 10.0, "plates")
+
+
 static func piston() -> ShaderMaterial:
 	return as_prop_default(surface(K_PISTON, Color(0.40, 0.42, 0.46)), "bundle")
 

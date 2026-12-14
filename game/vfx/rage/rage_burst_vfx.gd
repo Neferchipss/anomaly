@@ -19,10 +19,14 @@ const RING_EDGE := 0.92
 const FLOOR_DROP_M := 0.94
 const INK := Color("#141012")
 const RAGE_RED := Color("#ff2d3a")
+const BONE := Color("#f4efe2")
+const WORD_SIZE_PX := 110
+## A Burst closer to the camera than this is the player's own: its word is placed on screen.
+const NEAR_M := 2.0
 
 var radius_m: float = 0.0
 var age_s: float = 0.0
-var word: Label3D = null
+var word: ComicWord = null
 var _layers: Array[Dictionary] = []
 var _running: bool = false
 var _first_frame: bool = true
@@ -78,7 +82,7 @@ func _clear() -> void:
 		(layer["mi"] as Node).queue_free()
 	_layers.clear()
 	if word != null:
-		word.queue_free()
+		word.get_parent().free()
 		word = null
 
 
@@ -102,23 +106,31 @@ func _add_flat(shape: int, size: float, dur: float, seed_value: float) -> void:
 	_layers.append({"mi": mi, "mat": mat, "dur": dur})
 
 
+## A screen-space `ComicWord` held over the Burst; its own layer draws it above the world.
 func _add_word() -> void:
-	word = Label3D.new()
-	word.name = "Word"
+	var layer := CanvasLayer.new()
+	layer.name = "Word"
+	layer.layer = 1
+	add_child(layer)
+	word = ComicWord.new()
 	word.text = "BOOM"
-	word.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	word.shaded = false
-	word.double_sided = true
-	word.no_depth_test = true
-	word.fixed_size = false
-	word.pixel_size = 0.012
-	word.font_size = 120
-	word.outline_size = 36
-	word.modulate = RAGE_RED
-	word.outline_modulate = INK
-	word.render_priority = 10
-	word.position = Vector3(0.0, 0.9, 0.0)
-	add_child(word)
+	word.add_theme_font_size_override(&"font_size", WORD_SIZE_PX)
+	word.add_theme_color_override(&"font_color", RAGE_RED)
+	word.add_theme_color_override(&"font_outline_color", INK)
+	word.burst_fill = BONE
+	word.burst_rim = INK
+	layer.add_child(word)
+
+
+## Where the word's centre goes: over the Burst, or high on screen when the Burst is the camera's own.
+func _word_point() -> Vector2:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var anchor: Vector3 = global_position + Vector3.UP * 0.9
+	if camera != null and camera.global_position.distance_to(anchor) > NEAR_M \
+			and not camera.is_position_behind(anchor):
+		return camera.unproject_position(anchor)
+	return view * Vector2(0.5, 0.27)
 
 
 func _apply(at_s: float) -> void:
@@ -129,8 +141,10 @@ func _apply(at_s: float) -> void:
 	if word != null:
 		var wt: float = at_s / WORD_S
 		word.visible = wt < 1.0
-		# one pop: big on frame 0, settling in 0.08 s, never flickering
-		var pop: float = lerpf(1.35, 1.0, clampf(at_s / 0.08, 0.0, 1.0))
 		var shrink: float = lerpf(1.0, 0.6, clampf((wt - 0.6) / 0.4, 0.0, 1.0))
-		word.scale = Vector3.ONE * pop * shrink * clampf(radius_m / 8.0, 0.8, 1.4)
+		var view_scale: float = get_viewport().get_visible_rect().size.y / 720.0
+		word.reset_size()
+		word.pivot_offset = word.size * 0.5
+		word.position = _word_point() - word.size * 0.5
+		word.scale = Vector2.ONE * shrink * view_scale * clampf(radius_m / 8.0, 0.8, 1.4)
 		word.modulate.a = 1.0 - clampf((wt - 0.7) / 0.3, 0.0, 1.0)

@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://vfx/boss/boss_feel.gd" id="26_lhxxr"]
 [ext_resource type="Script" path="res://art/env/level5/l5_decals.gd" id="decals_script"]
 [ext_resource type="Shader" path="res://art/env/level5/l5_hall.gdshader" id="30_hall"]
+[ext_resource type="Script" path="res://art/env/level5/l5_dress_hall.gd" id="35_dress"]
 [ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_ground.png" id="31_ground"]
 [ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_industrial_steel.png" id="32_steel"]
 [ext_resource type="Texture2D" path="res://art/env/level5/textures/l5_trim_furnace_brick.png" id="33_brick"]
@@ -1289,6 +1290,9 @@ respawn_s = 24.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 
 [node name="Oculi" parent="." instance=ExtResource("21_oculi")]
+
+[node name="HallDressing" type="Node3D" parent="."]
+script = ExtResource("35_dress")
 
 [node name="Enemies" type="Node3D" parent="." unique_id=1235326787]
 

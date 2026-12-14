@@ -149,6 +149,11 @@ After the Plaza fight, a warm-white release pad in the exit corridor (`Loopback/
 
 Gotcha: a pull keeps its momentum past the hook (about 6 m here), so approach a ledge hook along the ledge's long side, not across it.
 
+## Reveal walk (#2155)
+`tools/shots/walk_l2.gd` walks the assembled level with the real player and HUD: `task-2155.json` picks the tag (`walk_tag`) and, with `walk_only`, a few stops. `l2_reveal.gd` holds the picture-only fixes (lamp posts, blank stand-in signs, the placeholder story beat held on the HUD until a line is written).
+
+Gotcha: a rig that moves the player must free `HUD/PauseMenu` and the `enemy_intro` group first. A lost window focus or the first sight of an enemy pauses the tree and hides the HUD, so the capture freezes or loses the HUD.
+
 ## Crusher blocks (#2117)
 The two `Dressing/CrusherBlocks/PressHead_*` pieces wear a hand-painted sheet (worn blue-grey steel, stencil 07/12, ochre chevrons, rust, scraped edges) instead of the glb's flat iron. `art/env/level2/textures/make_press_paint.py` writes both the sheet and `press_head.gdshader`; `crusher_pit_prop.gd` overrides the surfaces (same meshes, same draw items).
 
