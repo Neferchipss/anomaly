@@ -76,11 +76,14 @@ func _on_wave_started(_arena_id: StringName, wave: int) -> void:
 
 
 func _on_arena_cleared(_arena_id: StringName) -> void:
-	_play_flat(&"sfx_world_arena_clear")
-	_check_exits.call_deferred() # after the exits have heard it too
+	var restored := bool(SaveSlots.get(&"_resuming"))  # a loaded save, not a fight (#2356)
+	if not restored:
+		_play_flat(&"sfx_world_arena_clear")
+	_check_exits.call_deferred(restored) # after the exits have heard it too
 
 
-func _check_exits() -> void:
+## `quiet`: the exits found open are only marked, so they are not announced later either.
+func _check_exits(quiet: bool) -> void:
 	if not is_inside_tree():
 		return
 	for ref: WeakRef in _exits:
@@ -90,7 +93,8 @@ func _check_exits() -> void:
 			continue
 		if _active():
 			exit.set_meta(&"sfx_opened", true)
-			_play_at(&"sfx_world_exit_open", exit.global_position + Vector3.UP * 1.5)
+			if not quiet:
+				_play_at(&"sfx_world_exit_open", exit.global_position + Vector3.UP * 1.5)
 
 
 func _on_tool_unlocked(_tool: StringName) -> void:
