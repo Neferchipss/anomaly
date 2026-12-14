@@ -108,16 +108,22 @@ func select(id: StringName) -> void:
 
 
 func _build_list() -> void:
+	_list.add_theme_constant_override(&"separation", 8)
 	for section: String in Catalog.SECTIONS:
 		var heading := Label.new()
+		heading.theme_type_variation = &"StencilPlate"
+		heading.add_theme_font_size_override(&"font_size", 20)
 		heading.text = section
 		_list.add_child(heading)
 		for item: Dictionary in Catalog.ENTRIES:
 			if item["section"] != section:
 				continue
 			var id: StringName = item["id"]
-			var button := Button.new()
+			var button := MetalPlate.new()
 			button.name = String(id)
+			button.seed = _buttons.size() + 10
+			button.custom_minimum_size = Vector2(0, 38)
+			button.add_theme_font_size_override(&"font_size", 17)
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.focus_entered.connect(select.bind(id))
 			button.pressed.connect(select.bind(id))
@@ -145,7 +151,9 @@ func _refresh_entries() -> void:
 			label += "  ·  LOCKED"
 		elif tool != &"" and not seen.has(String(id)):
 			label += "  ·  NEW"
-		(_buttons[id] as Button).text = label
+		var button: MetalPlate = _buttons[id]
+		button.text = label
+		button.kind = "shut" if _locked[id] else "steel"
 
 
 func _seen() -> PackedStringArray:

@@ -4,12 +4,18 @@ extends "res://ui/menu/demo_entry_button.gd"
 
 enum State { OPEN, FINISHED, LOCKED, NOT_BUILT }
 
-const MARK_CENTER_X := 40.0
-const CONTENT_LEFT := 66
-const TITLE_FONT_SIZE := 17
-const COL_BG_LOCKED := Color("1f1a1cf0")
-const COL_BORDER_LOCKED := Color("4a4245ff")
+## The picture of the level, left on the plate (16:9), with the lock or the check mark on it (#2034).
+const PICTURE_SIZE := Vector2(128.0, 72.0)
+const PICTURE_LEFT := 16.0
+const CONTENT_LEFT := 166
+const ROW_HEIGHT := 96.0
+const TITLE_FONT_SIZE := 18
+const DESC_FONT_SIZE := 13
 const COL_MARK_LOCKED := Color("8d8488")
+const COL_PICTURE_LOCKED := Color(0.3, 0.27, 0.29)
+const COL_PICTURE_EMPTY := Color(0.16, 0.1, 0.13)
+const COL_BADGE := Color(0.078, 0.063, 0.071, 0.88)
+const THEME := preload("res://ui/kit/deadpump_theme.tres")
 
 ## Ledger card text (UI labels, not story: reword here).
 const LABEL_SALVAGE := "Salvage"
@@ -35,14 +41,14 @@ signal ledger_requested(level_id: StringName)
 const LABEL_LEDGER := "Ledger"
 const LABEL_BAD_IDEAS := "Bad Ideas"
 const BadIdeasPanelScript := preload("res://ui/bad_ideas/bad_ideas_panel.gd")
-## The Ledger button always sits on the title line, between the title and the tag, so it never covers
-## the row's text or its READY / BEST tag; with Bad Ideas showing, that button sits right beside it.
-## Offsets are from the row's right edge and vertical centre.
-const PAIR_TOP := -27.0
-const PAIR_BOTTOM := -3.0
+## The Ledger button sits on its own line along the bottom of the card, so it never covers the title or
+## the READY / BEST tag above it; with Bad Ideas showing, that button sits right beside it.
+## Offsets are from the row's bottom right corner.
+const PAIR_TOP := -36.0
+const PAIR_BOTTOM := -8.0
 const PAIR_FONT_SIZE := 13
-const LEDGER_PAIR_X := Vector2(-248.0, -190.0)
-const BAD_IDEAS_X := Vector2(-184.0, -110.0)
+const LEDGER_PAIR_X := Vector2(-244.0, -148.0)
+const BAD_IDEAS_X := Vector2(-140.0, -16.0)
 
 var level_id: StringName
 var ledger_button: Button
@@ -55,18 +61,33 @@ var state: State = State.LOCKED
 var _style_locked: StyleBoxFlat
 var _style_locked_focus: StyleBoxFlat
 var _content: MarginContainer
+var _plate := PlateArt.new()
+var _picture: Texture2D
 
 
 func _ready() -> void:
 	super()
+	theme = THEME
+	_plate.plate_seed = get_index() + 1
+	add_child(_plate, false, Node.INTERNAL_MODE_FRONT)
 	_content = get_child(0) as MarginContainer
 	_content.add_theme_constant_override("margin_left", CONTENT_LEFT)
-	_content.add_theme_constant_override("margin_top", 7)
-	_content.add_theme_constant_override("margin_bottom", 7)
+	_content.add_theme_constant_override("margin_top", 10)
+	_content.add_theme_constant_override("margin_bottom", 10)
 	_title_label.uppercase = true
-	# Smaller than the dev cards: the longest level name must end before the Ledger button.
+	# Plate lettering: the stencil, in ink. The longest level name must end before the tag.
+	_title_label.label_settings.font = PlateArt.STENCIL
 	_title_label.label_settings.font_size = TITLE_FONT_SIZE
-	custom_minimum_size = Vector2(0.0, 66.0)
+	_title_label.label_settings.outline_size = 0
+	_title_label.label_settings.font_color = PlateArt.INK
+	_desc_label.label_settings.font_size = DESC_FONT_SIZE
+	_desc_label.label_settings.outline_size = 0
+	_tag_label.label_settings.outline_size = 0
+	_tag_label.label_settings.font_color = PlateArt.CREAM
+	custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
+	var number: int = Progress.LEVELS.find(level_id) + 1
+	var path: String = LoadingScreen.picture_path(number) if number > 0 else ""
+	_picture = load(path) as Texture2D if path != "" else null
 	_build_ledger_button()
 	_build_bad_ideas_button()
 	var source: Node = _bad_ideas_source()
@@ -153,36 +174,41 @@ func has_ledger_page() -> bool:
 	return Ledger.LEVEL_IDS.has(String(level_id))
 
 
-## The Ledger button sits on the row's title line, left of the tag, whether or not Bad Ideas shows.
+## A small rust plate on the card's bottom line, `x` = left and right offsets from the card's right edge.
+func _small_plate(node_name: String, label: String, x: Vector2) -> MetalPlate:
+	var plate := MetalPlate.new()
+	plate.name = node_name
+	plate.text = label
+	plate.kind = "rust"
+	plate.focus_mode = Control.FOCUS_ALL
+	plate.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	plate.offset_left = x.x
+	plate.offset_right = x.y
+	plate.offset_top = PAIR_TOP
+	plate.offset_bottom = PAIR_BOTTOM
+	plate.add_theme_font_size_override("font_size", PAIR_FONT_SIZE)
+	# The kit's text margins are for big plates: this one is a strip.
+	var box := StyleBoxEmpty.new()
+	box.content_margin_left = 14.0
+	box.content_margin_right = 14.0
+	box.content_margin_top = 2.0
+	box.content_margin_bottom = 2.0
+	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
+		plate.add_theme_stylebox_override(style, box)
+	add_child(plate)
+	return plate
+
+
+## The Ledger button sits on the card's bottom line, whether or not Bad Ideas shows.
 func _build_ledger_button() -> void:
-	ledger_button = Button.new()
-	ledger_button.name = "LedgerButton"
-	ledger_button.text = LABEL_LEDGER
-	ledger_button.focus_mode = Control.FOCUS_ALL
-	ledger_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	ledger_button.offset_left = LEDGER_PAIR_X.x
-	ledger_button.offset_right = LEDGER_PAIR_X.y
-	ledger_button.offset_top = PAIR_TOP
-	ledger_button.offset_bottom = PAIR_BOTTOM
-	ledger_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE)
+	ledger_button = _small_plate("LedgerButton", LABEL_LEDGER, LEDGER_PAIR_X)
 	ledger_button.pressed.connect(func() -> void: ledger_requested.emit(level_id))
-	add_child(ledger_button)
 
 
 ## Sits right of the Ledger button on the title line; pad and keys
 ## reach it with "right" from the Ledger button.
 func _build_bad_ideas_button() -> void:
-	bad_ideas_button = Button.new()
-	bad_ideas_button.name = "BadIdeasButton"
-	bad_ideas_button.text = LABEL_BAD_IDEAS
-	bad_ideas_button.focus_mode = Control.FOCUS_ALL
-	bad_ideas_button.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	bad_ideas_button.offset_left = BAD_IDEAS_X.x
-	bad_ideas_button.offset_right = BAD_IDEAS_X.y
-	bad_ideas_button.offset_top = PAIR_TOP
-	bad_ideas_button.offset_bottom = PAIR_BOTTOM
-	bad_ideas_button.add_theme_font_size_override("font_size", PAIR_FONT_SIZE)
-	add_child(bad_ideas_button)
+	bad_ideas_button = _small_plate("BadIdeasButton", LABEL_BAD_IDEAS, BAD_IDEAS_X)
 	# The menu wires the Ledger button's up, down and left; "right" reaches this button.
 	ledger_button.focus_neighbor_right = ledger_button.get_path_to(bad_ideas_button)
 	bad_ideas_button.focus_neighbor_left = bad_ideas_button.get_path_to(ledger_button)
@@ -253,38 +279,63 @@ func _apply_state() -> void:
 			ledger_button.offset_top = PAIR_TOP
 			ledger_button.offset_bottom = PAIR_BOTTOM
 	mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
-	if _content != null:
-		_content.modulate = Color(1.0, 1.0, 1.0, 0.55) if disabled else Color.WHITE
 	_apply_visual_state(has_focus())
 
 
+## The kit's plate draws the card, so the comic boxes are blank (they only keep the text margins).
 func _build_styles() -> void:
 	super()
-	_style_locked = _make_box(COL_BG_LOCKED, COL_BORDER_LOCKED, 3, 20.0, 4)
-	_style_locked_focus = _make_box(COL_BG_LOCKED, COL_BG_ACTIVE, 4, 20.0, 6)
+	var blank := StyleBoxFlat.new()
+	blank.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	blank.content_margin_left = 20.0
+	blank.content_margin_right = 18.0
+	_style_idle = blank
+	_style_active = blank
+	_style_pressed = blank
+	_style_locked = blank
+	_style_locked_focus = blank
+	for style: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+		add_theme_stylebox_override(style, blank)
 
 
+## Steel at rest, shut when locked, powered and glowing on the one that has focus.
 func _apply_visual_state(highlighted: bool) -> void:
-	# A locked row never fills red: only a red border shows where focus is.
 	super(highlighted and not disabled)
-	if _style_locked != null:
-		add_theme_stylebox_override("disabled", _style_locked_focus if highlighted else _style_locked)
+	if _plate == null or _desc_label == null:
+		return
+	var kind: StringName = &"shut" if is_locked() else (&"powered" if highlighted else &"steel")
+	var ink: Color = PlateArt.TEXT.get(kind, PlateArt.INK)
+	_plate.kind = kind
+	_plate.glow = highlighted
+	_title_label.label_settings.font_color = ink
+	_desc_label.label_settings.font_color = ink
+	_badge_style.bg_color = COL_BADGE
+	_badge_style.border_color = Color(PlateArt.CREAM, 0.8)
+	_badge_style.set_border_width_all(1)
+	_badge_style.skew = Vector2.ZERO
+
+
+func _picture_rect() -> Rect2:
+	return Rect2(Vector2(PICTURE_LEFT, (size.y - PICTURE_SIZE.y) * 0.5), PICTURE_SIZE)
 
 
 func _draw() -> void:
-	var c := Vector2(MARK_CENTER_X, size.y * 0.5)
-	if is_locked():
-		draw_arc(c + Vector2(0.0, -4.0), 7.0, PI, TAU, 16, COL_INK, 8.0)
-		draw_arc(c + Vector2(0.0, -4.0), 7.0, PI, TAU, 16, COL_MARK_LOCKED, 4.0)
-		var body := Rect2(c + Vector2(-12.0, -4.0), Vector2(24.0, 18.0))
-		draw_rect(body.grow(2.5), COL_INK)
-		draw_rect(body, COL_MARK_LOCKED)
-		draw_rect(Rect2(c + Vector2(-2.0, 1.0), Vector2(4.0, 8.0)), COL_INK)
-	elif state == State.FINISHED:
-		var tick := PackedVector2Array([c + Vector2(-13.0, 0.0), c + Vector2(-4.0, 10.0), c + Vector2(14.0, -11.0)])
-		draw_polyline(tick, COL_INK, 11.0)
-		draw_polyline(tick, COL_CREAM, 5.0)
+	var window: Rect2 = _picture_rect()
+	draw_rect(window.grow(3.0), PlateArt.INK)
+	if _picture != null:
+		draw_texture_rect(_picture, window, false, COL_PICTURE_LOCKED if is_locked() else Color.WHITE)
 	else:
-		var play := PackedVector2Array([c + Vector2(-8.0, -11.0), c + Vector2(11.0, 0.0), c + Vector2(-8.0, 11.0)])
-		draw_colored_polygon(play, COL_CREAM)
-		draw_polyline(play + PackedVector2Array([play[0]]), COL_INK, 3.0)
+		draw_rect(window, COL_PICTURE_EMPTY)
+	var c: Vector2 = window.get_center()
+	if is_locked():
+		draw_arc(c + Vector2(0.0, -4.0), 9.0, PI, TAU, 16, PlateArt.INK, 9.0)
+		draw_arc(c + Vector2(0.0, -4.0), 9.0, PI, TAU, 16, COL_MARK_LOCKED, 4.0)
+		var body := Rect2(c + Vector2(-15.0, -4.0), Vector2(30.0, 22.0))
+		draw_rect(body.grow(2.5), PlateArt.INK)
+		draw_rect(body, COL_MARK_LOCKED)
+		draw_rect(Rect2(c + Vector2(-2.5, 2.0), Vector2(5.0, 9.0)), PlateArt.INK)
+	elif state == State.FINISHED:
+		var corner: Vector2 = window.end - Vector2(18.0, 16.0)
+		draw_circle(corner, 13.0, PlateArt.INK)
+		var tick := PackedVector2Array([corner + Vector2(-6.5, 0.0), corner + Vector2(-2.0, 5.0), corner + Vector2(7.0, -5.5)])
+		draw_polyline(tick, PlateArt.CREAM, 3.5)

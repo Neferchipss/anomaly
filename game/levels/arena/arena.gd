@@ -33,6 +33,7 @@ class PendingSpawn:
 	var slot: int = 0
 	var delay_s: float = 0.0
 	var wave_index: int = 0
+	var threat: int = 0
 	var started: bool = false
 	var cancelled: bool = false
 
@@ -43,6 +44,7 @@ class QueuedSpawn:
 	var marker: Marker3D = null
 	var slot: int = 0
 	var wave_index: int = 0
+	var threat: int = 0
 
 
 class PickupSnapshot:
@@ -95,8 +97,12 @@ var _entry_pickups: Array[PickupSnapshot] = []
 var _current_wave_index: int = -1
 var _current_wave_total: int = 0
 var _current_wave_alive: int = 0
+## Threat the current wave brought in (`EnemyBase.threat_of` over its spawns).
+var _current_wave_threat: int = 0
 ## Maps spawned enemy `instance_id` -> `wave_index` so every kill is counted once and scoped to its wave.
 var _tracked_enemies: Dictionary[int, int] = {}
+## Spawned enemy `instance_id` -> threat weight, for every living enemy of any wave.
+var _tracked_threat: Dictionary[int, int] = {}
 var _entering_body: Node3D = null
 var _tearing_down: bool = false
 var _resetting: bool = false
@@ -213,6 +219,7 @@ func reset_arena() -> void:
 	_current_wave_index = -1
 	_current_wave_total = 0
 	_current_wave_alive = 0
+	_current_wave_threat = 0
 	_restore_entry_doors()
 	_restore_entry_pickups()
 	Breakable.restore_arena(get_tree(), resolved_arena_id())
@@ -357,6 +364,7 @@ func _start_wave(wave_index: int) -> void:
 	_current_wave_index = wave_index
 	_current_wave_total = 0
 	_current_wave_alive = 0
+	_current_wave_threat = 0
 
 	var wave: ArenaWaveScript = waves[wave_index]
 	var stagger_s: float = maxf(Tune.data.arena_spawn_stagger_s, 0.0)
@@ -367,6 +375,8 @@ func _start_wave(wave_index: int) -> void:
 			if entry == null or not entry.is_valid():
 				continue
 			var markers: Array[Marker3D] = _order_markers_by_view(_resolve_markers_for_entry(entry))
+			var threat: int = EnemyBase.threat_of(entry.enemy_scene.resource_path)
+			_current_wave_threat += threat * entry.count
 			for i: int in range(entry.count):
 				var marker: Marker3D = markers[i % markers.size()] if not markers.is_empty() else null
 				var slot: int = 0
@@ -385,6 +395,7 @@ func _start_wave(wave_index: int) -> void:
 					pending.slot = slot
 					pending.delay_s = float(n) * stagger_s
 					pending.wave_index = wave_index
+					pending.threat = threat
 					_pending_spawns.append(pending)
 					_current_wave_total += 1
 					_current_wave_alive += 1
@@ -394,6 +405,7 @@ func _start_wave(wave_index: int) -> void:
 				queued.marker = marker
 				queued.slot = slot
 				queued.wave_index = wave_index
+				queued.threat = threat
 				_spawn_queue.append(queued)
 				_current_wave_total += 1
 				_current_wave_alive += 1
@@ -418,6 +430,7 @@ func _drain_spawn_queue() -> void:
 		if spawned == null:
 			_current_wave_total = maxi(0, _current_wave_total - 1)
 			_current_wave_alive = maxi(0, _current_wave_alive - 1)
+			_current_wave_threat = maxi(0, _current_wave_threat - queued.threat)
 			continue
 		enemy_parent.add_child(spawned)
 		if spawned is Node3D:
@@ -579,6 +592,7 @@ func _run_chute_spawn(pending: PendingSpawn) -> void:
 		if pending.wave_index == _current_wave_index:
 			_current_wave_total = maxi(0, _current_wave_total - 1)
 			_current_wave_alive = maxi(0, _current_wave_alive - 1)
+			_current_wave_threat = maxi(0, _current_wave_threat - pending.threat)
 		_evaluate_wave_progress()
 		return
 	if pending.slot > 0:
@@ -604,6 +618,7 @@ func _cancel_pending_spawns() -> void:
 func _track_enemy(enemy: Node, wave_index: int) -> void:
 	var enemy_id: int = enemy.get_instance_id()
 	_tracked_enemies[enemy_id] = wave_index
+	_tracked_threat[enemy_id] = EnemyBase.threat_of(enemy.scene_file_path)
 
 	# Real enemies carry a `Damageable` child whose `died` signal marks them dead. Stand-in
 	# enemies (`ArenaStandinEnemy`) have no Damageable, so the `tree_exiting` hook below is still
@@ -654,6 +669,7 @@ func _mark_enemy_dead(enemy_id: int) -> void:
 		return
 	var wave_index: int = _tracked_enemies[enemy_id]
 	_tracked_enemies.erase(enemy_id)
+	_tracked_threat.erase(enemy_id)
 	if wave_index == _current_wave_index:
 		_current_wave_alive = maxi(0, _current_wave_alive - 1)
 	_evaluate_wave_progress()
@@ -676,16 +692,38 @@ func _evaluate_wave_progress() -> void:
 		var current_wave: ArenaWaveScript = waves[_current_wave_index]
 		var ratio: float = current_wave.resolved_advance_ratio() if current_wave != null \
 				else clampf(Tune.data.arena_wave_advance_ratio, 0.0, 1.0)
-		var at_threshold: bool = _current_wave_total == 0 \
-				or float(_current_wave_alive) <= float(_current_wave_total) * ratio + THRESHOLD_EPSILON
+		var at_threshold: bool = _current_wave_threat == 0 \
+				or float(_live_threat()) <= float(_current_wave_threat) * ratio + THRESHOLD_EPSILON
 		if at_threshold:
 			# Kills arrive inside physics callbacks; add enemies outside the flush.
 			if not _wave_start_pending:
 				_wave_start_pending = true
 				_start_next_wave_deferred.call_deferred(_current_wave_index + 1)
 			return
-	elif _tracked_enemies.is_empty() and _pending_spawns.is_empty() and _spawn_queue.is_empty():
-		_clear_arena()
+	elif _pending_spawns.is_empty() and _spawn_queue.is_empty():
+		if _tracked_enemies.is_empty():
+			_clear_arena()
+		elif _tracked_enemies.size() <= Tune.data.arena_hunt_remaining:
+			_start_hunt()
+
+
+## Threat of every living enemy of this fight, whichever wave brought it, spawned or still coming.
+func _live_threat() -> int:
+	var threat: int = 0
+	for value: int in _tracked_threat.values():
+		threat += value
+	for pending: PendingSpawn in _pending_spawns:
+		threat += pending.threat
+	for queued: QueuedSpawn in _spawn_queue:
+		threat += queued.threat
+	return threat
+
+
+## The last enemies of the last wave come to the player (`EnemyBase.hunting`).
+func _start_hunt() -> void:
+	for enemy: Node3D in get_alive_enemies():
+		if enemy is EnemyBase:
+			(enemy as EnemyBase).hunting = true
 
 
 func _clear_arena() -> void:
@@ -710,6 +748,7 @@ func _clear_active_enemies() -> void:
 				seen[enemy_id] = true
 				to_remove.append(node)
 	_tracked_enemies.clear()
+	_tracked_threat.clear()
 
 	var enemy_parent: Node = _resolve_enemy_parent()
 	if enemy_parent != self and is_instance_valid(enemy_parent):

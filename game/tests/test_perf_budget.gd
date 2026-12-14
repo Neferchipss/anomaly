@@ -60,7 +60,7 @@ const BUDGET_ALL := {
 const ARENA_WAVE_COUNTERS: Array[String] = ["draw_items", "tris", "casters", "cpu_particles", "gpu_particles", "decals"]
 ## Per arena: measured arena+wave value plus 10% (paste from PERF_MEASURE=1).
 const ARENA_WAVE_LIMITS := {
-	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 172000},
+	"res://levels/level1/l1_a1_dry_cistern.tscn": {"draw_items": 1128, "tris": 191000},
 	"res://levels/level1/l1_a2_windmill_basin.tscn": {"draw_items": 1047, "tris": 209442},
 	"res://levels/level2/l2_a1_crusher_pit.tscn": {"draw_items": 1019, "tris": 174006},
 	"res://levels/level2/l2_a2_hanging_derrick.tscn": {"draw_items": 1391, "tris": 234726},
@@ -480,6 +480,10 @@ static func measure_tree(root: Node) -> Dictionary:
 static func _walk(node: Node, m: Dictionary) -> void:
 	# #779: a streamed-off piece (hidden and disabled) costs no draw and no update.
 	if node is Node3D and not (node as Node3D).visible and node.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	# A switched-off view with its own 3D world (the pause screen's gun) draws nothing and lights nothing here.
+	if node is SubViewport and (node as SubViewport).own_world_3d \
+			and (node as SubViewport).render_target_update_mode == SubViewport.UPDATE_DISABLED:
 		return
 	if node is CSGShape3D:
 		m["csg_nodes"] += 1

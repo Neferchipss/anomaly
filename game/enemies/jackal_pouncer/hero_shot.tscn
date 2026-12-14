@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://enemies/jackal_pouncer/hero_shot.gd" id="1_shot"]
+[ext_resource type="Animation" path="res://enemies/jackal_pouncer/hero.res" id="2_hero"]
+[ext_resource type="Script" path="res://enemies/jackal_pouncer/jackal_pouncer_visual.gd" id="3_visual"]
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"hero": ExtResource("2_hero")
+}
+
+[node name="HeroShot" type="Node3D"]
+script = ExtResource("1_shot")
+metadata/plate_at = 1.65
+
+[node name="Enemy" type="Node3D" parent="."]
+
+[node name="Visual" type="Node3D" parent="Enemy"]
+script = ExtResource("3_visual")
+
+[node name="Glow" type="OmniLight3D" parent="Enemy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.35)
+light_color = Color(1, 0.698039, 0.121569, 1)
+light_energy = 0.0
+omni_range = 2.6
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Shot" type="Camera3D" parent="."]
+near = 0.03
+fov = 52.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("lib")
+}
