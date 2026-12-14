@@ -44,10 +44,19 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## The plate on screen: `PAD` around the target's words, not around the target, whose label spans the screen.
+func plate_rect() -> Rect2:
+	var rect: Rect2 = target.get_global_rect()
+	var words_w: float = target.get_minimum_size().x * target.get_global_transform().get_scale().x
+	rect.position.x = rect.get_center().x - words_w * 0.5
+	rect.size.x = words_w
+	return rect.grow_individual(PAD.x, PAD.y, PAD.x, PAD.y)
+
+
 func _draw() -> void:
 	if target == null or not is_instance_valid(target) or slam_s < 0.0:
 		return
-	var rect: Rect2 = target.get_global_rect().grow_individual(PAD.x, PAD.y, PAD.x, PAD.y)
+	var rect: Rect2 = plate_rect()
 	rect.position -= get_global_rect().position
 	_plate(rect)
 	if slam_s > DROP_S * 0.62 and slam_s < DROP_S * 0.62 + SPARK_S:
