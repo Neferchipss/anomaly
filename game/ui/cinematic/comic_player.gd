@@ -47,7 +47,10 @@ var playing: bool = false
 var _panels: Array[ComicPanel] = []
 var _elapsed: float = 0.0
 var _scenes: Dictionary = {}
-var _requested: Array[String] = []
+## Panel scenes still to load, in playing order. One loads at a time: scenes that share a script, loaded on two
+## threads at once, can fail to compile it ("Could not resolve class") and come up empty.
+var _queue: Array[String] = []
+var _loading: String = ""
 var _current: ComicPanelView
 var _next: ComicPanelView
 var _page: Control
@@ -96,12 +99,13 @@ func play(script: ComicScript) -> void:
 	_screen.visible = true
 	for panel: ComicPanel in _panels:
 		var path: String = panel.scene_path
-		if path.is_empty() or _requested.has(path) or _scenes.has(path):
+		if path.is_empty() or path == _loading or _queue.has(path) or _scenes.has(path):
 			continue
-		if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path) == OK:
-			_requested.append(path)
+		if ResourceLoader.exists(path):
+			_queue.append(path)
 		else:
 			push_warning("ComicPlayer: cannot load %s" % path)
+	_pump_loads()
 	if _panels.is_empty():
 		_finish(false)
 
@@ -158,6 +162,7 @@ func on_beat(strength: float = 1.0) -> void:
 func advance(delta: float) -> void:
 	if not playing:
 		return
+	_pump_loads()
 	if index < 0:
 		if not _loaded(0):
 			return
@@ -194,6 +199,7 @@ func advance(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_pump_loads()
 	if not playing:
 		return
 	var step: float = minf(delta, MAX_STEP_S)
@@ -234,9 +240,10 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	# A request left unfinished would outlive the player.
-	for path: String in _requested:
-		ResourceLoader.load_threaded_get(path)
-	_requested.clear()
+	_queue.clear()
+	if not _loading.is_empty():
+		ResourceLoader.load_threaded_get(_loading)
+		_loading = ""
 
 
 func _update_hold(delta: float) -> void:
@@ -251,13 +258,27 @@ func _update_hold(delta: float) -> void:
 
 func _loaded(panel_index: int) -> bool:
 	var path: String = _panels[panel_index].scene_path
-	if not _requested.has(path):
-		return true
-	if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		return false
-	_scenes[path] = ResourceLoader.load_threaded_get(path) as PackedScene
-	_requested.erase(path)
-	return true
+	return path != _loading and not _queue.has(path)
+
+
+## True while panel scenes are loading. Start no other big load until this is false.
+func is_loading() -> bool:
+	return not _loading.is_empty() or not _queue.is_empty()
+
+
+## Takes the scene that finished loading, then starts the next one.
+func _pump_loads() -> void:
+	if not _loading.is_empty():
+		if ResourceLoader.load_threaded_get_status(_loading) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		_scenes[_loading] = ResourceLoader.load_threaded_get(_loading) as PackedScene
+		_loading = ""
+	while _loading.is_empty() and not _queue.is_empty():
+		var path: String = _queue.pop_front()
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_loading = path
+		else:
+			push_warning("ComicPlayer: cannot load %s" % path)
 
 
 func _build_view(panel_index: int) -> ComicPanelView:
@@ -427,6 +448,7 @@ func _show_captions() -> void:
 
 func _finish(played_out: bool) -> void:
 	playing = false
+	_queue.clear()
 	for voice: AudioStreamPlayer in _voices.duplicate():
 		voice.stop()
 		_drop_voice(voice)
