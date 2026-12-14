@@ -1,6 +1,7 @@
 extends Node
 ## Proof for s02, s10 and s11: saves stills into res://proof_out and times each shot played through at 1080p.
-## godot --path game res://levels/cinematics/film/s02_capture.tscn -- --shots=s02,s10,s11 [--fps]
+## godot --path game res://levels/cinematics/film/s02_capture.tscn -- --shots=s02,s10,s11 [--fps] [--wide]
+## `--wide` renders the 2.39:1 picture the film player shows, as *-wide-* files.
 
 const TIMES := {
 	"s02": [0.0, 2.8, 5.5],
@@ -15,6 +16,10 @@ func _ready() -> void:
 	get_window().size = Vector2i(1920, 1080)
 	var ids: Array = TIMES.keys()
 	var timed: bool = false
+	var wide: bool = OS.get_cmdline_user_args().has("--wide")
+	if wide:
+		get_window().size = Vector2i(1920, 803)
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			ids = Array(arg.trim_prefix("--shots=").split(","))
@@ -30,8 +35,8 @@ func _ready() -> void:
 			for i: int in 6:
 				await RenderingServer.frame_post_draw
 			var image: Image = get_viewport().get_texture().get_image()
-			image.resize(960, 540, Image.INTERPOLATE_LANCZOS)
-			var path: String = "res://proof_out/task-2199-%s-%02d.png" % [id, roundi(time * 10.0)]
+			image.resize(960, roundi(960.0 * image.get_height() / image.get_width()), Image.INTERPOLATE_LANCZOS)
+			var path: String = "res://proof_out/task-2199-%s%s-%02d.png" % [id, "-wide" if wide else "", roundi(time * 10.0)]
 			image.save_png(path)
 			print("saved ", path)
 		if timed:
