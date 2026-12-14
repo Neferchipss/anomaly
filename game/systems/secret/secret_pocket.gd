@@ -36,6 +36,8 @@ const LINING := Color(0.045, 0.04, 0.045)
 const LINING_T := 0.02
 const FRAME_T := 0.12
 const FRAME_W := 0.25
+## Level 1's padlocked pocket is stocked by `level_1.gd` (POCKET_STOCK, #2290): no second set here.
+const STOCKED_BY_LEVEL := &"l1_open"
 const HealthScene := preload("res://pickups/health_small.tscn")
 const AmmoScene := preload("res://pickups/ammo_rifle_pickup.tscn")
 
@@ -210,8 +212,8 @@ func _build() -> void:
 	_door.add_child(_door_shape)
 	_build_lining(s)
 	_build_frame(s)
-	# deferred: a level that stocks its own pocket does so in its `_ready`, after ours
-	_build_supplies.call_deferred(s)
+	if secret_id != STOCKED_BY_LEVEL:
+		_build_supplies(s)
 	_inside = Area3D.new()
 	_inside.name = "Inside"
 	var shape := CollisionShape3D.new()
@@ -289,32 +291,15 @@ func _build_frame(s: Vector3) -> void:
 
 
 ## One health and one rifle-ammo pickup on the floor just inside the opening: every pocket holds
-## something. Near the entrance, so they never sit on the loot a level places at the back. A kind the
-## level already put in the pocket (Level 1's padlocked one) is not added a second time.
+## something. Near the entrance, so they never sit on the loot a level places at the back.
 func _build_supplies(s: Vector3) -> void:
 	var z: float = -0.7
 	var x: float = minf(0.4, s.x / 2.0 - 0.15)
-	var has_health: bool = false
-	var has_ammo: bool = false
-	for node: Node in get_parent().get_children():
-		if node is Pickup and _holds((node as Node3D).global_position, s):
-			has_health = has_health or node is HealthPickup
-			has_ammo = has_ammo or node is AmmoPickup
-	if not has_health:
-		_add_supply(HealthScene, "SupplyHealth", Vector3(-x, 0.0, z))
-	if not has_ammo:
-		_add_supply(AmmoScene, "SupplyAmmo", Vector3(x, 0.0, z))
-
-
-## Whether the world point lies inside the alcove.
-func _holds(point: Vector3, s: Vector3) -> bool:
-	var local: Vector3 = to_local(point)
-	return absf(local.x) <= s.x / 2.0 and local.z <= 0.0 and local.z >= -s.z \
-			and local.y >= -0.5 and local.y <= s.y
-
-
-func _add_supply(scene: PackedScene, node_name: String, at: Vector3) -> void:
-	var pick: Node3D = scene.instantiate()
-	pick.name = node_name
-	pick.position = at
-	add_child(pick)
+	var health: Node3D = HealthScene.instantiate()
+	health.name = "SupplyHealth"
+	health.position = Vector3(-x, 0.0, z)
+	add_child(health)
+	var ammo: Node3D = AmmoScene.instantiate()
+	ammo.name = "SupplyAmmo"
+	ammo.position = Vector3(x, 0.0, z)
+	add_child(ammo)
