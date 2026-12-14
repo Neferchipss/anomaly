@@ -1650,7 +1650,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.475, 1, 11)
 shape = SubResource("blk16")
 
 [node name="Front_ET0_0" type="CollisionShape3D" parent="WallFixtures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.675, 0.95, 12.69)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.675, 0.95, 12.833)
 shape = SubResource("tower_front")
 
 [node name="Front_ET1_0" type="CollisionShape3D" parent="WallFixtures"]
@@ -1658,7 +1658,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.675, 0.75, 17.413)
 shape = SubResource("blk9")
 
 [node name="Front_ET2_0" type="CollisionShape3D" parent="WallFixtures"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.675, 0.95, 20.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.675, 0.95, 20.167)
 shape = SubResource("tower_front")
 
 [node name="StacksW" type="CollisionShape3D" parent="WallFixtures"]

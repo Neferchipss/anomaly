@@ -34,7 +34,7 @@ const FACADES: Dictionary = {
 	"Shanty_WT/Facade0": STALL_B, "Shanty_WT/Facade1": FRONT_C, "Shanty_WT/Facade2": STALL_B,
 	"Shanty_Ea/Facade0": FRONT_A, "Shanty_Ea/Facade1": FRONT_C, "Shanty_Ea/Facade2": FRONT_A,
 	"Shanty_Ea/Facade3": FRONT_A, "Shanty_Eb/Facade0": FRONT_C, "Shanty_Eb/Facade1": STALL_B,
-	"Shanty_ET/Facade0": FRONT_C, "Shanty_ET/Facade1": FRONT_C, "Shanty_ET/Facade2": FRONT_C,
+	"Shanty_ET/Facade0": FRONT_A, "Shanty_ET/Facade1": FRONT_C, "Shanty_ET/Facade2": FRONT_A,
 }
 
 var _failed: Array[String] = []
