@@ -5,6 +5,7 @@ extends CanvasLayer
 ## emits `Events.restart_requested` on Restart arena, closes cleanly on
 ## `Events.player_respawned`, or returns to `res://ui/menu/main_menu.tscn`.
 
+const MouseOwnerScript := preload("res://ui/mouse/mouse_owner.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const MAIN_MENU_SCENE_PATH := "res://ui/menu/main_menu.tscn"
 const GROUP_DEATH_SCREEN := &"death_screen"
@@ -22,8 +23,6 @@ signal main_menu_requested()
 @export var allow_scene_change: bool = true
 
 var _is_open: bool = false
-var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
-var _has_saved_mouse_mode: bool = false
 var _open_tween: Tween = null
 
 @onready var _root: Control = %Root
@@ -65,9 +64,7 @@ func _exit_tree() -> void:
 		var tree: SceneTree = get_tree()
 		if tree != null:
 			tree.paused = false
-		if _has_saved_mouse_mode:
-			Input.mouse_mode = _previous_mouse_mode
-			_has_saved_mouse_mode = false
+		MouseOwnerScript.release(self, true)
 
 
 func _input(event: InputEvent) -> void:
@@ -131,14 +128,12 @@ func open() -> void:
 
 	_is_open = true
 	UiSfx.play(&"death_screen")
-	_previous_mouse_mode = Input.mouse_mode
-	_has_saved_mouse_mode = true
 
 	_root.visible = true
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseOwnerScript.hold(self)
 
 	_play_open_animation()
 	if _restart_button != null and is_inside_tree():
@@ -159,9 +154,7 @@ func close() -> void:
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false
-	if _has_saved_mouse_mode:
-		Input.mouse_mode = _previous_mouse_mode
-		_has_saved_mouse_mode = false
+	MouseOwnerScript.release(self)
 
 	closed.emit()
 
@@ -177,14 +170,13 @@ func go_to_main_menu() -> Error:
 	_kill_open_tween()
 	_reset_visual_transform()
 	_is_open = false
-	_has_saved_mouse_mode = false
 	if _root != null:
 		_root.visible = false
 
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseOwnerScript.release(self, true)
 
 	main_menu_requested.emit()
 

@@ -65,6 +65,7 @@ static func reading_font() -> Font:
 static func behind_text(label: Label) -> void:
 	var plate := behind(label, &"steel", Vector4.ZERO, true, 2)
 	plate.inset_margin = Vector2(9.0, 5.0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_override(&"font", reading_font())
 	label.add_theme_color_override(&"font_color", PlateArt.CREAM)
 	label.draw.connect(hug.bind(plate, label), CONNECT_DEFERRED)
