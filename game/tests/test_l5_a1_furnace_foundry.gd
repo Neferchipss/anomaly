@@ -219,7 +219,7 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 	var herald_wave: int = -1
 	var brute_ids: Dictionary[int, int] = {}  # instance id -> wave first seen
 	var kite_wave: int = -1
-	# Rounds: kill everything except Brutes while Wave 4 has not started, so Brute #1 outlives Wave 3.
+	# Rounds: kill everything. Brute #1 holds Wave 3 until it dies (#2041: waves advance on threat).
 	for _round: int in range(200):
 		var wave_now: int = waves_seen.back() if not waves_seen.is_empty() else 0
 		var brutes: int = 0
@@ -239,9 +239,6 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 		max_brutes_by_wave[wave_now] = maxi(int(max_brutes_by_wave.get(wave_now, 0)), brutes)
 		max_heralds = maxi(max_heralds, heralds)
 		for e: Node in _living(enemies):
-			var is_brute: bool = String(e.scene_file_path).ends_with("brute.tscn")
-			if is_brute and (wave_now < 4 or int(arena.call("get_pending_spawn_count")) > 0):  # wait for Brute #2's chute tell (#753)
-				continue
 			var dmg: Node = e.get_node_or_null(^"Damageable")
 			if dmg != null:
 				dmg.call(&"apply_damage", 5000.0, player, false)
@@ -258,8 +255,8 @@ func test_lockdown_four_waves_two_brutes_only_in_wave_4() -> void:
 	for w: int in [1, 2, 3]:
 		if int(max_brutes_by_wave.get(w, 0)) > 1:
 			fail("at most 1 Brute alive in Wave %d, saw %d" % [w, int(max_brutes_by_wave.get(w, 0))])
-	if int(max_brutes_by_wave.get(4, 0)) != 2:
-		fail("Wave 4 should have both Brutes alive at once, saw %d" % int(max_brutes_by_wave.get(4, 0)))
+	if int(max_brutes_by_wave.get(4, 0)) != 1:
+		fail("Wave 4 should have only Brute #2 alive (Brute #1 held Wave 3), saw %d" % int(max_brutes_by_wave.get(4, 0)))
 	if herald_wave != 3 or max_heralds != 1:
 		fail("exactly 1 Herald, in Wave 3 (wave %d, max alive %d)" % [herald_wave, max_heralds])
 	if kite_wave != 1:

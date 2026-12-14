@@ -64,8 +64,8 @@ func test_charge_into_wall_stuns_for_2s() -> void:
 	while ended.is_empty() and guard < 60 * 6:
 		await _physics_frames(1)
 		guard += 1
-	if absf(windup[0] - 0.8) > 0.05:
-		fail("charge wind-up should be ~0.8 s, got %s" % windup[0])
+	if absf(windup[0] - 0.9) > 0.05:
+		fail("charge wind-up should be ~0.9 s, got %s" % windup[0])
 	if ended.is_empty():
 		fail("the charge never ended")
 		_cleanup(root)
@@ -164,8 +164,8 @@ func test_backhand_is_parryable_and_stomp_is_not() -> void:
 		_cleanup(root)
 		return
 	brute.set("ai_enabled", true)
-	if absf(tell_s[0] - 0.8) > 0.05:
-		fail("stomp tell should be ~0.8 s, got %s" % tell_s[0])
+	if absf(tell_s[0] - 0.9) > 0.05:
+		fail("stomp tell should be ~0.9 s, got %s" % tell_s[0])
 	if bool(brute.call(&"is_parryable")) or bool(brute.call(&"is_parry_tell_active")):
 		fail("the stomp must not be parryable or cyan")
 	if bool(brute.call(&"try_parry", null)):

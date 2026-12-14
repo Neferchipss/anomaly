@@ -21,10 +21,10 @@ func _check_float(field: String, expected: float, lo: float = NAN, hi: float = N
 
 
 func test_arm_tells_and_windows() -> void:
-	_check_float("boss_slam_tell_s", 1.2)
+	_check_float("boss_slam_tell_s", 1.1)
 	_check_float("boss_sweep_tell_s", 1.0)
 	_check_float("boss_arm_sweep_height_m", 1.1)
-	_check_float("boss_jab_tell_s", 0.6)
+	_check_float("boss_jab_tell_s", 0.475)
 	_check_float("boss_arm_expose_s", 3.0)
 	_check_float("boss_arm_joint_exposed_multiplier", 1.5)
 
@@ -32,7 +32,7 @@ func test_arm_tells_and_windows() -> void:
 func test_core_and_cable_tells() -> void:
 	_check_float("boss_core_plasma_tell_s", 0.9)
 	_check_float("boss_core_breath_tell_s", 1.0)
-	_check_float("boss_cable_groan_s", 1.5)
+	_check_float("boss_cable_groan_s", 1.2)
 	_check_float("boss_cable_lash_tell_s", 0.5)
 	_check_float("boss_cable_cut_stagger_s", 1.5)
 

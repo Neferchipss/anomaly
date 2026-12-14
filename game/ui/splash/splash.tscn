@@ -1,22 +1,20 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://ui/splash/splash.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://art/props/title_sign/title_sign.tscn" id="2_sign"]
+[ext_resource type="Compositor" path="res://shaders/comic/comic_compositor.tres" id="3_comp"]
+[ext_resource type="Theme" path="res://ui/kit/deadpump_theme.tres" id="4_theme"]
 
-[sub_resource type="StyleBoxFlat" id="ribbon"]
-content_margin_left = 28.0
-content_margin_top = 6.0
-content_margin_right = 28.0
-content_margin_bottom = 6.0
-bg_color = Color(0.851, 0.4039, 0.2627, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.0784, 0.0627, 0.0706, 1)
-skew = Vector2(0.18, 0)
-shadow_color = Color(0.957, 0.906, 0.788, 1)
-shadow_size = 2
-shadow_offset = Vector2(8, 8)
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.051, 0.028, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.3, 0.4, 1)
+ambient_light_energy = 0.28
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.0
+glow_hdr_threshold = 1.0
 
 [node name="Splash" type="CanvasLayer"]
 process_mode = 3
@@ -29,41 +27,51 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0784, 0.0627, 0.0706, 1)
+color = Color(0.051, 0.028, 0.04, 1)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Stage" type="SubViewportContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+stretch = true
 
-[node name="Column" type="VBoxContainer" parent="Center"]
-layout_mode = 2
-theme_override_constants/separation = 24
+[node name="View" type="SubViewport" parent="Stage"]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 1
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
 
-[node name="Title" type="Label" parent="Center/Column"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.957, 0.906, 0.788, 1)
-theme_override_colors/font_shadow_color = Color(1, 0.1765, 0.2275, 1)
-theme_override_colors/font_outline_color = Color(0.0784, 0.0627, 0.0706, 1)
-theme_override_constants/shadow_offset_x = 10
-theme_override_constants/shadow_offset_y = 10
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 150
-text = "DEADPUMP"
-horizontal_alignment = 1
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Stage/View"]
+environment = SubResource("env")
+compositor = ExtResource("3_comp")
 
-[node name="Ribbon" type="PanelContainer" parent="Center/Column"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_styles/panel = SubResource("ribbon")
+[node name="Light" type="DirectionalLight3D" parent="Stage/View"]
+rotation_degrees = Vector3(-30, 25, 0)
+light_color = Color(0.85, 0.62, 0.7, 1)
+light_energy = 0.35
 
-[node name="Tag" type="Label" parent="Center/Column/Ribbon"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.0784, 0.0627, 0.0706, 1)
-theme_override_font_sizes/font_size = 28
-text = "THE WRECK IS WAKING UP"
+[node name="Camera" type="Camera3D" parent="Stage/View"]
+current = true
+fov = 40.0
+
+[node name="Sign" parent="Stage/View" instance=ExtResource("2_sign")]
+
+[node name="Prompt" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = ExtResource("4_theme")
+theme_override_colors/font_color = Color(0.96, 0.9, 0.88, 0.55)
+theme_override_font_sizes/font_size = 18
+text = "Press any key"
 horizontal_alignment = 1
 
 [node name="Hold" type="Timer" parent="."]

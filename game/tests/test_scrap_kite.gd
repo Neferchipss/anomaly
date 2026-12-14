@@ -203,8 +203,9 @@ func test_tell_lasts_about_nine_tenths_of_a_second_then_throws() -> void:
 	var tell_s: float = float(throw_tick[0] - maxi(tell_tick[0], 0)) / float(Engine.physics_ticks_per_second)
 	if absf(tell_s - 0.9) > 0.07:
 		fail("tell lasted %.3f s, expected about 0.9" % tell_s)
-	if not seen.get("tell", false) or not seen.get("spread", false):
-		fail("the cyan tell and the flat wing spread must show during the wind-up: %s" % seen)
+	# D-008 (c): the wind-up starts uncoloured; cyan comes 0.75 s before contact (test_tell_ladder.gd)
+	if seen.get("tell", true) or not seen.get("spread", false):
+		fail("the flat wing spread must show, and cyan must not start the wind-up: %s" % seen)
 	if kite.is_parry_tell_active():
 		fail("the cyan tell must end at the throw")
 	if kite.harpoon == null or not is_instance_valid(kite.harpoon):
