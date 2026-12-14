@@ -114,7 +114,7 @@ func _measure_tell(arm: BossArm, kind: StringName) -> float:
 
 
 func test_tell_times() -> void:
-	var expect := {&"slam": 1.2, &"sweep": 1.0, &"jab": 0.6}
+	var expect := {&"slam": 1.1, &"sweep": 1.0, &"jab": 0.475} # D-008 (c) warning steps
 	for kind: StringName in expect:
 		var parts: Array = await _make()
 		var arm: BossArm = parts[1]
