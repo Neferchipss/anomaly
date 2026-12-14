@@ -24,6 +24,8 @@ const YARD_TREE := preload("res://art/props/sam3d/dead_tree.tscn")
 const SAND_SHADER := preload("res://art/env/level1/windmill_surface.gdshader")
 const L1Detail := preload("res://art/env/level1/l1_detail.gd")
 const AMBER := Color("ffb21f")
+const STENCIL := preload("res://ui/kit/fonts/stencil.ttf")
+
 const COL_CREAM := Color("f4ecdf")
 const COL_INK := Color("141012")
 ## Inside the heart, centred on the hall's core.
@@ -421,8 +423,10 @@ func _build_words(results: String) -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
-	_title = _add_line(box, "Title", "Demo finished", 76)
-	_thanks = _add_line(box, "Thanks", "Thanks for playing", 36)
+	_title = _add_line(box, "Title", "Demo finished", 92)
+	_thanks = _add_line(box, "Thanks", "Thanks for playing", 44)
+	_title.add_theme_font_override(&"font", STENCIL)
+	_thanks.add_theme_font_override(&"font", STENCIL)
 	_results = _add_line(box, "Results", results, 20)
 
 
