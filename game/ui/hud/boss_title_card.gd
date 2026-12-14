@@ -7,7 +7,7 @@ extends Control
 ## Sits in the upper third below the phase pips, never over the crosshair or the centre third.
 
 ## Placeholder until NEFER sets the story text.
-const BOSS_NAME := "THE HEART OF THE WRECK"
+const BOSS_NAME := "THE DEADPUMP"
 const SLAM_SECONDS := 0.14
 const SLAM_SCALE := 1.6
 

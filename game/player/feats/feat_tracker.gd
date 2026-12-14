@@ -3,7 +3,7 @@ extends Node
 ## Five feats, each worth a skill point once (D-005 proposal A §1, contract `skills`):
 ##   L1 at least half your kills by weakpoint (judged at `level_completed`)
 ##   L2 parry 3 attacks (pays at the third)
-##   L3 break both of the Brute's weakpoints, drum and tank, on one Brute in one life (pays at the second)
+##   L3 break both of the Drayman's weakpoints, drum and tank, on one Brute in one life (pays at the second)
 ##   L3 also: kill a Herald with weakpoint damage only (pays at the kill; any body or blast damage spoils that Herald)
 ##   boss clear the fight without dying (judged at `level_completed`)
 ## The Herald feat keeps the id `level_4` and the no-death feat `level_5`, so an old save is never paid twice.
@@ -87,15 +87,15 @@ func status(for_level: StringName) -> Dictionary:
 			if not done:
 				text += " (%d of %d)" % [mini(_parries, PARRIES_NEEDED), PARRIES_NEEDED]
 		&"level_3":
-			text = "Break both of the Brute's weakpoints"
+			text = "Break both of the Drayman's weakpoints"
 			text += " (earned)" if done else " (%d of %d)" % [_most_brute_parts(), BRUTE_PARTS]
 			var herald_done: bool = _done.has(&"level_4")
-			text += "; Kill a Herald with weakpoint damage only"
+			text += "; Kill a Tannoy with weakpoint damage only"
 			if herald_done:
 				text += " (earned)"
 			done = done and herald_done
 		&"level_4":
-			text = "Kill a Herald with weakpoint damage only"
+			text = "Kill a Tannoy with weakpoint damage only"
 		&"level_5":
 			text = "Clear the level without dying"
 			if not done and _died:

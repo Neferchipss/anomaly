@@ -125,7 +125,7 @@ func test_every_level_offers_the_next_or_coming_soon() -> void:
 				if not asked.is_empty():
 					fail("%s: a disabled button must not request a level" % id)
 			_despawn(screen)
-	if LevelClearScreen.LEVEL_NAMES.get(&"boss", "") != "The Heart of the Wreck":
+	if LevelClearScreen.LEVEL_NAMES.get(&"boss", "") != "The Deadpump":
 		fail("the boss needs its name")
 	var last: LevelClearScreen = await _spawn()
 	last.open(LevelClearScreen.ENDING_LEVEL, 30.0)

@@ -75,8 +75,8 @@ func test_pause_screen_shows_each_levels_feat_and_earned_state() -> void:
 	var expected: Dictionary[StringName, String] = {
 		&"level_1": "half your kills",
 		&"level_2": "Parry 3 attacks",
-		&"level_3": "both of the Brute's weakpoints",
-		&"level_4": "Herald",
+		&"level_3": "both of the Drayman's weakpoints",
+		&"level_4": "Tannoy",
 		&"level_5": "without dying",
 	}
 	for id: StringName in expected:
