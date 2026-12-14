@@ -10,6 +10,9 @@ extends Resource
 ## When empty, the Arena distributes spawns round-robin across all of its spawn markers.
 @export var spawn_marker_names: Array[StringName] = []
 
+## Seconds after the wave starts before this group's chutes open (a wave that arrives in two groups). Chute spawns only.
+@export_range(0.0, 60.0, 0.5) var start_delay_s: float = 0.0
+
 
 func is_valid() -> bool:
 	return enemy_scene != null and count > 0

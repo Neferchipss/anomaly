@@ -328,6 +328,19 @@ func recover_to_spawn() -> bool:
 	return true
 
 
+## The arena's safety net: carries the enemy away now, ignoring the 10 s cooldown, to `goal` (a spot near the player)
+## or, with no goal, to the gate `_pick_recovery_spot` picks. Same dust + clang tell as every recovery.
+func force_recover(goal: Vector3 = Vector3.INF) -> bool:
+	if is_recovering():
+		return true
+	_recovery_cooldown_left = 0.0
+	if not recover_to_spawn():
+		return false
+	if goal != Vector3.INF:
+		_recovery_goal = goal
+	return true
+
+
 ## Whether the no-progress check applies (flyers and the Herald only get the fall check).
 func _uses_stuck_check() -> bool:
 	if not apply_gravity:

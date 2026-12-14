@@ -25,6 +25,20 @@ const PARRYABLE_ATTACK_GROUP := &"parryable_attack"
 const PICKUP_GROUP := &"pickup"
 const PICKUP_CONTAINER_NAMES: Array[StringName] = [&"Pickups", &"PickupSpots"]
 
+## Safety net (#2260). An enemy this long outside the playable area is brought back, whatever it is doing.
+const OUTSIDE_LIMIT_S := 2.0
+## The playable area is the box round the spawn markers, trigger and doors, grown by this much sideways...
+const OUTSIDE_PAD_M := 6.0
+## ...and by this much below and above (flyers and roof pouncers stay inside).
+const OUTSIDE_PAD_DOWN_M := 12.0
+const OUTSIDE_PAD_UP_M := 40.0
+## Brought back this many times and out again: it dies and counts as killed.
+const OUTSIDE_MAX_RETURNS := 2
+## Last enemies: nothing hit or killed for this long means they cannot be reached; they are moved near the player.
+const HOLD_LIMIT_S := 20.0
+const NEAR_PLAYER_RADII_M: Array[float] = [10.0, 8.0, 12.0, 6.0]
+const NEAR_PLAYER_ANGLES := 16
+
 enum State { IDLE, ACTIVE, CLEARED }
 
 
@@ -108,6 +122,14 @@ var _tracked_enemies: Dictionary[int, int] = {}
 var _tracked_threat: Dictionary[int, int] = {}
 var _entering_body: Node3D = null
 var _tearing_down: bool = false
+var _outside_s: Dictionary[int, float] = {}
+var _returns: Dictionary[int, int] = {}
+var _health_seen: Dictionary[int, float] = {}
+var _no_progress_s: float = 0.0
+## Seconds with no hit or kill before the last enemies are moved near the player (tests shorten it).
+var last_enemy_hold_limit_s: float = HOLD_LIMIT_S
+var _bounds_cache: AABB = AABB()
+var _bounds_ready: bool = false
 var _resetting: bool = false
 var _wave_start_pending: bool = false
 var _pending_spawns: Array[PendingSpawn] = []
@@ -170,6 +192,7 @@ func refresh_references() -> void:
 			_doors.append(child as ArenaDoorScript)
 
 	_spawn_points.clear()
+	_bounds_ready = false
 	_spawn_points_by_name.clear()
 	var checkpoint_node: Node = get_node_or_null(checkpoint_spawn_path)
 	var spawns_container: Node = get_node_or_null(spawn_points_container_path)
@@ -396,7 +419,7 @@ func _start_wave(wave_index: int) -> void:
 					pending.chute = chute
 					pending.marker = marker
 					pending.slot = slot
-					pending.delay_s = _free_delay(float(n) * stagger_s)
+					pending.delay_s = _free_delay(float(n) * stagger_s + maxf(entry.start_delay_s, 0.0))
 					pending.wave_index = wave_index
 					pending.threat = threat
 					_pending_spawns.append(pending)
@@ -415,7 +438,7 @@ func _start_wave(wave_index: int) -> void:
 
 	# The first batch lands now (the wave counts as started at its first spawn); the rest follow per frame.
 	_drain_spawn_queue()
-	set_physics_process(not _pending_spawns.is_empty() or not _spawn_queue.is_empty())
+	set_physics_process(true)
 	Events.wave_started.emit(resolved_arena_id(), wave_index + 1)
 	_evaluate_wave_progress()
 
@@ -574,6 +597,8 @@ func _order_markers_by_view(markers: Array[Marker3D]) -> Array[Marker3D]:
 
 
 func _physics_process(delta: float) -> void:
+	if _state == State.ACTIVE and not _resetting:
+		_tick_containment(delta)
 	if not _spawn_queue.is_empty() and _state == State.ACTIVE and not _resetting:
 		_drain_spawn_queue()
 		if _spawn_queue.is_empty():
@@ -585,7 +610,7 @@ func _physics_process(delta: float) -> void:
 		if pending.delay_s <= 0.0:
 			pending.started = true
 			_run_chute_spawn(pending)
-	if _pending_spawns.is_empty() and _spawn_queue.is_empty():
+	if _pending_spawns.is_empty() and _spawn_queue.is_empty() and _state != State.ACTIVE:
 		set_physics_process(false)
 
 
@@ -623,7 +648,7 @@ func _cancel_pending_spawns() -> void:
 			chutes[pending.chute.get_instance_id()] = pending.chute
 	for chute: Node in chutes.values():
 		(chute as SpawnChuteScript).cancel_pending()
-	set_physics_process(false)
+	set_physics_process(_state == State.ACTIVE)
 
 
 func _track_enemy(enemy: Node, wave_index: int) -> void:
@@ -737,6 +762,143 @@ func _start_hunt() -> void:
 			(enemy as EnemyBase).hunting = true
 
 
+## The playable area: the box round every spawn marker, the trigger, the doors and the checkpoint.
+func _playable_bounds() -> AABB:
+	if _bounds_ready:
+		return _bounds_cache
+	var points: Array[Vector3] = []
+	for marker: Marker3D in _spawn_points:
+		points.append(marker.global_position)
+	for node: Node in find_children("*", "Marker3D", true, false):
+		if node is SpawnChuteScript:
+			points.append((node as SpawnChuteScript).get_spawn_transform().origin)
+	if _trigger != null:
+		for shape: Node in _trigger.find_children("*", "CollisionShape3D", true, false):
+			var box := (shape as CollisionShape3D).shape as BoxShape3D
+			if box != null:
+				var xf: Transform3D = (shape as Node3D).global_transform
+				for c: Vector3 in [Vector3(1, 1, 1), Vector3(-1, -1, -1), Vector3(1, -1, 1), Vector3(-1, 1, -1)]:
+					points.append(xf * (box.size * 0.5 * c))
+	for door: ArenaDoorScript in _doors:
+		points.append(door.global_position)
+	if points.is_empty():
+		_bounds_cache = AABB(global_position - Vector3(60, 20, 60), Vector3(120, 80, 120))
+	else:
+		var box_all := AABB(points[0], Vector3.ZERO)
+		for p: Vector3 in points:
+			box_all = box_all.expand(p)
+		_bounds_cache = AABB(box_all.position - Vector3(OUTSIDE_PAD_M, OUTSIDE_PAD_DOWN_M, OUTSIDE_PAD_M),
+				box_all.size + Vector3(OUTSIDE_PAD_M * 2.0, OUTSIDE_PAD_DOWN_M + OUTSIDE_PAD_UP_M, OUTSIDE_PAD_M * 2.0))
+	_bounds_ready = true
+	return _bounds_cache
+
+
+func is_outside_playable_area(pos: Vector3) -> bool:
+	return not _playable_bounds().has_point(pos)
+
+
+## Every tick while the fight is on: (1) an enemy outside the playable area for `OUTSIDE_LIMIT_S`, doing whatever it
+## is doing, is brought back through a hatch with a clear way to the player; out again after `OUTSIDE_MAX_RETURNS`
+## returns it dies and counts as killed. (2) The last enemies never hold the door (`_check_last_enemies`).
+func _tick_containment(delta: float) -> void:
+	var made_progress: bool = false
+	for id: int in _tracked_enemies.keys():
+		var enemy: Node3D = instance_from_id(id) as Node3D
+		if enemy == null or not enemy.is_inside_tree():
+			continue
+		if enemy is EnemyBase:
+			if (enemy as EnemyBase).is_dead:
+				continue
+			var health: float = (enemy as EnemyBase).get_damageable().health
+			if _health_seen.has(id) and health < _health_seen[id] - 0.01:
+				made_progress = true
+			_health_seen[id] = health
+			if (enemy as EnemyBase).is_recovering():
+				_outside_s.erase(id)
+				continue
+		if not is_outside_playable_area(enemy.global_position):
+			_outside_s.erase(id)
+			continue
+		var out_s: float = _outside_s.get(id, 0.0) + delta
+		_outside_s[id] = out_s
+		if out_s >= OUTSIDE_LIMIT_S:
+			_outside_s.erase(id)
+			_contain(enemy, id)
+	if made_progress:
+		_no_progress_s = 0.0
+	_check_last_enemies(delta)
+
+
+## One return through a hatch, or (second failure) the end.
+func _contain(enemy: Node3D, id: int) -> void:
+	var done: int = _returns.get(id, 0)
+	print("[arena] containment %s: %s left the playable area at %s (return %d)" % [resolved_arena_id(), enemy.name, enemy.global_position, done + 1])
+	if done < OUTSIDE_MAX_RETURNS and enemy is EnemyBase:
+		var base := enemy as EnemyBase
+		if base.recovery_spots.is_empty():
+			base.recovery_spots = _ground_gates()
+		if base.force_recover():
+			_returns[id] = done + 1
+			return
+	_kill_contained(enemy, id)
+
+
+func _kill_contained(enemy: Node3D, id: int) -> void:
+	if enemy is EnemyBase:
+		(enemy as EnemyBase).apply_damage(1.0e9, null)
+		if (enemy as EnemyBase).is_dead:
+			_mark_enemy_dead(id)
+			return
+	_mark_enemy_dead(id)
+	enemy.queue_free()
+
+
+## The last wave's last enemies: when none has been hit or killed for `HOLD_LIMIT_S`, the player cannot reach them.
+## They are moved, one by one with the normal recovery warning, to a spot near the player with a clear view.
+func _check_last_enemies(delta: float) -> void:
+	var last_wave: bool = _current_wave_index + 1 >= waves.size()
+	if not last_wave or not _pending_spawns.is_empty() or not _spawn_queue.is_empty() \
+			or _tracked_enemies.is_empty() or _tracked_enemies.size() > Tune.data.arena_hunt_remaining:
+		_no_progress_s = 0.0
+		return
+	_no_progress_s += delta
+	if _no_progress_s < last_enemy_hold_limit_s:
+		return
+	_no_progress_s = 0.0
+	var player: Node3D = _entering_body if _entering_body != null and is_instance_valid(_entering_body) else null
+	if player == null:
+		player = get_tree().get_first_node_in_group(trigger_group) as Node3D
+	if player == null:
+		return
+	for enemy: Node3D in get_alive_enemies():
+		if enemy is EnemyBase and not (enemy as EnemyBase).is_recovering():
+			var spot: Vector3 = _spot_near_player(player.global_position, enemy)
+			(enemy as EnemyBase).force_recover(spot)
+
+
+## A walkable spot 6-12 m from the player that the player can see; INF when there is none (the enemy then takes a hatch).
+func _spot_near_player(player_at: Vector3, enemy: Node3D) -> Vector3:
+	var map: RID = get_world_3d().navigation_map
+	if not NavigationServer3D.map_is_active(map) or NavigationServer3D.map_get_regions(map).is_empty():
+		return Vector3.INF
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var eye: Vector3 = player_at + Vector3.UP * 1.5
+	var start: float = float(enemy.get_instance_id() % NEAR_PLAYER_ANGLES)
+	for radius: float in NEAR_PLAYER_RADII_M:
+		for i: int in NEAR_PLAYER_ANGLES:
+			var angle: float = (start + float(i)) / float(NEAR_PLAYER_ANGLES) * TAU
+			var want: Vector3 = player_at + Vector3(cos(angle), 0.0, sin(angle)) * radius
+			var spot: Vector3 = NavigationServer3D.map_get_closest_point(map, want)
+			if Vector2(spot.x - want.x, spot.z - want.z).length() > 1.0 or absf(spot.y - player_at.y) > 2.5:
+				continue
+			if is_outside_playable_area(spot):
+				continue
+			var ray := PhysicsRayQueryParameters3D.create(eye, spot + Vector3.UP * 1.2, 1)
+			if space.intersect_ray(ray).is_empty():
+				return spot
+	return Vector3.INF
+
+
 func _clear_arena() -> void:
 	if _state != State.ACTIVE:
 		return
@@ -759,6 +921,10 @@ func _clear_active_enemies() -> void:
 				seen[enemy_id] = true
 				to_remove.append(node)
 	_tracked_enemies.clear()
+	_outside_s.clear()
+	_returns.clear()
+	_health_seen.clear()
+	_no_progress_s = 0.0
 	_tracked_threat.clear()
 
 	var enemy_parent: Node = _resolve_enemy_parent()
