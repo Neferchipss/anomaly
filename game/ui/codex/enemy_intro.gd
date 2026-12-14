@@ -79,7 +79,7 @@ var _base_position := Vector3()
 @onready var _hero_view: TextureRect = %HeroView
 @onready var _dim: Control = %Dim
 @onready var _shade: Control = %Shade
-@onready var _world_dim: Control = %WorldDim
+@onready var _world_dim: TextureRect = %WorldDim
 @onready var _enemy_view: TextureRect = %EnemyView
 @onready var _border: Control = %Border
 @onready var _view_slot: Control = %ViewSlot
@@ -401,6 +401,15 @@ func _card_weight() -> float:
 	return smoothstep(_plate_at, maxf(_length_s, _plate_at + 0.01), _entrance_s)
 
 
+## The dark, coarse comic dot screen over the world, as one repeating cell: two values, no soft glow. A
+## plain texture, so it has no shader of its own to compile on the first entrance.
+static func _dot_screen() -> ImageTexture:
+	var cell := Image.create_empty(5, 5, false, Image.FORMAT_RGBA8)
+	cell.fill(Color(0.05, 0.03, 0.04, 0.82))
+	cell.fill_rect(Rect2i(1, 1, 3, 3), Color(0.05, 0.03, 0.04, 0.95))
+	return ImageTexture.create_from_image(cell)
+
+
 ## The world goes dark and dotted; the enemy is drawn again over it, lit (`EntranceLight`).
 func _light_enemy() -> void:
 	_lit = EntranceLight.new()
@@ -410,6 +419,8 @@ func _light_enemy() -> void:
 		return
 	_enemy_view.texture = _lit.texture
 	_enemy_view.visible = true
+	if _world_dim.texture == null:
+		_world_dim.texture = _dot_screen()
 	_world_dim.visible = true
 
 

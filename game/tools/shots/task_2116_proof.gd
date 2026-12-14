@@ -65,8 +65,6 @@ func _run(state: int) -> void:
 	add_child(enemy)
 	enemy.global_position = marker.global_position + toward * float(CASES[state][3])
 	enemy.look_at(enemy.global_position + toward, Vector3.UP)
-	for _i: int in 2:
-		await get_tree().physics_frame
 	intro.play(id, enemy)
 	var t := 0.0
 	while t < 30.0 and not intro.is_card_shown():
