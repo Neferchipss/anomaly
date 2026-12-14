@@ -566,12 +566,23 @@ func _go(path: String) -> Error:
 	return SceneLoader.go(path)
 
 
-## Skills bought or refunded outside a fight (title, level clear, pause UPGRADES) go into the autosave's copy of
-## the files at once, so CONTINUE keeps them. In a fight they wait for the arena's clear, which autosaves anyway.
+## Skills bought or refunded go into the checkpoint's copy at once, so SAVE GAME keeps them (#2337). Outside a
+## fight (title, level clear, pause UPGRADES) they also go into the autosave's copy of the files, so CONTINUE keeps
+## them; in a fight the autosave waits for the arena's clear.
 func _on_skills_changed() -> void:
-	if _swapping or _in_fight or not autosave_enabled:
+	if _swapping:
+		return
+	_update_captured_skills()
+	if _in_fight or not autosave_enabled:
 		return
 	refresh_autosave_files.call_deferred()
+
+
+## Only the skills file: anything else found since the checkpoint stays out of it.
+func _update_captured_skills() -> void:
+	var path: String = _file_path("skills")
+	if not last_capture.is_empty() and FileAccess.file_exists(path):
+		last_capture["files"]["skills"] = FileAccess.get_file_as_string(path)
 
 
 ## Puts the game's files now into the autosave and makes it the newest save; its level, arena and checkpoint
