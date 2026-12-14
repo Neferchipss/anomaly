@@ -6,6 +6,8 @@ const LEVEL := "res://levels/level3/level_3.tscn"
 const CLAW := "res://enemies/jackal_claw/jackal_claw.tscn"
 const EYE_M := 1.7
 
+@export var reveal_pass: bool = true
+
 var _player: CharacterBody3D = null
 var _view: Camera3D = null
 var _rig_cam: Camera3D = null
@@ -13,6 +15,7 @@ var _rig_cam: Camera3D = null
 
 func _ready() -> void:
 	var level: Node3D = (load(LEVEL) as PackedScene).instantiate() as Node3D
+	level.set(&"reveal_pass", reveal_pass)
 	add_child(level)
 	_player = level.get_node(^"Player") as CharacterBody3D
 	_player.process_mode = Node.PROCESS_MODE_DISABLED

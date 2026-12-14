@@ -1,5 +1,5 @@
 {
- "scene": "res://tools/shots/task-2156_walk.tscn",
+ "scene": "res://tools/shots/task-2156_walk_before.tscn",
  "output_dir": "res://proof_out",
  "width": 1920,
  "height": 1080,
@@ -7,7 +7,293 @@
  "default_settle_frames": 25,
  "shots": [
   {
-   "name": "task-2156-after-23-foundry-floor",
+   "name": "task-2156-before-01-start",
+   "position": [
+    0.0,
+    13.7,
+    -2.0
+   ],
+   "look_at": [
+    0.0,
+    10.0,
+    -20.0
+   ]
+  },
+  {
+   "name": "task-2156-before-02-start-up",
+   "position": [
+    0.0,
+    13.7,
+    -2.5
+   ],
+   "look_at": [
+    -4.0,
+    15.0,
+    -20.0
+   ]
+  },
+  {
+   "name": "task-2156-before-03-rampart-in",
+   "position": [
+    0.0,
+    10.2,
+    -10.0
+   ],
+   "look_at": [
+    0.0,
+    10.0,
+    -30.0
+   ]
+  },
+  {
+   "name": "task-2156-before-04-rampart-mid",
+   "position": [
+    0.0,
+    10.2,
+    -19.0
+   ],
+   "look_at": [
+    0.0,
+    10.0,
+    -40.0
+   ]
+  },
+  {
+   "name": "task-2156-before-05-rampart-hooks-w",
+   "position": [
+    1.0,
+    10.2,
+    -14.0
+   ],
+   "look_at": [
+    -10.5,
+    14.6,
+    -25.0
+   ]
+  },
+  {
+   "name": "task-2156-before-06-rampart-hooks-e",
+   "position": [
+    -1.0,
+    10.2,
+    -14.0
+   ],
+   "look_at": [
+    9.8,
+    14.6,
+    -25.0
+   ]
+  },
+  {
+   "name": "task-2156-before-07-rampart-west",
+   "position": [
+    -10.0,
+    10.2,
+    -22.0
+   ],
+   "look_at": [
+    4.0,
+    10.0,
+    -34.0
+   ]
+  },
+  {
+   "name": "task-2156-before-08-rampart-east",
+   "position": [
+    10.0,
+    10.2,
+    -22.0
+   ],
+   "look_at": [
+    -4.0,
+    10.0,
+    -10.0
+   ]
+  },
+  {
+   "name": "task-2156-before-09-rampart-exit",
+   "position": [
+    0.0,
+    10.2,
+    -32.0
+   ],
+   "look_at": [
+    0.0,
+    10.0,
+    -60.0
+   ]
+  },
+  {
+   "name": "task-2156-before-10-yard-entry",
+   "position": [
+    0.0,
+    10.2,
+    -45.0
+   ],
+   "look_at": [
+    0.0,
+    7.0,
+    -70.0
+   ]
+  },
+  {
+   "name": "task-2156-before-11-yard-drop",
+   "position": [
+    0.0,
+    6.7,
+    -52.0
+   ],
+   "look_at": [
+    0.0,
+    7.0,
+    -80.0
+   ]
+  },
+  {
+   "name": "task-2156-before-12-yard-mid",
+   "position": [
+    0.0,
+    6.7,
+    -62.0
+   ],
+   "look_at": [
+    0.0,
+    7.0,
+    -90.0
+   ]
+  },
+  {
+   "name": "task-2156-before-13-yard-hooks",
+   "position": [
+    0.0,
+    6.7,
+    -62.0
+   ],
+   "look_at": [
+    -10.0,
+    13.0,
+    -75.0
+   ]
+  },
+  {
+   "name": "task-2156-before-14-yard-west",
+   "position": [
+    -12.0,
+    6.7,
+    -68.0
+   ],
+   "look_at": [
+    -28.0,
+    7.0,
+    -74.0
+   ]
+  },
+  {
+   "name": "task-2156-before-15-yard-east",
+   "position": [
+    12.0,
+    6.7,
+    -68.0
+   ],
+   "look_at": [
+    28.0,
+    7.0,
+    -74.0
+   ]
+  },
+  {
+   "name": "task-2156-before-16-yard-north",
+   "position": [
+    0.0,
+    6.7,
+    -80.0
+   ],
+   "look_at": [
+    0.0,
+    8.0,
+    -100.0
+   ]
+  },
+  {
+   "name": "task-2156-before-17-yard-back",
+   "position": [
+    0.0,
+    6.7,
+    -90.0
+   ],
+   "look_at": [
+    0.0,
+    8.0,
+    -50.0
+   ]
+  },
+  {
+   "name": "task-2156-before-18-yard-exit",
+   "position": [
+    0.0,
+    6.7,
+    -93.0
+   ],
+   "look_at": [
+    -6.0,
+    6.5,
+    -108.0
+   ]
+  },
+  {
+   "name": "task-2156-before-19-foundry-entry",
+   "position": [
+    -6.0,
+    7.7,
+    -104.0
+   ],
+   "look_at": [
+    -6.0,
+    6.0,
+    -125.0
+   ]
+  },
+  {
+   "name": "task-2156-before-20-foundry-up",
+   "position": [
+    -6.0,
+    7.7,
+    -108.0
+   ],
+   "look_at": [
+    -6.0,
+    12.0,
+    -130.0
+   ]
+  },
+  {
+   "name": "task-2156-before-21-foundry-ring-w",
+   "position": [
+    -22.0,
+    7.7,
+    -122.0
+   ],
+   "look_at": [
+    -6.0,
+    4.0,
+    -135.0
+   ]
+  },
+  {
+   "name": "task-2156-before-22-foundry-ring-e",
+   "position": [
+    10.0,
+    7.7,
+    -122.0
+   ],
+   "look_at": [
+    -6.0,
+    4.0,
+    -135.0
+   ]
+  },
+  {
+   "name": "task-2156-before-23-foundry-floor",
    "position": [
     -6.0,
     1.7,
@@ -20,7 +306,20 @@
    ]
   },
   {
-   "name": "task-2156-after-25-foundry-floor-e",
+   "name": "task-2156-before-24-foundry-floor-w",
+   "position": [
+    -6.0,
+    1.7,
+    -134.0
+   ],
+   "look_at": [
+    -24.0,
+    3.0,
+    -134.0
+   ]
+  },
+  {
+   "name": "task-2156-before-25-foundry-floor-e",
    "position": [
     -6.0,
     1.7,
@@ -30,6 +329,45 @@
     14.0,
     3.0,
     -134.0
+   ]
+  },
+  {
+   "name": "task-2156-before-26-foundry-north",
+   "position": [
+    -6.0,
+    1.7,
+    -144.0
+   ],
+   "look_at": [
+    -21.0,
+    2.0,
+    -158.0
+   ]
+  },
+  {
+   "name": "task-2156-before-27-foundry-back",
+   "position": [
+    -21.0,
+    1.7,
+    -153.0
+   ],
+   "look_at": [
+    -4.0,
+    5.0,
+    -112.0
+   ]
+  },
+  {
+   "name": "task-2156-before-28-exit-run",
+   "position": [
+    -21.0,
+    1.7,
+    -156.0
+   ],
+   "look_at": [
+    -21.0,
+    1.7,
+    -170.0
    ]
   }
  ]

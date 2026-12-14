@@ -1,11 +1,10 @@
 class_name L3Reveal
 extends RefCounted
 ## #2156 reveal pass for the assembled Level 3: picture only. `apply(level)` repaints what the walk showed as
-## unfinished (flat slag, black posts, mud-dark walls, a blank exit square) without touching the piece scenes,
+## unfinished (black posts and cables, mud-dark walls, a blank exit square) without touching the piece scenes,
 ## their collision or any node's place.
 
 const Detail := preload("res://art/env/level5/l5_detail.gd")
-const SLAG_SHADER := preload("res://levels/level5/l5_slag.gdshader")
 
 ## Checkpoint Rampart and Killing Yard: how much lighter the paint is, and how much of the black grime stays.
 const RAMPART_LIFT := 1.45
@@ -60,15 +59,10 @@ static func _repaint_concrete(level: Node, path: String, lift: float, grime: flo
 static func _repaint_foundry(foundry: Node) -> void:
 	if foundry == null:
 		return
-	var slag := ShaderMaterial.new()
-	slag.shader = SLAG_SHADER
 	var copies: Dictionary = {}
 	for node: Node in foundry.find_children("*", "MeshInstance3D", true, false):
 		var label: String = String(node.name)
 		if not label.begins_with("BakedMesh_"):
-			continue
-		if label.ends_with("m_slag"):
-			(node as MeshInstance3D).material_override = slag
 			continue
 		var source: ShaderMaterial = _material_of(node) as ShaderMaterial
 		if source == null:

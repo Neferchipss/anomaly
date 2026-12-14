@@ -1,5 +1,5 @@
 extends RefCounted
-## #2156: the reveal pass on the assembled Level 3 (slag surface, readable Foundry steel, lighter Rampart, exit door).
+## #2156: the reveal pass on the assembled Level 3 (readable Foundry steel, lighter Rampart, exit door).
 
 const SCENE_PATH := "res://levels/level3/level_3.tscn"
 
@@ -15,13 +15,6 @@ func test_reveal_pass_paints_the_level_and_adds_no_collision() -> void:
 	var level := (load(SCENE_PATH) as PackedScene).instantiate() as Node3D
 	tree.root.add_child(level)
 	await tree.process_frame
-
-	var slag: Array[Node] = level.get_node(^"A1Foundry").find_children("BakedMesh_*m_slag", "MeshInstance3D", true, false)
-	if slag.is_empty():
-		fail("the Foundry has no slag mesh")
-	for node: Node in slag:
-		if not (node as MeshInstance3D).material_override is ShaderMaterial:
-			fail("slag is still one flat slab: %s" % node.name)
 
 	for node: Node in level.get_node(^"A1Foundry").find_children("BakedMesh_*m_truss", "MeshInstance3D", true, false):
 		var steel := (node as MeshInstance3D).material_override as ShaderMaterial
