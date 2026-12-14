@@ -63,7 +63,7 @@ var _upgrades: Node = null
 
 @onready var _root: Control = %Root
 @onready var _hint_label: Label = %HintLabel
-@onready var _backdrop: ColorRect = %Backdrop
+@onready var _backdrop: Control = %Backdrop
 @onready var _card: PanelContainer = %Card
 @onready var _level_name: Label = %LevelNameLabel
 @onready var _time: Label = %TimeLabel
@@ -88,14 +88,8 @@ func _ready() -> void:
 	refresh_hint()
 	_upgrades_button.pressed.connect(open_upgrades)
 	_menu_button.pressed.connect(go_to_main_menu)
+	# The kit's plates light up and glow by themselves when focused.
 	for button: Button in _buttons():
-		# Godot draws "focus" over the text, so the focused look is swapped into "normal".
-		var focused := button.get_theme_stylebox(&"hover").duplicate() as StyleBoxFlat
-		focused.border_width_left = 10
-		button.set_meta(&"focused", focused)
-		button.set_meta(&"normal", button.get_theme_stylebox(&"normal"))
-		button.focus_entered.connect(_style_button.bind(button, &"focused"))
-		button.focus_exited.connect(_style_button.bind(button, &"normal"))
 		button.mouse_entered.connect(_on_button_mouse_entered.bind(button))
 	add_to_group(GROUP_END_CARD)
 	get_viewport().size_changed.connect(_fit_to_viewport)
@@ -366,10 +360,6 @@ func _play_slam() -> void:
 	tween.tween_property(_card, ^"scale", Vector2.ONE, OPEN_ANIM_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_card, ^"modulate:a", 1.0, OPEN_ANIM_S * 0.5)
 	tween.tween_property(_backdrop, ^"modulate:a", 1.0, OPEN_ANIM_S)
-
-
-func _style_button(button: Button, style: StringName) -> void:
-	button.add_theme_stylebox_override(&"normal", button.get_meta(style) as StyleBox)
 
 
 func _on_button_mouse_entered(button: Button) -> void:

@@ -1,11 +1,11 @@
 extends RefCounted
 ## Headless tests for Phase 3's pendulum swing (Task #566, DESIGN -> Final boss): the cables on the
-## threatened side go taut and groan for 1.5 s before every swing, the core passes at head height on
+## threatened side go taut and groan for 1.2 s before every swing, the core passes at head height on
 ## a scripted arc, going over it or to the far side avoids it, and every cut shortens the arc.
 
 const HeartScene := preload("res://enemies/boss/boss_heart.tscn")
 const DT := 0.05
-const TELL_S := 1.5
+const TELL_S := 1.2 # D-008 (c): the heavy step tops out at 1.2 s
 
 var _failed: Array[String] = []
 

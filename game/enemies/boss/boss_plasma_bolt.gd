@@ -11,6 +11,38 @@ signal impacted(at: Vector3)
 
 var core: Node
 
+## The parry cue: a glint that lights `enemy_tell_committed_s` before contact.
+var _tell: ParryTell
+
+
+func fire(shooter: Node3D, from: Vector3, target: Node3D, speed_mps: float) -> void:
+	super.fire(shooter, from, target, speed_mps)
+	_tick_cue()
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	_tick_cue()
+
+
+func _tick_cue() -> void:
+	if reflected or not is_instance_valid(_target):
+		if _tell != null:
+			_tell.stop_tell()
+		return
+	var left_s: float = ParryTell.seconds_to_contact(global_position, _target, velocity.length(), radius_m)
+	if left_s > Tune.data.enemy_tell_committed_s:
+		return
+	if _tell == null:
+		_tell = ParryTell.new()
+		_tell.name = "ParryTell"
+		_tell.glint_size_m = radius_m * 3.5
+		_tell.enable_light = false # the bolt already carries the bolt lamp (#798)
+		add_child(_tell)
+		_tell.start_tell(INF)
+	if left_s <= Tune.data.enemy_tell_crescendo_s:
+		_tell.start_crescendo()
+
 
 func _hits_wall(from: Vector3, to: Vector3) -> bool:
 	var query := PhysicsRayQueryParameters3D.create(from, to)

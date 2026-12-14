@@ -187,29 +187,20 @@ void fragment() {
 			if (act01 > 0.001 || brst > 0.001) {
 				float act_e = max(act01, brst * 0.65);
 
-				// 2a. Signal-red Ben-Day halftone dot band (crisp graphic dot ramp, zero muddy fog).
-				float red_ht_density = smoothstep(0.78 - 0.04 * brst, 1.06, r_inked);
-				float red_dots = halftone_dots(FRAGCOORD.xy, vh, 9.5, red_ht_density * 0.96);
-				// Solid vivid #ff2d3a signal-red frame strip along the outer perimeter.
-				float red_solid_rim = smoothstep(0.95 - 0.03 * brst, 1.01, r_inked);
-				float red_band_a = clamp(max(red_solid_rim * 0.94, red_dots * 0.88) * act_e * red_strength, 0.0, 0.96);
-				out_col = blend_over(vec4(rage_color, red_band_a), out_col);
+				// 2a. Thin solid signal-red frame strip on the outermost edge (no dot band: calmer).
+				float red_solid_rim = smoothstep(0.99 - 0.03 * brst, 1.04, r_inked);
+				out_col = blend_over(vec4(rage_color, clamp(red_solid_rim * 0.92 * act_e * red_strength, 0.0, 0.92)), out_col);
 
 				// 2b. Medium vivid signal-red speed wedges shooting inward toward the safe ring.
 				float sl_red_med = speed_line_pass(
 					angle, r_ellip, 64.0, step_id, 2.0,
-					0.68, 0.94, 0.21, 0.42 - 0.12 * brst, burst_reach
+					0.66, 0.92, 0.24, 0.38 - 0.12 * brst, burst_reach
 				) * clamp(sl_drive, 0.0, 1.0) * red_strength;
 				out_col = blend_over(vec4(rage_color, clamp(sl_red_med * 0.95, 0.0, 0.96)), out_col);
 
-				// 2c. Crisp corner-weighted #141012 comic ink frame + ink halftone transition.
-				// Kept tight to the outer corners/edges so the horizontal aim band stays wide open.
-				float ink_edge = 1.11 - 0.04 * act01 - 0.02 * brst;
-				float ink_solid = smoothstep(ink_edge - 0.015, ink_edge + 0.015, r_inked);
-				float ink_ht_density = smoothstep(ink_edge - 0.16, ink_edge + 0.03, r_inked);
-				float ink_dots = halftone_dots(FRAGCOORD.xy, vh, 7.5, ink_ht_density * 0.92);
-				float ink_frame_a = clamp(max(ink_solid, ink_dots * 0.90) * act_e * ink_strength, 0.0, 0.96);
-				out_col = blend_over(vec4(ink_color, ink_frame_a), out_col);
+				// 2c. #141012 ink in the outer corners only, so the streaks stay the shape that reads.
+				float ink_solid = smoothstep(1.13 - 0.03 * brst, 1.17 - 0.03 * brst, r_inked);
+				out_col = blend_over(vec4(ink_color, clamp(ink_solid * act_e * ink_strength, 0.0, 0.96)), out_col);
 
 				// 2d. Bold hero #141012 comic ink speed-line wedges (Spider-Verse shuchusen).
 				// Sharp dark ink spikes punching inward over the red halftone band for punchy graphic contrast.
