@@ -1,0 +1,14 @@
+{
+  "scene": "res://tools/shots/proof-2220/empty.tscn",
+  "output_dir": "res://proof_out",
+  "width": 1920,
+  "height": 1080,
+  "initial_settle_frames": 30,
+  "default_settle_frames": 30,
+  "shots": [
+    { "name": "task-2220-1080-page1", "spawn_scene": "res://tools/shots/proof-2220/page0.tscn" },
+    { "name": "task-2220-1080-page2", "spawn_scene": "res://tools/shots/proof-2220/page1.tscn" },
+    { "name": "task-2220-1080-page3", "spawn_scene": "res://tools/shots/proof-2220/page2.tscn" },
+    { "name": "task-2220-1080-page4", "spawn_scene": "res://tools/shots/proof-2220/page3.tscn" }
+  ]
+}
