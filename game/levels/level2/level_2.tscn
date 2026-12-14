@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://levels/level2/level_2.gd" id="1_level"]
 [ext_resource type="Script" path="res://levels/level1/level_exit.gd" id="2_exit"]
@@ -28,6 +28,8 @@
 [ext_resource type="PackedScene" path="res://levels/props/grapple_point.tscn" id="27_grapple"]
 [ext_resource type="Shader" path="res://levels/props/spatial_prop_hazard_chevron.gdshader" id="28_chevron"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_emitter.gd" id="891_emitter"]
+
+[ext_resource type="PackedScene" path="res://levels/pump_cables/level_2_cables.tscn" id="2138_cables"]
 
 [sub_resource type="BoxShape3D" id="pad_shape"]
 size = Vector3(1.6, 1.0, 1.6)
@@ -324,3 +326,5 @@ shape = SubResource("box_16_33_1p2")
 [node name="ChamferSE" type="CollisionShape3D" parent="OOBBlockers"]
 transform = Transform3D(-0.80874, 0, -0.58817, 0, 1, 0, 0.58817, 0, -0.80874, 16.8529, 33.5, 15.48524)
 shape = SubResource("box_16_33_1p2")
+
+[node name="PumpCables" parent="." instance=ExtResource("2138_cables")]
