@@ -6,6 +6,8 @@ const HINTS := preload("res://ui/hud/first_use_hints.gd")
 const HUD := preload("res://ui/hud/hud.tscn")
 const ProgressScript := preload("res://player/progress.gd")
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
+const SettingsScript := preload("res://ui/options/settings.gd")
+const ReleaseHintScript := preload("res://player/skills/release_hint.gd")
 const ChargeScene := preload("res://player/abilities/satchel_charge.tscn")
 const TEST_PATH := "user://first_use_hints_test.cfg"
 
@@ -219,6 +221,41 @@ func test_dash_hint_clears_the_rage_bar_and_its_prompt_slot() -> void:
 		fail("dash hint %s overlaps the Rage bar %s" % [hints.get_global_rect(), rage.get_global_rect()])
 	hud.get_parent().remove_child(hud)
 	hud.free()
+	_cleanup()
+
+
+func test_tutorial_prompts_off_shows_no_hint_and_marks_none_shown() -> void:
+	_cleanup()
+	var settings: SettingsScript = SettingsScript.shared()
+	var was: Variant = settings.get_value(&"lessons")
+	var save := ProgressScript.new(TEST_PATH)
+	var hints: HINTS = await _spawn(save)
+	var root := Control.new()
+	_tree().root.add_child(root)
+	var release: HINTS = ReleaseHintScript.new()
+	release.progress = save
+	root.add_child(release)
+	await _tree().process_frame
+	settings.set_value(&"lessons", false)
+	if hints.try_show(&"parry") or hints.is_showing():
+		fail("tutorial prompts off, but the parry hint started")
+	Events.rage_activated.emit()
+	if hints.is_showing():
+		fail("tutorial prompts off, but Rage showed the dash hint")
+	if release.try_show(&"release") or release.is_showing():
+		fail("tutorial prompts off, but the release hint started")
+	for id: StringName in [&"parry", &"dash", &"release"]:
+		if save.has_shown_hint(id):
+			fail("tutorial prompts off marked the %s hint shown" % id)
+	settings.set_value(&"lessons", true)
+	if not hints.try_show(&"parry"):
+		fail("tutorial prompts back on, but the parry hint did not show")
+	hints.step(3.1)
+	if not release.try_show(&"release"):
+		fail("tutorial prompts back on, but the release hint did not show")
+	settings.set_value(&"lessons", was)
+	_despawn(root)
+	_despawn(hints)
 	_cleanup()
 
 

@@ -12,6 +12,7 @@ extends Label
 
 const InputGlyphsScript := preload("res://ui/hud/input_glyphs.gd")
 const ProgressScript := preload("res://player/progress.gd")
+const SettingsScript := preload("res://ui/options/settings.gd")
 
 const SHOW_SECONDS := 3.0
 const FADE_IN_S := 0.3
@@ -94,10 +95,17 @@ func _save() -> ProgressScript:
 	return progress if progress != null else ProgressScript.shared()
 
 
-## Shows `id` unless it was shown before, another hint or a lesson prompt (#1955) is up, the game is
-## paused, the release hint is up, or the red frame flashes (then it waits). Returns true when the hint started now.
+## Options → TUTORIAL PROMPTS (#2388). Off means no hint starts, and none is marked shown, so turning
+## the option back on still teaches it. `release_hint.gd` asks the same.
+func lessons_on() -> bool:
+	return bool(SettingsScript.shared().get_value(&"lessons"))
+
+
+## Shows `id` unless tutorial prompts are off, it was shown before, another hint or a lesson prompt (#1955)
+## is up, the game is paused, the release hint is up, or the red frame flashes (then it waits). Returns
+## true when the hint started now.
 func try_show(id: StringName) -> bool:
-	if not IDS.has(id) or _save().has_shown_hint(id) or is_showing():
+	if not IDS.has(id) or not lessons_on() or _save().has_shown_hint(id) or is_showing():
 		return false
 	if not is_inside_tree() or get_tree().paused:
 		return false
