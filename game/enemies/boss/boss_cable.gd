@@ -280,6 +280,8 @@ func retire() -> void:
 	for child: Node in _anchor.get_children():
 		if child is CollisionShape3D:
 			(child as CollisionShape3D).set_deferred(&"disabled", true)
+	# The boss's death snaps every cable this way (`reset` then `retire`): no anchor stays amber (#2392).
+	_show_dead_anchor()
 	_fall_from = _points.duplicate()
 	_fall_to = _slack_pose()
 	_enter(State.FALL)
@@ -485,12 +487,7 @@ func _on_anchor_died(_source: Node, _by_weakpoint: bool) -> void:
 	for child: Node in _anchor.get_children():
 		if child is CollisionShape3D:
 			(child as CollisionShape3D).set_deferred(&"disabled", true)
-	_anchor_mat.albedo_color = DEAD_ANCHOR
-	_anchor_mat.emission_enabled = false
-	var models: Dictionary = get_model_meshes()
-	if models.has("anchor_broken"):
-		_anchor_mesh.mesh = models["anchor_broken"]
-		_paint_anchor(models["anchor_broken"])
+	_show_dead_anchor()
 	_fall_from = _points.duplicate()
 	_fall_to = _slack_pose()
 	_enter(State.FALL)
@@ -683,6 +680,17 @@ func _show_live_anchor() -> void:
 			_anchor_mesh.set_surface_override_material(idx, _anchor_mat)
 	else:
 		_anchor_mesh.material_override = _anchor_mat
+
+
+## The broken housing with its weakpoint dark: an anchor shot out, or a cable retired. `reset` brings the
+## intact one back through `_show_live_anchor`.
+func _show_dead_anchor() -> void:
+	_anchor_mat.albedo_color = DEAD_ANCHOR
+	_anchor_mat.emission_enabled = false
+	var models: Dictionary = get_model_meshes()
+	if models.has("anchor_broken"):
+		_anchor_mesh.mesh = models["anchor_broken"]
+		_paint_anchor(models["anchor_broken"])
 
 
 ## One material for the whole chain; the taut tint repaints the rope's palette pixel only.
