@@ -1,6 +1,6 @@
 class_name CreditsScreen
 extends Control
-## Scrap-metal credits page (#2029, #2220): who made DEADPUMP and the tools, as grouped game credits.
+## Scrap-metal credits page (#2029, #2220): the team as in the booklet and pitch deck, then grouped game credits.
 ## CREDITS.md is our record; the screen reads its rows at runtime and shows each as a plain
 ## "what - who" line from LINES. A row LINES does not know still shows, stripped of its notes.
 ## Scrolls with wheel, drag, arrow keys / PageUp / PageDown and the controller stick (ui_up/ui_down).
@@ -13,43 +13,35 @@ const THEME := preload("res://ui/kit/deadpump_theme.tres")
 
 ## The repo-root file is the source of truth; the bundled copy (game/CREDITS.md) is what exports carry.
 const SOURCE_PATHS: Array[String] = ["res://../CREDITS.md", "res://CREDITS.md"]
-const TEAM_LINE := "Made by NEFER and his team artists,\nwith a swarm of AI agents"
+## The team, as printed in the booklet and shown in the pitch deck: [name, role].
+const TEAM: Array[Array] = [
+	["Taha", "Game design, level design, lead dev"],
+	["Spandan Dash", "Game design, concept artist"],
+	["Aarya Chavan", "Concept art"],
+	["Vedant", "3D and concept art"],
+	["Vansh", "Technical dev"],
+	["Hrishi", "Sound, UI and UX"],
+]
+const TEAM_GROUP := "THE TEAM"
 ## Group headings, in the order they are shown. ALSO holds rows LINES does not know.
-const GROUPS: Array[String] = ["CHARACTERS", "WEAPONS", "WORLD", "MUSIC", "SOUND & VOICE", "TYPE", "ALSO"]
+const GROUPS: Array[String] = ["ART", "SOUND & MUSIC", "TYPE", "ALSO"]
 ## [group, what, who, keys]: the line shows when a CREDITS.md asset cell contains one of its keys.
 const LINES: Array[Array] = [
-	["CHARACTERS", "Muzzle", "Sculpted by NEFER's team artists, built by AI agents",
-		["Muzzle sculpt", "Muzzle game model"]],
-	["CHARACTERS", "Springheel", "Built by AI agents from the team's Muzzle sculpt",
-		["Springheel game model"]],
-	["CHARACTERS", "Shrike", "NEFER with Higgsfield, finished by AI agents", ["Shrike model"]],
-	["CHARACTERS", "Drayman", "NEFER and team artists, with Higgsfield",
-		["Drayman sculpt", "Drayman model"]],
-	["CHARACTERS", "Tannoy", "NEFER with Higgsfield (Hunyuan3D), finished by AI agents",
-		["Tannoy model"]],
-	["CHARACTERS", "The Deadpump", "Built by AI agents in Blender, parts via Higgsfield",
-		["Boss models", "SAM 3D boss parts"]],
-	["WEAPONS", "Multi-F gun", "NEFER", ["Multi-F gun model"]],
-	["WORLD", "Building kit", "NEFER's team artists", ["modular environment kit"]],
-	["WORLD", "The wreck on the horizon", "DEADPUMP art team, concept by Aarya Chavan",
-		["Horizon wreck", "Wreck backdrop"]],
-	["WORLD", "Level props", "Higgsfield and Meta SAM 3D", ["SAM 3D props"]],
-	["WORLD", "Painted textures", "Google Nano Banana and OpenAI GPT Image, via Higgsfield",
-		["level textures"]],
-	["WORLD", "Remnants", "Built by AI agents in Blender", ["Remnant props"]],
-	["MUSIC", "Opening film score", "Suno", ["Opening film score"]],
-	["MUSIC", "First arena", "Suno, layers split with Demucs", ["Arena level 1"]],
-	["MUSIC", "Arenas, boss and menus",
-		"ElevenLabs Music via Higgsfield, layers split with Demucs",
-		["Arena level 2", "Arena level 3", "Boss music", "level clear music"]],
-	["SOUND & VOICE", "Sound effects", "ElevenLabs", ["ElevenLabs sound effects"]],
-	["SOUND & VOICE", "Voices and film sound", "ElevenLabs", ["ElevenLabs voice"]],
-	["SOUND & VOICE", "Parry chime and kill stings", "Synthesised by AI agents",
-		["parry chime"]],
+	["ART", "Characters, weapons and world", "The DEADPUMP team", [
+		"Muzzle sculpt", "Muzzle game model", "Springheel game model", "Shrike model",
+		"Drayman sculpt", "Drayman model", "Tannoy model", "Boss models", "SAM 3D boss parts",
+		"Multi-F gun model", "modular environment kit", "Horizon wreck", "Wreck backdrop",
+		"SAM 3D props", "level textures", "Remnant props"]],
+	["SOUND & MUSIC", "Music", "Suno and ElevenLabs", [
+		"Opening film score", "Arena level 1", "Arena level 2", "Arena level 3", "Boss music",
+		"level clear music"]],
+	["SOUND & MUSIC", "Sound effects and voices", "ElevenLabs and the DEADPUMP team", [
+		"ElevenLabs sound effects", "ElevenLabs voice", "parry chime"]],
 	["TYPE", "Saira and Saira Stencil", "Omnibus-Type", ["Fonts:"]],
 	["TYPE", "Doto", "Oliver Lalan", ["Fonts:"]],
 ]
-const DEFAULT_TOOLS := "Godot Engine, Blender, Claude and Gemini"
+## The tools named in the pitch deck's pipeline slide.
+const DEFAULT_TOOLS := "Photoshop, ZBrush, Blender, Substance and Godot Engine"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const SCROLL_SPEED_PX := 900.0
 const PAGE_PX := 420.0
@@ -242,9 +234,14 @@ func _load_credits() -> void:
 	_entries.assign(parse_credits(text)["entries"])
 	_tools_line = DEFAULT_TOOLS
 
-	_add_centered("HeadlineLabel", TEAM_LINE, 28, COL_CREAM)
-	var shown: Array[Dictionary] = build_lines(_entries)
 	var index := 0
+	var team_heading: Label = _add_centered("Group_TEAM", TEAM_GROUP, 22, COL_HEADING)
+	team_heading.custom_minimum_size.y = 44.0
+	team_heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	for member: Array in TEAM:
+		_add_row(index, member[1], member[0])
+		index += 1
+	var shown: Array[Dictionary] = build_lines(_entries)
 	for group: String in GROUPS:
 		var headed := false
 		for line: Dictionary in shown:
@@ -255,19 +252,24 @@ func _load_credits() -> void:
 				heading.custom_minimum_size.y = 44.0
 				heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 				headed = true
-			var row := HBoxContainer.new()
-			row.name = "Entry_%d" % index
-			row.mouse_filter = Control.MOUSE_FILTER_PASS
-			row.add_theme_constant_override("separation", 24)
-			var what: Label = _add_label(row, "WhatLabel", line["what"], 17, COL_SOFT, true)
-			what.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			_add_label(row, "WhoLabel", line["who"], 19, COL_CREAM, true)
-			_list.add_child(row)
+			_add_row(index, line["what"], line["who"])
 			index += 1
-	var tools_heading: Label = _add_centered("ToolsHeading", "MADE WITH", 22, COL_HEADING)
+	var tools_heading: Label = _add_centered("ToolsHeading", "BUILT WITH", 22, COL_HEADING)
 	tools_heading.custom_minimum_size.y = 44.0
 	tools_heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_add_centered("ToolsLabel", _tools_line, 19, COL_CREAM)
+
+
+## One "what - who" line: what on the left in soft type, who on the right in cream.
+func _add_row(index: int, what_text: String, who_text: String) -> void:
+	var row := HBoxContainer.new()
+	row.name = "Entry_%d" % index
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_theme_constant_override("separation", 24)
+	var what: Label = _add_label(row, "WhatLabel", what_text, 17, COL_SOFT, true)
+	what.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_add_label(row, "WhoLabel", who_text, 19, COL_CREAM, true)
+	_list.add_child(row)
 
 
 func _add_centered(node_name: String, text: String, font_size: int, color: Color) -> Label:

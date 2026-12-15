@@ -86,12 +86,14 @@ func _check_reads_like_credits(screen: CreditsScreen) -> void:
 	for note: String in [
 		"sfx_", "*", "/", "`", "_", "#", ".ogg", ".res", "to be confirmed", "cleared", "paid plan",
 		"free plan", "free-plan", "licence", "license", "regenerate", "non-commercial",
+		"ai agents", "swarm", "higgsfield", "claude", "gemini",
 	]:
 		if lower.contains(note):
 			fail("screen shows working note '%s': %s" % [note, texts.filter(func(t: String) -> bool: return t.to_lower().contains(note))])
 	for wanted: String in [
-		"Sound effects", "ElevenLabs", "Suno", "Muzzle", "Springheel", "Shrike", "Drayman", "Tannoy",
-		"Aarya Chavan", "Omnibus-Type", "Oliver Lalan", "Godot Engine", "Blender",
+		"THE TEAM", "Taha", "Spandan Dash", "Aarya Chavan", "Vedant", "Vansh", "Hrishi",
+		"Game design, level design, lead dev", "Sound, UI and UX",
+		"Sound effects", "ElevenLabs", "Suno", "Omnibus-Type", "Oliver Lalan", "Godot Engine", "Blender",
 	]:
 		if not shown.contains(wanted):
 			fail("screen should credit '%s'" % wanted)
