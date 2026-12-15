@@ -117,8 +117,13 @@ func _set_punch(deg: float) -> void:
 	var camera := get_parent() as Camera3D
 	if camera == null or deg == _punch_applied:
 		return
-	camera.fov += _punch_applied - deg
+	var delta: float = _punch_applied - deg
+	camera.fov += delta
 	_punch_applied = deg
+	# The grapple FX keeps its own kick on the same camera; tell it this change is ours, so it
+	# doesn't take it for an Options overwrite and stack its kick again every frame (#2390).
+	if is_inside_tree():
+		get_tree().call_group(&"grapple_fx", &"shift_written_fov", delta, camera)
 
 
 func _apply() -> void:

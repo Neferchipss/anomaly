@@ -209,6 +209,18 @@ func get_bound_camera() -> Camera3D:
 	return _sync_bound_camera()
 
 
+## Another effect (the perfect-parry punch, #2390) just moved `camera`'s FOV by `delta_deg`.
+## Shifts the FOV this node last wrote by the same amount, so the next frame still treats the
+## camera as its own and takes its kick back off, instead of stacking it on top. An Options
+## overwrite still becomes the new base. Every FX in group `grapple_fx` gets the call; one bound
+## to another camera, or with no kick applied, ignores it.
+func shift_written_fov(delta_deg: float, camera: Camera3D = null) -> void:
+	if camera != null and camera != _bound_camera:
+		return
+	if _last_written_camera_fov >= 0.0:
+		_last_written_camera_fov += delta_deg
+
+
 func _connect_events() -> void:
 	if Events == null:
 		return
