@@ -1374,22 +1374,19 @@ func _build_flame() -> void:
 	_flame.top_level = true
 	_flame.visible = false
 	var cone := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.0
-	mesh.bottom_radius = base_r
-	mesh.height = range_m
-	_flame_mesh = mesh # given to the cone on the first breath, so an idle Core carries no flame draw
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.55, 0.12, 0.55)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.45, 0.05)
-	mat.emission_energy_multiplier = 2.0
+	_flame_mesh = SlagGeyser.jet_mesh() # given to the cone on the first breath, so an idle Core carries no flame draw
+	var mat := ShaderMaterial.new()
+	mat.shader = SlagGeyser.JET_SHADER
+	mat.set_shader_parameter(&"cone", 1.0)
+	mat.set_shader_parameter(&"radius_m", base_r)
+	mat.set_shader_parameter(&"height_m", range_m)
+	mat.set_shader_parameter(&"flow_mps", 26.0)
 	cone.material_override = mat
-	# apex (the cylinder's +Y end) at the node origin, base along -Z
-	cone.rotation_degrees.x = 90.0
-	cone.position.z = -range_m * 0.5
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the shader moves the vertices, so the unit mesh's own box is too small to cull by
+	cone.custom_aabb = AABB(Vector3(-base_r * 1.3, 0.0, -base_r * 1.3), Vector3(base_r * 2.6, range_m, base_r * 2.6))
+	# apex at the node origin, opening along -Z
+	cone.rotation_degrees.x = -90.0
 	_flame_cone = cone
 	_flame.add_child(cone)
 	add_child(_flame)
