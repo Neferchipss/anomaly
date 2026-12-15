@@ -316,3 +316,32 @@ func test_pause_entry_is_greyed_in_a_fight_and_back_returns() -> void:
 		fail("B must go back to the pause menu")
 	menu.call(&"resume")
 	_drop([menu, skills])
+
+
+## #2389: the Cold Read card names the staggers that pay (D-005), and its words fit the detail plate.
+func test_cold_read_names_parry_and_burst_and_fits_the_plate() -> void:
+	var skills: Node = _skills(0)
+	var screen: Node = _screen(skills)
+	if screen == null:
+		_drop([skills])
+		return
+	var effect: String = screen.call(&"effect_of", &"cold_read")
+	if not "parry" in effect.to_lower() or not "burst" in effect.to_lower():
+		fail("the Cold Read text should name the parry and Burst staggers: '%s'" % effect)
+	screen.call(&"show_demo", &"cold_read")
+	var box: Control = screen.get_node("%Detail") as Control
+	var label: Label = null
+	for node: Node in box.find_children("*", "Label", true, false):
+		if (node as Label).text == effect:
+			label = node as Label
+	if label == null:
+		fail("the detail plate does not show the Cold Read text")
+	else:
+		var needed: float = label.get_line_count() * label.get_line_height()
+		var rect := Rect2(label.position, Vector2(label.size.x, maxf(label.size.y, needed)))
+		if needed > label.size.y + 0.5 or not Rect2(Vector2.ZERO, box.size).encloses(rect):
+			fail("the Cold Read text runs out of the detail plate: %s needs %.0f px in %s" % [rect, needed, box.size])
+		if not is_equal_approx(box.size.x, screen.get(&"DETAIL_RECT").size.x) \
+				or not is_equal_approx(box.size.y, screen.get(&"DETAIL_RECT").size.y):
+			fail("the detail plate should be DETAIL_RECT, is %s" % box.size)
+	_drop([screen, skills])

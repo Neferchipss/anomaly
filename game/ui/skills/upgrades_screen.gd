@@ -44,7 +44,7 @@ const EFFECTS: Dictionary = {
 	&"quick_hands": "After a weakpoint kill you switch modes faster for 1.5 seconds.",
 	&"scavenger": "Pistol weakpoint ammo flies to you and is 25% bigger.",
 	&"chain_feed": "A weakpoint kill refills the magazine you are holding.",
-	&"cold_read": "Weakpoint hits on staggered enemies fill 50% more Rage.",
+	&"cold_read": "Weakpoint hits on enemies staggered by a parry or Burst fill 50% more Rage.",
 	&"deadeye": "Three pistol weakpoint hits in a row make the next shot pierce three enemies.",
 	&"domino": "A weakpoint kill on a small enemy staggers the others within 3 metres.",
 	&"hang_time": "A weakpoint hit in the air stops your fall for a quarter second.",
