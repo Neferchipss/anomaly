@@ -36,7 +36,7 @@ func text_for(id: StringName) -> String:
 
 ## The parent's own ids (`IDS`) stay with the HUD's line: this one shows `release` only.
 func try_show(id: StringName) -> bool:
-	if id != ID or _save().has_shown_hint(id) or is_showing():
+	if id != ID or not lessons_on() or _save().has_shown_hint(id) or is_showing():
 		return false
 	if not is_inside_tree() or get_tree().paused:
 		return false
