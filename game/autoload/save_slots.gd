@@ -283,6 +283,9 @@ func choose_level(path: String) -> void:
 	if _replaying:
 		# The autosave on disk is the place to keep, not a slot loaded earlier.
 		_loaded = {}
+	else:
+		# Playing on keeps the save's total play time; after a relaunch the running clock starts at 0 (#2391).
+		play_time_s = maxf(play_time_s, float(data.get("play_time_s", 0.0)))
 
 
 ## Writes each file of `files` (key -> text) over the game's own; a key that is missing deletes that file.
