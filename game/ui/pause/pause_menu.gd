@@ -421,6 +421,9 @@ func restart_scene() -> Error:
 	var tree: SceneTree = get_tree()
 	if tree == null or tree.current_scene == null:
 		return ERR_UNCONFIGURED
+	# This run's progress is lost, CONTINUE included: the reloaded level writes a fresh start (#2399).
+	if save_slots != null and save_slots.has_method(&"mark_restart"):
+		save_slots.call(&"mark_restart")
 	var path: String = tree.current_scene.scene_file_path
 	if path.is_empty():
 		return tree.reload_current_scene()

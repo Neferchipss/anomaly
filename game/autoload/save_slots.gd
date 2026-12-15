@@ -84,6 +84,8 @@ var _resuming: bool = false
 var _in_fight: bool = false
 ## True while a load or a new game swaps the files in, so the systems' own change signals don't save back.
 var _swapping: bool = false
+## Set by a confirmed RESTART LEVEL (`mark_restart`); the reloaded level's start writes the autosave (#2399).
+var _restart_pending: bool = false
 
 
 func _ready() -> void:
@@ -447,10 +449,12 @@ func _on_scene_changed() -> void:
 	if not _is_level(path):
 		level_path = ""
 		_pending = {}
+		_restart_pending = false
 		return
 	if not _pending.is_empty() and String(_pending.get("level", "")) == path:
 		var data: Dictionary = _pending
 		_pending = {}
+		_restart_pending = false
 		_resume_when_settled(scene, data)
 		return
 	_pending = {}
@@ -468,9 +472,21 @@ func _resume_when_settled(scene: Node, data: Dictionary) -> void:
 		apply_resume(scene, data)
 
 
+## The pause menu calls this when RESTART LEVEL is confirmed, just before it reloads the level. The level's start
+## then writes the autosave as a fresh start of that level, so CONTINUE doesn't bring back the old checkpoint.
+func mark_restart() -> void:
+	_restart_pending = true
+
+
 func _capture_level_start() -> void:
-	if level_path != "":
-		last_capture = capture()
+	if level_path == "":
+		_restart_pending = false
+		return
+	last_capture = capture()
+	if _restart_pending:
+		_restart_pending = false
+		# Same rules as reaching a new level: nothing with autosave off, and a replay keeps CONTINUE where it was.
+		_autosave_level_start(level_path)
 
 
 func _on_arena_started(id: StringName) -> void:
