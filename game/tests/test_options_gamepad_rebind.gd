@@ -6,6 +6,7 @@ const SettingsScript := preload("res://ui/options/settings.gd")
 const OPTIONS := preload("res://ui/options/options_menu.tscn")
 const TEST_PATH := "user://settings_gamepad_rebind_test.cfg"
 const BINDINGS := 1
+const GAMEPLAY := 2
 
 var _failed: Array[String] = []
 
@@ -167,6 +168,61 @@ func test_b_closes_a_keyboard_capture_and_keeps_the_binding() -> void:
 	if not menu._prompt_body.text.ends_with("ESC OR ○ TO CANCEL"):
 		fail("a PlayStation pad reads its own name: %s" % menu._prompt_body.text)
 	InputGlyphs.joy_name_override = ""
+	_close_menu(menu)
+
+
+func test_one_stick_push_steps_a_slider_once() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu: OptionsMenu = await _open_menu()
+	menu.show_tab(GAMEPLAY)
+	var slider := menu._controls.get(&"impact_feel") as HSlider
+	if slider == null:
+		fail("no Camera shake and hit-stop slider on the Gameplay tab")
+		_close_menu(menu)
+		return
+	slider.grab_focus()
+	await tree.process_frame
+	var start: float = slider.value
+	# One push to the left, one frame per motion event.
+	for value: float in [-0.3, -0.6, -0.8, -1.0, -1.0]:
+		Input.parse_input_event(_axis(JOY_AXIS_LEFT_X, value))
+		await tree.process_frame
+	if not is_equal_approx(slider.value, start - slider.step):
+		fail("one stick push should step once (%s to %s), got %s" % [start, start - slider.step, slider.value])
+	if tree.root.gui_get_focus_owner() != slider:
+		fail("the stick push moved focus off the slider")
+	Input.parse_input_event(_axis(JOY_AXIS_LEFT_X, 0.0))
+	await tree.process_frame
+	# The next push sends its motion events all in one frame.
+	for value: float in [-0.4, -0.7, -1.0]:
+		Input.parse_input_event(_axis(JOY_AXIS_LEFT_X, value))
+	await tree.process_frame
+	if not is_equal_approx(slider.value, start - 2.0 * slider.step):
+		fail("a second push should step once more (to %s), got %s" % [start - 2.0 * slider.step, slider.value])
+	Input.parse_input_event(_axis(JOY_AXIS_LEFT_X, 0.0))
+	await tree.process_frame
+	_close_menu(menu)
+
+
+func test_a_dpad_press_still_steps_a_slider_once() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var menu: OptionsMenu = await _open_menu()
+	menu.show_tab(GAMEPLAY)
+	var slider := menu._controls.get(&"impact_feel") as HSlider
+	if slider == null:
+		fail("no Camera shake and hit-stop slider on the Gameplay tab")
+		_close_menu(menu)
+		return
+	slider.grab_focus()
+	await tree.process_frame
+	var start: float = slider.value
+	for pressed: bool in [true, false]:
+		var ev := _button(JOY_BUTTON_DPAD_LEFT)
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await tree.process_frame
+	if not is_equal_approx(slider.value, start - slider.step):
+		fail("a d-pad press should step once (to %s), got %s" % [start - slider.step, slider.value])
 	_close_menu(menu)
 
 

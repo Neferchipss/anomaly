@@ -86,6 +86,8 @@ var _prompt_buttons: HBoxContainer
 var _swap_button: Button
 var _cancel_button: Button
 var _tab: int = 0
+## The direction the stick already stepped the focused slider in during this push; 0 once it is let go.
+var _stick_step: int = 0
 var _page_rows: Array[Array] = []  # per tab: rows of focusable controls, top to bottom
 var _listen_action: StringName = &""
 var _listen_device: StringName = &""
@@ -237,7 +239,9 @@ func _input(event: InputEvent) -> void:
 
 
 ## Godot's HSlider ignores gamepad d-pad and stick events (they would only move focus away), so
-## left / right from a pad steps the focused slider here. Returns true when it did.
+## left / right from a pad steps the focused slider here. Returns true when it handled the event.
+## A stick reports all the way along its travel: one push is one step (#2387). The rest of that push
+## is still taken, so it neither steps again nor moves focus.
 func _step_focused_slider(event: InputEvent) -> bool:
 	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
 		return false
@@ -249,7 +253,16 @@ func _step_focused_slider(event: InputEvent) -> bool:
 		direction = -1
 	elif event.is_action_pressed(&"ui_right", true):
 		direction = 1
-	if direction == 0:
+	if event is InputEventJoypadMotion:
+		if direction == 0:
+			_stick_step = 0
+			return false
+		# Several motion events can arrive in one frame, all "just pressed": `_stick_step` keeps it to one.
+		var action: StringName = &"ui_left" if direction < 0 else &"ui_right"
+		if not Input.is_action_just_pressed(action) or _stick_step == direction:
+			return true
+		_stick_step = direction
+	elif direction == 0:
 		return false
 	slider.value += float(direction) * slider.step
 	return true
